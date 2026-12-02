@@ -1,0 +1,3288 @@
+{
+  "translation": "KJV",
+  "translationNote": "King James Version, public domain.",
+  "source": "Public-domain KJV text (thiagobodruk/bible JSON).",
+  "counts": {
+    "grief": 25,
+    "despair": 36,
+    "loneliness": 23,
+    "health": 20,
+    "relationships": 23,
+    "anxiety": 39,
+    "addiction": 15,
+    "faith-doubts": 42,
+    "work": 25,
+    "finances": 18,
+    "family": 28
+  },
+  "passages": [
+    {
+      "key": "Psalm 34:18",
+      "reference": "Psalms 34:18",
+      "book": "Psalms",
+      "chapter": 34,
+      "verseStart": 18,
+      "verseEnd": 18,
+      "text": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.",
+      "verses": [
+        {
+          "verse": 18,
+          "text": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "despair",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Psalm 147:3",
+      "reference": "Psalms 147:3",
+      "book": "Psalms",
+      "chapter": 147,
+      "verseStart": 3,
+      "verseEnd": 3,
+      "text": "He healeth the broken in heart, and bindeth up their wounds.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "He healeth the broken in heart, and bindeth up their wounds."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "health"
+      ]
+    },
+    {
+      "key": "Matthew 5:4",
+      "reference": "Matthew 5:4",
+      "book": "Matthew",
+      "chapter": 5,
+      "verseStart": 4,
+      "verseEnd": 4,
+      "text": "Blessed are they that mourn: for they shall be comforted.",
+      "verses": [
+        {
+          "verse": 4,
+          "text": "Blessed are they that mourn: for they shall be comforted."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "despair"
+      ]
+    },
+    {
+      "key": "Revelation 21:4",
+      "reference": "Revelation 21:4",
+      "book": "Revelation",
+      "chapter": 21,
+      "verseStart": 4,
+      "verseEnd": 4,
+      "text": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+      "verses": [
+        {
+          "verse": 4,
+          "text": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "health"
+      ]
+    },
+    {
+      "key": "Psalm 30:5",
+      "reference": "Psalms 30:5",
+      "book": "Psalms",
+      "chapter": 30,
+      "verseStart": 5,
+      "verseEnd": 5,
+      "text": "For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "despair"
+      ]
+    },
+    {
+      "key": "John 11:35",
+      "reference": "John 11:35",
+      "book": "John",
+      "chapter": 11,
+      "verseStart": 35,
+      "verseEnd": 35,
+      "text": "Jesus wept.",
+      "verses": [
+        {
+          "verse": 35,
+          "text": "Jesus wept."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief"
+      ]
+    },
+    {
+      "key": "Psalm 56:8",
+      "reference": "Psalms 56:8",
+      "book": "Psalms",
+      "chapter": 56,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "Thou tellest my wanderings: put thou my tears into thy bottle: are they not in thy book?",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "Thou tellest my wanderings: put thou my tears into thy bottle: are they not in thy book?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "2 Corinthians 1:3-4",
+      "reference": "2 Corinthians 1:3-4",
+      "book": "2 Corinthians",
+      "chapter": 1,
+      "verseStart": 3,
+      "verseEnd": 4,
+      "text": "Blessed be God, even the Father of our Lord Jesus Christ, the Father of mercies, and the God of all comfort; Who comforteth us in all our tribulation, that we may be able to comfort them which are in any trouble, by the comfort wherewith we ourselves are comforted of God.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "Blessed be God, even the Father of our Lord Jesus Christ, the Father of mercies, and the God of all comfort;"
+        },
+        {
+          "verse": 4,
+          "text": "Who comforteth us in all our tribulation, that we may be able to comfort them which are in any trouble, by the comfort wherewith we ourselves are comforted of God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "despair",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Psalm 23:4",
+      "reference": "Psalms 23:4",
+      "book": "Psalms",
+      "chapter": 23,
+      "verseStart": 4,
+      "verseEnd": 4,
+      "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "verses": [
+        {
+          "verse": 4,
+          "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "anxiety",
+        "despair"
+      ]
+    },
+    {
+      "key": "Isaiah 61:1-3",
+      "reference": "Isaiah 61:1-3",
+      "book": "Isaiah",
+      "chapter": 61,
+      "verseStart": 1,
+      "verseEnd": 3,
+      "text": "The Spirit of the Lord GOD is upon me; because the LORD hath anointed me to preach good tidings unto the meek; he hath sent me to bind up the brokenhearted, to proclaim liberty to the captives, and the opening of the prison to them that are bound; To proclaim the acceptable year of the LORD , and the day of vengeance of our God; to comfort all that mourn; To appoint unto them that mourn in Zion, to give unto them beauty for ashes, the oil of joy for mourning, the garment of praise for the spirit of heaviness; that they might be called trees of righteousness, the planting of the LORD , that he might be glorified.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "The Spirit of the Lord GOD is upon me; because the LORD hath anointed me to preach good tidings unto the meek; he hath sent me to bind up the brokenhearted, to proclaim liberty to the captives, and the opening of the prison to them that are bound;"
+        },
+        {
+          "verse": 2,
+          "text": "To proclaim the acceptable year of the LORD , and the day of vengeance of our God; to comfort all that mourn;"
+        },
+        {
+          "verse": 3,
+          "text": "To appoint unto them that mourn in Zion, to give unto them beauty for ashes, the oil of joy for mourning, the garment of praise for the spirit of heaviness; that they might be called trees of righteousness, the planting of the LORD , that he might be glorified."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "addiction",
+        "despair"
+      ]
+    },
+    {
+      "key": "Lamentations 3:31-33",
+      "reference": "Lamentations 3:31-33",
+      "book": "Lamentations",
+      "chapter": 3,
+      "verseStart": 31,
+      "verseEnd": 33,
+      "text": "For the Lord will not cast off for ever: But though he cause grief, yet will he have compassion according to the multitude of his mercies. For he doth not afflict willingly nor grieve the children of men.",
+      "verses": [
+        {
+          "verse": 31,
+          "text": "For the Lord will not cast off for ever:"
+        },
+        {
+          "verse": 32,
+          "text": "But though he cause grief, yet will he have compassion according to the multitude of his mercies."
+        },
+        {
+          "verse": 33,
+          "text": "For he doth not afflict willingly nor grieve the children of men."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 46:1",
+      "reference": "Psalms 46:1",
+      "book": "Psalms",
+      "chapter": 46,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "God is our refuge and strength, a very present help in trouble.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "God is our refuge and strength, a very present help in trouble."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Psalm 23:1-4",
+      "reference": "Psalms 23:1-4",
+      "book": "Psalms",
+      "chapter": 23,
+      "verseStart": 1,
+      "verseEnd": 4,
+      "text": "The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake. Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "The LORD is my shepherd; I shall not want."
+        },
+        {
+          "verse": 2,
+          "text": "He maketh me to lie down in green pastures: he leadeth me beside the still waters."
+        },
+        {
+          "verse": 3,
+          "text": "He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake."
+        },
+        {
+          "verse": 4,
+          "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "despair",
+        "anxiety",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "John 14:1-3",
+      "reference": "John 14:1-3",
+      "book": "John",
+      "chapter": 14,
+      "verseStart": 1,
+      "verseEnd": 3,
+      "text": "Let not your heart be troubled: ye believe in God, believe also in me. In my Father’s house are many mansions: if it were not so , I would have told you. I go to prepare a place for you. And if I go and prepare a place for you, I will come again, and receive you unto myself; that where I am, there ye may be also.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Let not your heart be troubled: ye believe in God, believe also in me."
+        },
+        {
+          "verse": 2,
+          "text": "In my Father’s house are many mansions: if it were not so , I would have told you. I go to prepare a place for you."
+        },
+        {
+          "verse": 3,
+          "text": "And if I go and prepare a place for you, I will come again, and receive you unto myself; that where I am, there ye may be also."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "grief",
+        "anxiety",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Philippians 4:6-7",
+      "reference": "Philippians 4:6-7",
+      "book": "Philippians",
+      "chapter": 4,
+      "verseStart": 6,
+      "verseEnd": 7,
+      "text": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God."
+        },
+        {
+          "verse": 7,
+          "text": "And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Matthew 6:34",
+      "reference": "Matthew 6:34",
+      "book": "Matthew",
+      "chapter": 6,
+      "verseStart": 34,
+      "verseEnd": 34,
+      "text": "Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof.",
+      "verses": [
+        {
+          "verse": 34,
+          "text": "Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "work"
+      ]
+    },
+    {
+      "key": "1 Peter 5:7",
+      "reference": "1 Peter 5:7",
+      "book": "1 Peter",
+      "chapter": 5,
+      "verseStart": 7,
+      "verseEnd": 7,
+      "text": "Casting all your care upon him; for he careth for you.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "Casting all your care upon him; for he careth for you."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Isaiah 41:10",
+      "reference": "Isaiah 41:10",
+      "book": "Isaiah",
+      "chapter": 41,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "loneliness",
+        "despair"
+      ]
+    },
+    {
+      "key": "John 14:27",
+      "reference": "John 14:27",
+      "book": "John",
+      "chapter": 14,
+      "verseStart": 27,
+      "verseEnd": 27,
+      "text": "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.",
+      "verses": [
+        {
+          "verse": 27,
+          "text": "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 94:19",
+      "reference": "Psalms 94:19",
+      "book": "Psalms",
+      "chapter": 94,
+      "verseStart": 19,
+      "verseEnd": 19,
+      "text": "In the multitude of my thoughts within me thy comforts delight my soul.",
+      "verses": [
+        {
+          "verse": 19,
+          "text": "In the multitude of my thoughts within me thy comforts delight my soul."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "grief"
+      ]
+    },
+    {
+      "key": "Psalm 55:22",
+      "reference": "Psalms 55:22",
+      "book": "Psalms",
+      "chapter": 55,
+      "verseStart": 22,
+      "verseEnd": 22,
+      "text": "Cast thy burden upon the LORD , and he shall sustain thee: he shall never suffer the righteous to be moved.",
+      "verses": [
+        {
+          "verse": 22,
+          "text": "Cast thy burden upon the LORD , and he shall sustain thee: he shall never suffer the righteous to be moved."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "work"
+      ]
+    },
+    {
+      "key": "Matthew 11:28-30",
+      "reference": "Matthew 11:28-30",
+      "book": "Matthew",
+      "chapter": 11,
+      "verseStart": 28,
+      "verseEnd": 30,
+      "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest. Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls. For my yoke is easy, and my burden is light.",
+      "verses": [
+        {
+          "verse": 28,
+          "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+        },
+        {
+          "verse": 29,
+          "text": "Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls."
+        },
+        {
+          "verse": 30,
+          "text": "For my yoke is easy, and my burden is light."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "work",
+        "despair",
+        "health"
+      ]
+    },
+    {
+      "key": "Joshua 1:9",
+      "reference": "Joshua 1:9",
+      "book": "Joshua",
+      "chapter": 1,
+      "verseStart": 9,
+      "verseEnd": 9,
+      "text": "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
+      "verses": [
+        {
+          "verse": 9,
+          "text": "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "work"
+      ]
+    },
+    {
+      "key": "Isaiah 26:3",
+      "reference": "Isaiah 26:3",
+      "book": "Isaiah",
+      "chapter": 26,
+      "verseStart": 3,
+      "verseEnd": 3,
+      "text": "Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 46:10",
+      "reference": "Psalms 46:10",
+      "book": "Psalms",
+      "chapter": 46,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety"
+      ]
+    },
+    {
+      "key": "2 Timothy 1:7",
+      "reference": "2 Timothy 1:7",
+      "book": "2 Timothy",
+      "chapter": 1,
+      "verseStart": 7,
+      "verseEnd": 7,
+      "text": "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 4:8",
+      "reference": "Psalms 4:8",
+      "book": "Psalms",
+      "chapter": 4,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "I will both lay me down in peace, and sleep: for thou, LORD , only makest me dwell in safety.",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "I will both lay me down in peace, and sleep: for thou, LORD , only makest me dwell in safety."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "health"
+      ]
+    },
+    {
+      "key": "Luke 12:25-26",
+      "reference": "Luke 12:25-26",
+      "book": "Luke",
+      "chapter": 12,
+      "verseStart": 25,
+      "verseEnd": 26,
+      "text": "And which of you with taking thought can add to his stature one cubit? If ye then be not able to do that thing which is least, why take ye thought for the rest?",
+      "verses": [
+        {
+          "verse": 25,
+          "text": "And which of you with taking thought can add to his stature one cubit?"
+        },
+        {
+          "verse": 26,
+          "text": "If ye then be not able to do that thing which is least, why take ye thought for the rest?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "anxiety",
+        "finances"
+      ]
+    },
+    {
+      "key": "Joshua 24:15",
+      "reference": "Joshua 24:15",
+      "book": "Joshua",
+      "chapter": 24,
+      "verseStart": 15,
+      "verseEnd": 15,
+      "text": "And if it seem evil unto you to serve the LORD , choose you this day whom ye will serve; whether the gods which your fathers served that were on the other side of the flood, or the gods of the Amorites, in whose land ye dwell: but as for me and my house, we will serve the LORD .",
+      "verses": [
+        {
+          "verse": 15,
+          "text": "And if it seem evil unto you to serve the LORD , choose you this day whom ye will serve; whether the gods which your fathers served that were on the other side of the flood, or the gods of the Amorites, in whose land ye dwell: but as for me and my house, we will serve the LORD ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "Ruth 1:16-17",
+      "reference": "Ruth 1:16-17",
+      "book": "Ruth",
+      "chapter": 1,
+      "verseStart": 16,
+      "verseEnd": 17,
+      "text": "And Ruth said, Intreat me not to leave thee, or to return from following after thee: for whither thou goest, I will go; and where thou lodgest, I will lodge: thy people shall be my people, and thy God my God: Where thou diest, will I die, and there will I be buried: the LORD do so to me, and more also, if ought but death part thee and me.",
+      "verses": [
+        {
+          "verse": 16,
+          "text": "And Ruth said, Intreat me not to leave thee, or to return from following after thee: for whither thou goest, I will go; and where thou lodgest, I will lodge: thy people shall be my people, and thy God my God:"
+        },
+        {
+          "verse": 17,
+          "text": "Where thou diest, will I die, and there will I be buried: the LORD do so to me, and more also, if ought but death part thee and me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Ephesians 6:1-4",
+      "reference": "Ephesians 6:1-4",
+      "book": "Ephesians",
+      "chapter": 6,
+      "verseStart": 1,
+      "verseEnd": 4,
+      "text": "Children, obey your parents in the Lord: for this is right. Honour thy father and mother; (which is the first commandment with promise;) That it may be well with thee, and thou mayest live long on the earth. And, ye fathers, provoke not your children to wrath: but bring them up in the nurture and admonition of the Lord.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Children, obey your parents in the Lord: for this is right."
+        },
+        {
+          "verse": 2,
+          "text": "Honour thy father and mother; (which is the first commandment with promise;)"
+        },
+        {
+          "verse": 3,
+          "text": "That it may be well with thee, and thou mayest live long on the earth."
+        },
+        {
+          "verse": 4,
+          "text": "And, ye fathers, provoke not your children to wrath: but bring them up in the nurture and admonition of the Lord."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "Colossians 3:13",
+      "reference": "Colossians 3:13",
+      "book": "Colossians",
+      "chapter": 3,
+      "verseStart": 13,
+      "verseEnd": 13,
+      "text": "Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye.",
+      "verses": [
+        {
+          "verse": 13,
+          "text": "Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Psalm 127:3",
+      "reference": "Psalms 127:3",
+      "book": "Psalms",
+      "chapter": 127,
+      "verseStart": 3,
+      "verseEnd": 3,
+      "text": "Lo, children are an heritage of the LORD : and the fruit of the womb is his reward.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "Lo, children are an heritage of the LORD : and the fruit of the womb is his reward."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "Proverbs 17:17",
+      "reference": "Proverbs 17:17",
+      "book": "Proverbs",
+      "chapter": 17,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "A friend loveth at all times, and a brother is born for adversity.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "A friend loveth at all times, and a brother is born for adversity."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Ephesians 4:32",
+      "reference": "Ephesians 4:32",
+      "book": "Ephesians",
+      "chapter": 4,
+      "verseStart": 32,
+      "verseEnd": 32,
+      "text": "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.",
+      "verses": [
+        {
+          "verse": 32,
+          "text": "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Colossians 3:20-21",
+      "reference": "Colossians 3:20-21",
+      "book": "Colossians",
+      "chapter": 3,
+      "verseStart": 20,
+      "verseEnd": 21,
+      "text": "Children, obey your parents in all things: for this is well pleasing unto the Lord. Fathers, provoke not your children to anger , lest they be discouraged.",
+      "verses": [
+        {
+          "verse": 20,
+          "text": "Children, obey your parents in all things: for this is well pleasing unto the Lord."
+        },
+        {
+          "verse": 21,
+          "text": "Fathers, provoke not your children to anger , lest they be discouraged."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "Proverbs 15:1",
+      "reference": "Proverbs 15:1",
+      "book": "Proverbs",
+      "chapter": 15,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "A soft answer turneth away wrath: but grievous words stir up anger.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "A soft answer turneth away wrath: but grievous words stir up anger."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships",
+        "work"
+      ]
+    },
+    {
+      "key": "Genesis 50:20",
+      "reference": "Genesis 50:20",
+      "book": "Genesis",
+      "chapter": 50,
+      "verseStart": 20,
+      "verseEnd": 20,
+      "text": "But as for you, ye thought evil against me; but God meant it unto good, to bring to pass, as it is this day, to save much people alive.",
+      "verses": [
+        {
+          "verse": 20,
+          "text": "But as for you, ye thought evil against me; but God meant it unto good, to bring to pass, as it is this day, to save much people alive."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 133:1",
+      "reference": "Psalms 133:1",
+      "book": "Psalms",
+      "chapter": 133,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "Behold, how good and how pleasant it is for brethren to dwell together in unity!",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Behold, how good and how pleasant it is for brethren to dwell together in unity!"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Proverbs 22:6",
+      "reference": "Proverbs 22:6",
+      "book": "Proverbs",
+      "chapter": 22,
+      "verseStart": 6,
+      "verseEnd": 6,
+      "text": "Train up a child in the way he should go: and when he is old, he will not depart from it.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "Train up a child in the way he should go: and when he is old, he will not depart from it."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "Malachi 4:6",
+      "reference": "Malachi 4:6",
+      "book": "Malachi",
+      "chapter": 4,
+      "verseStart": 6,
+      "verseEnd": 6,
+      "text": "And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "key": "1 John 4:11",
+      "reference": "1 John 4:11",
+      "book": "1 John",
+      "chapter": 4,
+      "verseStart": 11,
+      "verseEnd": 11,
+      "text": "Beloved, if God so loved us, we ought also to love one another.",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "Beloved, if God so loved us, we ought also to love one another."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "family",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Jeremiah 30:17",
+      "reference": "Jeremiah 30:17",
+      "book": "Jeremiah",
+      "chapter": 30,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD ; because they called thee an Outcast, saying , This is Zion, whom no man seeketh after.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD ; because they called thee an Outcast, saying , This is Zion, whom no man seeketh after."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "Psalm 103:1-3",
+      "reference": "Psalms 103:1-3",
+      "book": "Psalms",
+      "chapter": 103,
+      "verseStart": 1,
+      "verseEnd": 3,
+      "text": "Bless the LORD , O my soul: and all that is within me, bless his holy name. Bless the LORD , O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases;",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Bless the LORD , O my soul: and all that is within me, bless his holy name."
+        },
+        {
+          "verse": 2,
+          "text": "Bless the LORD , O my soul, and forget not all his benefits:"
+        },
+        {
+          "verse": 3,
+          "text": "Who forgiveth all thine iniquities; who healeth all thy diseases;"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "James 5:14-15",
+      "reference": "James 5:14-15",
+      "book": "James",
+      "chapter": 5,
+      "verseStart": 14,
+      "verseEnd": 15,
+      "text": "Is any sick among you? let him call for the elders of the church; and let them pray over him, anointing him with oil in the name of the Lord: And the prayer of faith shall save the sick, and the Lord shall raise him up; and if he have committed sins, they shall be forgiven him.",
+      "verses": [
+        {
+          "verse": 14,
+          "text": "Is any sick among you? let him call for the elders of the church; and let them pray over him, anointing him with oil in the name of the Lord:"
+        },
+        {
+          "verse": 15,
+          "text": "And the prayer of faith shall save the sick, and the Lord shall raise him up; and if he have committed sins, they shall be forgiven him."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "3 John 1:2",
+      "reference": "3 John 1:2",
+      "book": "3 John",
+      "chapter": 1,
+      "verseStart": 2,
+      "verseEnd": 2,
+      "text": "Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth.",
+      "verses": [
+        {
+          "verse": 2,
+          "text": "Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "Psalm 41:3",
+      "reference": "Psalms 41:3",
+      "book": "Psalms",
+      "chapter": 41,
+      "verseStart": 3,
+      "verseEnd": 3,
+      "text": "The LORD will strengthen him upon the bed of languishing: thou wilt make all his bed in his sickness.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "The LORD will strengthen him upon the bed of languishing: thou wilt make all his bed in his sickness."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "Jeremiah 17:14",
+      "reference": "Jeremiah 17:14",
+      "book": "Jeremiah",
+      "chapter": 17,
+      "verseStart": 14,
+      "verseEnd": 14,
+      "text": "Heal me, O LORD , and I shall be healed; save me, and I shall be saved: for thou art my praise.",
+      "verses": [
+        {
+          "verse": 14,
+          "text": "Heal me, O LORD , and I shall be healed; save me, and I shall be saved: for thou art my praise."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "addiction"
+      ]
+    },
+    {
+      "key": "Psalm 73:26",
+      "reference": "Psalms 73:26",
+      "book": "Psalms",
+      "chapter": 73,
+      "verseStart": 26,
+      "verseEnd": 26,
+      "text": "My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever.",
+      "verses": [
+        {
+          "verse": 26,
+          "text": "My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Exodus 15:26",
+      "reference": "Exodus 15:26",
+      "book": "Exodus",
+      "chapter": 15,
+      "verseStart": 26,
+      "verseEnd": 26,
+      "text": "And said, If thou wilt diligently hearken to the voice of the LORD thy God, and wilt do that which is right in his sight, and wilt give ear to his commandments, and keep all his statutes, I will put none of these diseases upon thee, which I have brought upon the Egyptians: for I am the LORD that healeth thee.",
+      "verses": [
+        {
+          "verse": 26,
+          "text": "And said, If thou wilt diligently hearken to the voice of the LORD thy God, and wilt do that which is right in his sight, and wilt give ear to his commandments, and keep all his statutes, I will put none of these diseases upon thee, which I have brought upon the Egyptians: for I am the LORD that healeth thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "2 Corinthians 12:9-10",
+      "reference": "2 Corinthians 12:9-10",
+      "book": "2 Corinthians",
+      "chapter": 12,
+      "verseStart": 9,
+      "verseEnd": 10,
+      "text": "And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me. Therefore I take pleasure in infirmities, in reproaches, in necessities, in persecutions, in distresses for Christ’s sake: for when I am weak, then am I strong.",
+      "verses": [
+        {
+          "verse": 9,
+          "text": "And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me."
+        },
+        {
+          "verse": 10,
+          "text": "Therefore I take pleasure in infirmities, in reproaches, in necessities, in persecutions, in distresses for Christ’s sake: for when I am weak, then am I strong."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "faith-doubts",
+        "work"
+      ]
+    },
+    {
+      "key": "Matthew 4:23",
+      "reference": "Matthew 4:23",
+      "book": "Matthew",
+      "chapter": 4,
+      "verseStart": 23,
+      "verseEnd": 23,
+      "text": "And Jesus went about all Galilee, teaching in their synagogues, and preaching the gospel of the kingdom, and healing all manner of sickness and all manner of disease among the people.",
+      "verses": [
+        {
+          "verse": 23,
+          "text": "And Jesus went about all Galilee, teaching in their synagogues, and preaching the gospel of the kingdom, and healing all manner of sickness and all manner of disease among the people."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "Isaiah 53:4-5",
+      "reference": "Isaiah 53:4-5",
+      "book": "Isaiah",
+      "chapter": 53,
+      "verseStart": 4,
+      "verseEnd": 5,
+      "text": "Surely he hath borne our griefs, and carried our sorrows: yet we did esteem him stricken, smitten of God, and afflicted. But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.",
+      "verses": [
+        {
+          "verse": 4,
+          "text": "Surely he hath borne our griefs, and carried our sorrows: yet we did esteem him stricken, smitten of God, and afflicted."
+        },
+        {
+          "verse": 5,
+          "text": "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "grief"
+      ]
+    },
+    {
+      "key": "Psalm 30:2",
+      "reference": "Psalms 30:2",
+      "book": "Psalms",
+      "chapter": 30,
+      "verseStart": 2,
+      "verseEnd": 2,
+      "text": "O LORD my God, I cried unto thee, and thou hast healed me.",
+      "verses": [
+        {
+          "verse": 2,
+          "text": "O LORD my God, I cried unto thee, and thou hast healed me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health"
+      ]
+    },
+    {
+      "key": "Jeremiah 33:6",
+      "reference": "Jeremiah 33:6",
+      "book": "Jeremiah",
+      "chapter": 33,
+      "verseStart": 6,
+      "verseEnd": 6,
+      "text": "Behold, I will bring it health and cure, and I will cure them, and will reveal unto them the abundance of peace and truth.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "Behold, I will bring it health and cure, and I will cure them, and will reveal unto them the abundance of peace and truth."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "health",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Deuteronomy 31:8",
+      "reference": "Deuteronomy 31:8",
+      "book": "Deuteronomy",
+      "chapter": 31,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "And the LORD , he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee: fear not, neither be dismayed.",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "And the LORD , he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee: fear not, neither be dismayed."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "anxiety",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 68:5-6",
+      "reference": "Psalms 68:5-6",
+      "book": "Psalms",
+      "chapter": 68,
+      "verseStart": 5,
+      "verseEnd": 6,
+      "text": "A father of the fatherless, and a judge of the widows, is God in his holy habitation. God setteth the solitary in families: he bringeth out those which are bound with chains: but the rebellious dwell in a dry land .",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "A father of the fatherless, and a judge of the widows, is God in his holy habitation."
+        },
+        {
+          "verse": 6,
+          "text": "God setteth the solitary in families: he bringeth out those which are bound with chains: but the rebellious dwell in a dry land ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "family"
+      ]
+    },
+    {
+      "key": "Matthew 28:20",
+      "reference": "Matthew 28:20",
+      "book": "Matthew",
+      "chapter": 28,
+      "verseStart": 20,
+      "verseEnd": 20,
+      "text": "Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you alway, even unto the end of the world. Amen.",
+      "verses": [
+        {
+          "verse": 20,
+          "text": "Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you alway, even unto the end of the world. Amen."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Hebrews 13:5",
+      "reference": "Hebrews 13:5",
+      "book": "Hebrews",
+      "chapter": 13,
+      "verseStart": 5,
+      "verseEnd": 5,
+      "text": "Let your conversation be without covetousness; and be content with such things as ye have: for he hath said, I will never leave thee, nor forsake thee.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "Let your conversation be without covetousness; and be content with such things as ye have: for he hath said, I will never leave thee, nor forsake thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "finances"
+      ]
+    },
+    {
+      "key": "John 14:18",
+      "reference": "John 14:18",
+      "book": "John",
+      "chapter": 14,
+      "verseStart": 18,
+      "verseEnd": 18,
+      "text": "I will not leave you comfortless: I will come to you.",
+      "verses": [
+        {
+          "verse": 18,
+          "text": "I will not leave you comfortless: I will come to you."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Psalm 27:10",
+      "reference": "Psalms 27:10",
+      "book": "Psalms",
+      "chapter": 27,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "When my father and my mother forsake me, then the LORD will take me up.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "When my father and my mother forsake me, then the LORD will take me up."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "family"
+      ]
+    },
+    {
+      "key": "Genesis 28:15",
+      "reference": "Genesis 28:15",
+      "book": "Genesis",
+      "chapter": 28,
+      "verseStart": 15,
+      "verseEnd": 15,
+      "text": "And, behold, I am with thee, and will keep thee in all places whither thou goest, and will bring thee again into this land; for I will not leave thee, until I have done that which I have spoken to thee of.",
+      "verses": [
+        {
+          "verse": 15,
+          "text": "And, behold, I am with thee, and will keep thee in all places whither thou goest, and will bring thee again into this land; for I will not leave thee, until I have done that which I have spoken to thee of."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Psalm 139:7-10",
+      "reference": "Psalms 139:7-10",
+      "book": "Psalms",
+      "chapter": 139,
+      "verseStart": 7,
+      "verseEnd": 10,
+      "text": "Whither shall I go from thy spirit? or whither shall I flee from thy presence? If I ascend up into heaven, thou art there: if I make my bed in hell, behold, thou art there . If I take the wings of the morning, and dwell in the uttermost parts of the sea; Even there shall thy hand lead me, and thy right hand shall hold me.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "Whither shall I go from thy spirit? or whither shall I flee from thy presence?"
+        },
+        {
+          "verse": 8,
+          "text": "If I ascend up into heaven, thou art there: if I make my bed in hell, behold, thou art there ."
+        },
+        {
+          "verse": 9,
+          "text": "If I take the wings of the morning, and dwell in the uttermost parts of the sea;"
+        },
+        {
+          "verse": 10,
+          "text": "Even there shall thy hand lead me, and thy right hand shall hold me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Romans 8:38-39",
+      "reference": "Romans 8:38-39",
+      "book": "Romans",
+      "chapter": 8,
+      "verseStart": 38,
+      "verseEnd": 39,
+      "text": "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.",
+      "verses": [
+        {
+          "verse": 38,
+          "text": "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,"
+        },
+        {
+          "verse": 39,
+          "text": "Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "despair",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Isaiah 43:1-2",
+      "reference": "Isaiah 43:1-2",
+      "book": "Isaiah",
+      "chapter": 43,
+      "verseStart": 1,
+      "verseEnd": 2,
+      "text": "But now thus saith the LORD that created thee, O Jacob, and he that formed thee, O Israel, Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine. When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "But now thus saith the LORD that created thee, O Jacob, and he that formed thee, O Israel, Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine."
+        },
+        {
+          "verse": 2,
+          "text": "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "despair",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Psalm 25:16-17",
+      "reference": "Psalms 25:16-17",
+      "book": "Psalms",
+      "chapter": 25,
+      "verseStart": 16,
+      "verseEnd": 17,
+      "text": "Turn thee unto me, and have mercy upon me; for I am desolate and afflicted. The troubles of my heart are enlarged: O bring thou me out of my distresses.",
+      "verses": [
+        {
+          "verse": 16,
+          "text": "Turn thee unto me, and have mercy upon me; for I am desolate and afflicted."
+        },
+        {
+          "verse": 17,
+          "text": "The troubles of my heart are enlarged: O bring thou me out of my distresses."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "grief"
+      ]
+    },
+    {
+      "key": "2 Timothy 4:16-17",
+      "reference": "2 Timothy 4:16-17",
+      "book": "2 Timothy",
+      "chapter": 4,
+      "verseStart": 16,
+      "verseEnd": 17,
+      "text": "At my first answer no man stood with me, but all men forsook me: I pray God that it may not be laid to their charge. Notwithstanding the Lord stood with me, and strengthened me; that by me the preaching might be fully known, and that all the Gentiles might hear: and I was delivered out of the mouth of the lion.",
+      "verses": [
+        {
+          "verse": 16,
+          "text": "At my first answer no man stood with me, but all men forsook me: I pray God that it may not be laid to their charge."
+        },
+        {
+          "verse": 17,
+          "text": "Notwithstanding the Lord stood with me, and strengthened me; that by me the preaching might be fully known, and that all the Gentiles might hear: and I was delivered out of the mouth of the lion."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Psalm 142:1-3",
+      "reference": "Psalms 142:1-3",
+      "book": "Psalms",
+      "chapter": 142,
+      "verseStart": 1,
+      "verseEnd": 3,
+      "text": "I cried unto the LORD with my voice; with my voice unto the LORD did I make my supplication. I poured out my complaint before him; I shewed before him my trouble. When my spirit was overwhelmed within me, then thou knewest my path. In the way wherein I walked have they privily laid a snare for me.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "I cried unto the LORD with my voice; with my voice unto the LORD did I make my supplication."
+        },
+        {
+          "verse": 2,
+          "text": "I poured out my complaint before him; I shewed before him my trouble."
+        },
+        {
+          "verse": 3,
+          "text": "When my spirit was overwhelmed within me, then thou knewest my path. In the way wherein I walked have they privily laid a snare for me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "loneliness",
+        "despair"
+      ]
+    },
+    {
+      "key": "Philippians 4:19",
+      "reference": "Philippians 4:19",
+      "book": "Philippians",
+      "chapter": 4,
+      "verseStart": 19,
+      "verseEnd": 19,
+      "text": "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
+      "verses": [
+        {
+          "verse": 19,
+          "text": "But my God shall supply all your need according to his riches in glory by Christ Jesus."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Matthew 6:31-33",
+      "reference": "Matthew 6:31-33",
+      "book": "Matthew",
+      "chapter": 6,
+      "verseStart": 31,
+      "verseEnd": 33,
+      "text": "Therefore take no thought, saying, What shall we eat? or, What shall we drink? or, Wherewithal shall we be clothed? (For after all these things do the Gentiles seek:) for your heavenly Father knoweth that ye have need of all these things. But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",
+      "verses": [
+        {
+          "verse": 31,
+          "text": "Therefore take no thought, saying, What shall we eat? or, What shall we drink? or, Wherewithal shall we be clothed?"
+        },
+        {
+          "verse": 32,
+          "text": "(For after all these things do the Gentiles seek:) for your heavenly Father knoweth that ye have need of all these things."
+        },
+        {
+          "verse": 33,
+          "text": "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Proverbs 3:9-10",
+      "reference": "Proverbs 3:9-10",
+      "book": "Proverbs",
+      "chapter": 3,
+      "verseStart": 9,
+      "verseEnd": 10,
+      "text": "Honour the LORD with thy substance, and with the firstfruits of all thine increase: So shall thy barns be filled with plenty, and thy presses shall burst out with new wine.",
+      "verses": [
+        {
+          "verse": 9,
+          "text": "Honour the LORD with thy substance, and with the firstfruits of all thine increase:"
+        },
+        {
+          "verse": 10,
+          "text": "So shall thy barns be filled with plenty, and thy presses shall burst out with new wine."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances"
+      ]
+    },
+    {
+      "key": "Psalm 37:25",
+      "reference": "Psalms 37:25",
+      "book": "Psalms",
+      "chapter": 37,
+      "verseStart": 25,
+      "verseEnd": 25,
+      "text": "I have been young, and now am old; yet have I not seen the righteous forsaken, nor his seed begging bread.",
+      "verses": [
+        {
+          "verse": 25,
+          "text": "I have been young, and now am old; yet have I not seen the righteous forsaken, nor his seed begging bread."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "family"
+      ]
+    },
+    {
+      "key": "2 Corinthians 9:8",
+      "reference": "2 Corinthians 9:8",
+      "book": "2 Corinthians",
+      "chapter": 9,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "And God is able to make all grace abound toward you; that ye, always having all sufficiency in all things , may abound to every good work:",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "And God is able to make all grace abound toward you; that ye, always having all sufficiency in all things , may abound to every good work:"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances"
+      ]
+    },
+    {
+      "key": "Psalm 23:1",
+      "reference": "Psalms 23:1",
+      "book": "Psalms",
+      "chapter": 23,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "The LORD is my shepherd; I shall not want.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "The LORD is my shepherd; I shall not want."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "anxiety",
+        "despair"
+      ]
+    },
+    {
+      "key": "Luke 12:22-24",
+      "reference": "Luke 12:22-24",
+      "book": "Luke",
+      "chapter": 12,
+      "verseStart": 22,
+      "verseEnd": 24,
+      "text": "And he said unto his disciples, Therefore I say unto you, Take no thought for your life, what ye shall eat; neither for the body, what ye shall put on. The life is more than meat, and the body is more than raiment. Consider the ravens: for they neither sow nor reap; which neither have storehouse nor barn; and God feedeth them: how much more are ye better than the fowls?",
+      "verses": [
+        {
+          "verse": 22,
+          "text": "And he said unto his disciples, Therefore I say unto you, Take no thought for your life, what ye shall eat; neither for the body, what ye shall put on."
+        },
+        {
+          "verse": 23,
+          "text": "The life is more than meat, and the body is more than raiment."
+        },
+        {
+          "verse": 24,
+          "text": "Consider the ravens: for they neither sow nor reap; which neither have storehouse nor barn; and God feedeth them: how much more are ye better than the fowls?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Proverbs 11:24-25",
+      "reference": "Proverbs 11:24-25",
+      "book": "Proverbs",
+      "chapter": 11,
+      "verseStart": 24,
+      "verseEnd": 25,
+      "text": "There is that scattereth, and yet increaseth; and there is that withholdeth more than is meet, but it tendeth to poverty. The liberal soul shall be made fat: and he that watereth shall be watered also himself.",
+      "verses": [
+        {
+          "verse": 24,
+          "text": "There is that scattereth, and yet increaseth; and there is that withholdeth more than is meet, but it tendeth to poverty."
+        },
+        {
+          "verse": 25,
+          "text": "The liberal soul shall be made fat: and he that watereth shall be watered also himself."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "relationships"
+      ]
+    },
+    {
+      "key": "Deuteronomy 8:18",
+      "reference": "Deuteronomy 8:18",
+      "book": "Deuteronomy",
+      "chapter": 8,
+      "verseStart": 18,
+      "verseEnd": 18,
+      "text": "But thou shalt remember the LORD thy God: for it is he that giveth thee power to get wealth, that he may establish his covenant which he sware unto thy fathers, as it is this day.",
+      "verses": [
+        {
+          "verse": 18,
+          "text": "But thou shalt remember the LORD thy God: for it is he that giveth thee power to get wealth, that he may establish his covenant which he sware unto thy fathers, as it is this day."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "work"
+      ]
+    },
+    {
+      "key": "Matthew 6:25-26",
+      "reference": "Matthew 6:25-26",
+      "book": "Matthew",
+      "chapter": 6,
+      "verseStart": 25,
+      "verseEnd": 26,
+      "text": "Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment? Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?",
+      "verses": [
+        {
+          "verse": 25,
+          "text": "Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment?"
+        },
+        {
+          "verse": 26,
+          "text": "Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Psalm 34:10",
+      "reference": "Psalms 34:10",
+      "book": "Psalms",
+      "chapter": 34,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "The young lions do lack, and suffer hunger: but they that seek the LORD shall not want any good thing .",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "The young lions do lack, and suffer hunger: but they that seek the LORD shall not want any good thing ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Proverbs 30:8-9",
+      "reference": "Proverbs 30:8-9",
+      "book": "Proverbs",
+      "chapter": 30,
+      "verseStart": 8,
+      "verseEnd": 9,
+      "text": "Remove far from me vanity and lies: give me neither poverty nor riches; feed me with food convenient for me: Lest I be full, and deny thee , and say, Who is the LORD ? or lest I be poor, and steal, and take the name of my God in vain .",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "Remove far from me vanity and lies: give me neither poverty nor riches; feed me with food convenient for me:"
+        },
+        {
+          "verse": 9,
+          "text": "Lest I be full, and deny thee , and say, Who is the LORD ? or lest I be poor, and steal, and take the name of my God in vain ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances"
+      ]
+    },
+    {
+      "key": "1 Timothy 6:6-8",
+      "reference": "1 Timothy 6:6-8",
+      "book": "1 Timothy",
+      "chapter": 6,
+      "verseStart": 6,
+      "verseEnd": 8,
+      "text": "But godliness with contentment is great gain. For we brought nothing into this world, and it is certain we can carry nothing out. And having food and raiment let us be therewith content.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "But godliness with contentment is great gain."
+        },
+        {
+          "verse": 7,
+          "text": "For we brought nothing into this world, and it is certain we can carry nothing out."
+        },
+        {
+          "verse": 8,
+          "text": "And having food and raiment let us be therewith content."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "finances",
+        "work"
+      ]
+    },
+    {
+      "key": "Mark 9:24",
+      "reference": "Mark 9:24",
+      "book": "Mark",
+      "chapter": 9,
+      "verseStart": 24,
+      "verseEnd": 24,
+      "text": "And straightway the father of the child cried out, and said with tears, Lord, I believe; help thou mine unbelief.",
+      "verses": [
+        {
+          "verse": 24,
+          "text": "And straightway the father of the child cried out, and said with tears, Lord, I believe; help thou mine unbelief."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "John 20:27-29",
+      "reference": "John 20:27-29",
+      "book": "John",
+      "chapter": 20,
+      "verseStart": 27,
+      "verseEnd": 29,
+      "text": "Then saith he to Thomas, Reach hither thy finger, and behold my hands; and reach hither thy hand, and thrust it into my side: and be not faithless, but believing. And Thomas answered and said unto him, My Lord and my God. Jesus saith unto him, Thomas, because thou hast seen me, thou hast believed: blessed are they that have not seen, and yet have believed.",
+      "verses": [
+        {
+          "verse": 27,
+          "text": "Then saith he to Thomas, Reach hither thy finger, and behold my hands; and reach hither thy hand, and thrust it into my side: and be not faithless, but believing."
+        },
+        {
+          "verse": 28,
+          "text": "And Thomas answered and said unto him, My Lord and my God."
+        },
+        {
+          "verse": 29,
+          "text": "Jesus saith unto him, Thomas, because thou hast seen me, thou hast believed: blessed are they that have not seen, and yet have believed."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 42:5",
+      "reference": "Psalms 42:5",
+      "book": "Psalms",
+      "chapter": 42,
+      "verseStart": 5,
+      "verseEnd": 5,
+      "text": "Why art thou cast down, O my soul? and why art thou disquieted in me? hope thou in God: for I shall yet praise him for the help of his countenance.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "Why art thou cast down, O my soul? and why art thou disquieted in me? hope thou in God: for I shall yet praise him for the help of his countenance."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 13:1-2",
+      "reference": "Psalms 13:1-2",
+      "book": "Psalms",
+      "chapter": 13,
+      "verseStart": 1,
+      "verseEnd": 2,
+      "text": "How long wilt thou forget me, O LORD ? for ever? how long wilt thou hide thy face from me? How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "How long wilt thou forget me, O LORD ? for ever? how long wilt thou hide thy face from me?"
+        },
+        {
+          "verse": 2,
+          "text": "How long shall I take counsel in my soul, having sorrow in my heart daily? how long shall mine enemy be exalted over me?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 13:5-6",
+      "reference": "Psalms 13:5-6",
+      "book": "Psalms",
+      "chapter": 13,
+      "verseStart": 5,
+      "verseEnd": 6,
+      "text": "But I have trusted in thy mercy; my heart shall rejoice in thy salvation. I will sing unto the LORD , because he hath dealt bountifully with me.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "But I have trusted in thy mercy; my heart shall rejoice in thy salvation."
+        },
+        {
+          "verse": 6,
+          "text": "I will sing unto the LORD , because he hath dealt bountifully with me."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "grief"
+      ]
+    },
+    {
+      "key": "Isaiah 50:10",
+      "reference": "Isaiah 50:10",
+      "book": "Isaiah",
+      "chapter": 50,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "Who is among you that feareth the LORD , that obeyeth the voice of his servant, that walketh in darkness, and hath no light? let him trust in the name of the LORD , and stay upon his God.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "Who is among you that feareth the LORD , that obeyeth the voice of his servant, that walketh in darkness, and hath no light? let him trust in the name of the LORD , and stay upon his God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "2 Timothy 2:13",
+      "reference": "2 Timothy 2:13",
+      "book": "2 Timothy",
+      "chapter": 2,
+      "verseStart": 13,
+      "verseEnd": 13,
+      "text": "If we believe not, yet he abideth faithful: he cannot deny himself.",
+      "verses": [
+        {
+          "verse": 13,
+          "text": "If we believe not, yet he abideth faithful: he cannot deny himself."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Romans 10:17",
+      "reference": "Romans 10:17",
+      "book": "Romans",
+      "chapter": 10,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "So then faith cometh by hearing, and hearing by the word of God.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "So then faith cometh by hearing, and hearing by the word of God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Hebrews 11:1",
+      "reference": "Hebrews 11:1",
+      "book": "Hebrews",
+      "chapter": 11,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "Now faith is the substance of things hoped for, the evidence of things not seen.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Now faith is the substance of things hoped for, the evidence of things not seen."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Matthew 14:31",
+      "reference": "Matthew 14:31",
+      "book": "Matthew",
+      "chapter": 14,
+      "verseStart": 31,
+      "verseEnd": 31,
+      "text": "And immediately Jesus stretched forth his hand, and caught him, and said unto him, O thou of little faith, wherefore didst thou doubt?",
+      "verses": [
+        {
+          "verse": 31,
+          "text": "And immediately Jesus stretched forth his hand, and caught him, and said unto him, O thou of little faith, wherefore didst thou doubt?"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "John 6:67-69",
+      "reference": "John 6:67-69",
+      "book": "John",
+      "chapter": 6,
+      "verseStart": 67,
+      "verseEnd": 69,
+      "text": "Then said Jesus unto the twelve, Will ye also go away? Then Simon Peter answered him, Lord, to whom shall we go? thou hast the words of eternal life. And we believe and are sure that thou art that Christ, the Son of the living God.",
+      "verses": [
+        {
+          "verse": 67,
+          "text": "Then said Jesus unto the twelve, Will ye also go away?"
+        },
+        {
+          "verse": 68,
+          "text": "Then Simon Peter answered him, Lord, to whom shall we go? thou hast the words of eternal life."
+        },
+        {
+          "verse": 69,
+          "text": "And we believe and are sure that thou art that Christ, the Son of the living God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Jude 1:22",
+      "reference": "Jude 1:22",
+      "book": "Jude",
+      "chapter": 1,
+      "verseStart": 22,
+      "verseEnd": 22,
+      "text": "And of some have compassion, making a difference:",
+      "verses": [
+        {
+          "verse": 22,
+          "text": "And of some have compassion, making a difference:"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "relationships"
+      ]
+    },
+    {
+      "key": "1 Kings 19:11-12",
+      "reference": "1 Kings 19:11-12",
+      "book": "1 Kings",
+      "chapter": 19,
+      "verseStart": 11,
+      "verseEnd": 12,
+      "text": "And he said, Go forth, and stand upon the mount before the LORD . And, behold, the LORD passed by, and a great and strong wind rent the mountains, and brake in pieces the rocks before the LORD ; but the LORD was not in the wind: and after the wind an earthquake; but the LORD was not in the earthquake: And after the earthquake a fire; but the LORD was not in the fire: and after the fire a still small voice.",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "And he said, Go forth, and stand upon the mount before the LORD . And, behold, the LORD passed by, and a great and strong wind rent the mountains, and brake in pieces the rocks before the LORD ; but the LORD was not in the wind: and after the wind an earthquake; but the LORD was not in the earthquake:"
+        },
+        {
+          "verse": 12,
+          "text": "And after the earthquake a fire; but the LORD was not in the fire: and after the fire a still small voice."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 77:7-9",
+      "reference": "Psalms 77:7-9",
+      "book": "Psalms",
+      "chapter": 77,
+      "verseStart": 7,
+      "verseEnd": 9,
+      "text": "Will the Lord cast off for ever? and will he be favourable no more? Is his mercy clean gone for ever? doth his promise fail for evermore? Hath God forgotten to be gracious? hath he in anger shut up his tender mercies? Selah.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "Will the Lord cast off for ever? and will he be favourable no more?"
+        },
+        {
+          "verse": 8,
+          "text": "Is his mercy clean gone for ever? doth his promise fail for evermore?"
+        },
+        {
+          "verse": 9,
+          "text": "Hath God forgotten to be gracious? hath he in anger shut up his tender mercies? Selah."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 77:10-12",
+      "reference": "Psalms 77:10-12",
+      "book": "Psalms",
+      "chapter": 77,
+      "verseStart": 10,
+      "verseEnd": 12,
+      "text": "And I said, This is my infirmity: but I will remember the years of the right hand of the most High. I will remember the works of the LORD : surely I will remember thy wonders of old. I will meditate also of all thy work, and talk of thy doings.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "And I said, This is my infirmity: but I will remember the years of the right hand of the most High."
+        },
+        {
+          "verse": 11,
+          "text": "I will remember the works of the LORD : surely I will remember thy wonders of old."
+        },
+        {
+          "verse": 12,
+          "text": "I will meditate also of all thy work, and talk of thy doings."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "faith-doubts",
+        "grief"
+      ]
+    },
+    {
+      "key": "1 Corinthians 10:13",
+      "reference": "1 Corinthians 10:13",
+      "book": "1 Corinthians",
+      "chapter": 10,
+      "verseStart": 13,
+      "verseEnd": 13,
+      "text": "There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it.",
+      "verses": [
+        {
+          "verse": 13,
+          "text": "There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "John 8:36",
+      "reference": "John 8:36",
+      "book": "John",
+      "chapter": 8,
+      "verseStart": 36,
+      "verseEnd": 36,
+      "text": "If the Son therefore shall make you free, ye shall be free indeed.",
+      "verses": [
+        {
+          "verse": 36,
+          "text": "If the Son therefore shall make you free, ye shall be free indeed."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction"
+      ]
+    },
+    {
+      "key": "Romans 6:14",
+      "reference": "Romans 6:14",
+      "book": "Romans",
+      "chapter": 6,
+      "verseStart": 14,
+      "verseEnd": 14,
+      "text": "For sin shall not have dominion over you: for ye are not under the law, but under grace.",
+      "verses": [
+        {
+          "verse": 14,
+          "text": "For sin shall not have dominion over you: for ye are not under the law, but under grace."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction"
+      ]
+    },
+    {
+      "key": "Galatians 5:1",
+      "reference": "Galatians 5:1",
+      "book": "Galatians",
+      "chapter": 5,
+      "verseStart": 1,
+      "verseEnd": 1,
+      "text": "Stand fast therefore in the liberty wherewith Christ hath made us free, and be not entangled again with the yoke of bondage.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "Stand fast therefore in the liberty wherewith Christ hath made us free, and be not entangled again with the yoke of bondage."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction"
+      ]
+    },
+    {
+      "key": "2 Corinthians 5:17",
+      "reference": "2 Corinthians 5:17",
+      "book": "2 Corinthians",
+      "chapter": 5,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 107:13-14",
+      "reference": "Psalms 107:13-14",
+      "book": "Psalms",
+      "chapter": 107,
+      "verseStart": 13,
+      "verseEnd": 14,
+      "text": "Then they cried unto the LORD in their trouble, and he saved them out of their distresses. He brought them out of darkness and the shadow of death, and brake their bands in sunder.",
+      "verses": [
+        {
+          "verse": 13,
+          "text": "Then they cried unto the LORD in their trouble, and he saved them out of their distresses."
+        },
+        {
+          "verse": 14,
+          "text": "He brought them out of darkness and the shadow of death, and brake their bands in sunder."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "despair"
+      ]
+    },
+    {
+      "key": "Romans 12:1-2",
+      "reference": "Romans 12:1-2",
+      "book": "Romans",
+      "chapter": 12,
+      "verseStart": 1,
+      "verseEnd": 2,
+      "text": "I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service. And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service."
+        },
+        {
+          "verse": 2,
+          "text": "And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "James 4:7-8",
+      "reference": "James 4:7-8",
+      "book": "James",
+      "chapter": 4,
+      "verseStart": 7,
+      "verseEnd": 8,
+      "text": "Submit yourselves therefore to God. Resist the devil, and he will flee from you. Draw nigh to God, and he will draw nigh to you. Cleanse your hands, ye sinners; and purify your hearts, ye double minded.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "Submit yourselves therefore to God. Resist the devil, and he will flee from you."
+        },
+        {
+          "verse": 8,
+          "text": "Draw nigh to God, and he will draw nigh to you. Cleanse your hands, ye sinners; and purify your hearts, ye double minded."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "1 John 1:9",
+      "reference": "1 John 1:9",
+      "book": "1 John",
+      "chapter": 1,
+      "verseStart": 9,
+      "verseEnd": 9,
+      "text": "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.",
+      "verses": [
+        {
+          "verse": 9,
+          "text": "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Titus 2:11-12",
+      "reference": "Titus 2:11-12",
+      "book": "Titus",
+      "chapter": 2,
+      "verseStart": 11,
+      "verseEnd": 12,
+      "text": "For the grace of God that bringeth salvation hath appeared to all men, Teaching us that, denying ungodliness and worldly lusts, we should live soberly, righteously, and godly, in this present world;",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "For the grace of God that bringeth salvation hath appeared to all men,"
+        },
+        {
+          "verse": 12,
+          "text": "Teaching us that, denying ungodliness and worldly lusts, we should live soberly, righteously, and godly, in this present world;"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction"
+      ]
+    },
+    {
+      "key": "Psalm 40:1-3",
+      "reference": "Psalms 40:1-3",
+      "book": "Psalms",
+      "chapter": 40,
+      "verseStart": 1,
+      "verseEnd": 3,
+      "text": "I waited patiently for the LORD ; and he inclined unto me, and heard my cry. He brought me up also out of an horrible pit, out of the miry clay, and set my feet upon a rock, and established my goings. And he hath put a new song in my mouth, even praise unto our God: many shall see it , and fear, and shall trust in the LORD .",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "I waited patiently for the LORD ; and he inclined unto me, and heard my cry."
+        },
+        {
+          "verse": 2,
+          "text": "He brought me up also out of an horrible pit, out of the miry clay, and set my feet upon a rock, and established my goings."
+        },
+        {
+          "verse": 3,
+          "text": "And he hath put a new song in my mouth, even praise unto our God: many shall see it , and fear, and shall trust in the LORD ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "despair",
+        "grief"
+      ]
+    },
+    {
+      "key": "Romans 8:1-2",
+      "reference": "Romans 8:1-2",
+      "book": "Romans",
+      "chapter": 8,
+      "verseStart": 1,
+      "verseEnd": 2,
+      "text": "There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit. For the law of the Spirit of life in Christ Jesus hath made me free from the law of sin and death.",
+      "verses": [
+        {
+          "verse": 1,
+          "text": "There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit."
+        },
+        {
+          "verse": 2,
+          "text": "For the law of the Spirit of life in Christ Jesus hath made me free from the law of sin and death."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "faith-doubts",
+        "despair"
+      ]
+    },
+    {
+      "key": "Isaiah 43:18-19",
+      "reference": "Isaiah 43:18-19",
+      "book": "Isaiah",
+      "chapter": 43,
+      "verseStart": 18,
+      "verseEnd": 19,
+      "text": "Remember ye not the former things, neither consider the things of old. Behold, I will do a new thing; now it shall spring forth; shall ye not know it? I will even make a way in the wilderness, and rivers in the desert.",
+      "verses": [
+        {
+          "verse": 18,
+          "text": "Remember ye not the former things, neither consider the things of old."
+        },
+        {
+          "verse": 19,
+          "text": "Behold, I will do a new thing; now it shall spring forth; shall ye not know it? I will even make a way in the wilderness, and rivers in the desert."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "addiction",
+        "grief",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "1 Corinthians 13:4-7",
+      "reference": "1 Corinthians 13:4-7",
+      "book": "1 Corinthians",
+      "chapter": 13,
+      "verseStart": 4,
+      "verseEnd": 7,
+      "text": "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up, Doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil; Rejoiceth not in iniquity, but rejoiceth in the truth; Beareth all things, believeth all things, hopeth all things, endureth all things.",
+      "verses": [
+        {
+          "verse": 4,
+          "text": "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,"
+        },
+        {
+          "verse": 5,
+          "text": "Doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil;"
+        },
+        {
+          "verse": 6,
+          "text": "Rejoiceth not in iniquity, but rejoiceth in the truth;"
+        },
+        {
+          "verse": 7,
+          "text": "Beareth all things, believeth all things, hopeth all things, endureth all things."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Colossians 3:12-14",
+      "reference": "Colossians 3:12-14",
+      "book": "Colossians",
+      "chapter": 3,
+      "verseStart": 12,
+      "verseEnd": 14,
+      "text": "Put on therefore, as the elect of God, holy and beloved, bowels of mercies, kindness, humbleness of mind, meekness, longsuffering; Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye. And above all these things put on charity, which is the bond of perfectness.",
+      "verses": [
+        {
+          "verse": 12,
+          "text": "Put on therefore, as the elect of God, holy and beloved, bowels of mercies, kindness, humbleness of mind, meekness, longsuffering;"
+        },
+        {
+          "verse": 13,
+          "text": "Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye."
+        },
+        {
+          "verse": 14,
+          "text": "And above all these things put on charity, which is the bond of perfectness."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Ephesians 4:2-3",
+      "reference": "Ephesians 4:2-3",
+      "book": "Ephesians",
+      "chapter": 4,
+      "verseStart": 2,
+      "verseEnd": 3,
+      "text": "With all lowliness and meekness, with longsuffering, forbearing one another in love; Endeavouring to keep the unity of the Spirit in the bond of peace.",
+      "verses": [
+        {
+          "verse": 2,
+          "text": "With all lowliness and meekness, with longsuffering, forbearing one another in love;"
+        },
+        {
+          "verse": 3,
+          "text": "Endeavouring to keep the unity of the Spirit in the bond of peace."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Romans 12:18",
+      "reference": "Romans 12:18",
+      "book": "Romans",
+      "chapter": 12,
+      "verseStart": 18,
+      "verseEnd": 18,
+      "text": "If it be possible, as much as lieth in you, live peaceably with all men.",
+      "verses": [
+        {
+          "verse": 18,
+          "text": "If it be possible, as much as lieth in you, live peaceably with all men."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family",
+        "work"
+      ]
+    },
+    {
+      "key": "1 Peter 4:8",
+      "reference": "1 Peter 4:8",
+      "book": "1 Peter",
+      "chapter": 4,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "And above all things have fervent charity among yourselves: for charity shall cover the multitude of sins.",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "And above all things have fervent charity among yourselves: for charity shall cover the multitude of sins."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "John 13:34-35",
+      "reference": "John 13:34-35",
+      "book": "John",
+      "chapter": 13,
+      "verseStart": 34,
+      "verseEnd": 35,
+      "text": "A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another. By this shall all men know that ye are my disciples, if ye have love one to another.",
+      "verses": [
+        {
+          "verse": 34,
+          "text": "A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another."
+        },
+        {
+          "verse": 35,
+          "text": "By this shall all men know that ye are my disciples, if ye have love one to another."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships"
+      ]
+    },
+    {
+      "key": "1 John 4:7",
+      "reference": "1 John 4:7",
+      "book": "1 John",
+      "chapter": 4,
+      "verseStart": 7,
+      "verseEnd": 7,
+      "text": "Beloved, let us love one another: for love is of God; and every one that loveth is born of God, and knoweth God.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "Beloved, let us love one another: for love is of God; and every one that loveth is born of God, and knoweth God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Matthew 5:9",
+      "reference": "Matthew 5:9",
+      "book": "Matthew",
+      "chapter": 5,
+      "verseStart": 9,
+      "verseEnd": 9,
+      "text": "Blessed are the peacemakers: for they shall be called the children of God.",
+      "verses": [
+        {
+          "verse": 9,
+          "text": "Blessed are the peacemakers: for they shall be called the children of God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family",
+        "work"
+      ]
+    },
+    {
+      "key": "Galatians 6:2",
+      "reference": "Galatians 6:2",
+      "book": "Galatians",
+      "chapter": 6,
+      "verseStart": 2,
+      "verseEnd": 2,
+      "text": "Bear ye one another’s burdens, and so fulfil the law of Christ.",
+      "verses": [
+        {
+          "verse": 2,
+          "text": "Bear ye one another’s burdens, and so fulfil the law of Christ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "grief"
+      ]
+    },
+    {
+      "key": "Ephesians 4:31-32",
+      "reference": "Ephesians 4:31-32",
+      "book": "Ephesians",
+      "chapter": 4,
+      "verseStart": 31,
+      "verseEnd": 32,
+      "text": "Let all bitterness, and wrath, and anger, and clamour, and evil speaking, be put away from you, with all malice: And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.",
+      "verses": [
+        {
+          "verse": 31,
+          "text": "Let all bitterness, and wrath, and anger, and clamour, and evil speaking, be put away from you, with all malice:"
+        },
+        {
+          "verse": 32,
+          "text": "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Romans 12:10",
+      "reference": "Romans 12:10",
+      "book": "Romans",
+      "chapter": 12,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "Be kindly affectioned one to another with brotherly love; in honour preferring one another;",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "Be kindly affectioned one to another with brotherly love; in honour preferring one another;"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Proverbs 27:17",
+      "reference": "Proverbs 27:17",
+      "book": "Proverbs",
+      "chapter": 27,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "Iron sharpeneth iron; so a man sharpeneth the countenance of his friend.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "Iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "work"
+      ]
+    },
+    {
+      "key": "1 Peter 3:8",
+      "reference": "1 Peter 3:8",
+      "book": "1 Peter",
+      "chapter": 3,
+      "verseStart": 8,
+      "verseEnd": 8,
+      "text": "Finally, be ye all of one mind, having compassion one of another, love as brethren, be pitiful, be courteous:",
+      "verses": [
+        {
+          "verse": 8,
+          "text": "Finally, be ye all of one mind, having compassion one of another, love as brethren, be pitiful, be courteous:"
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "relationships",
+        "family"
+      ]
+    },
+    {
+      "key": "Colossians 3:23-24",
+      "reference": "Colossians 3:23-24",
+      "book": "Colossians",
+      "chapter": 3,
+      "verseStart": 23,
+      "verseEnd": 24,
+      "text": "And whatsoever ye do, do it heartily, as to the Lord, and not unto men; Knowing that of the Lord ye shall receive the reward of the inheritance: for ye serve the Lord Christ.",
+      "verses": [
+        {
+          "verse": 23,
+          "text": "And whatsoever ye do, do it heartily, as to the Lord, and not unto men;"
+        },
+        {
+          "verse": 24,
+          "text": "Knowing that of the Lord ye shall receive the reward of the inheritance: for ye serve the Lord Christ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work"
+      ]
+    },
+    {
+      "key": "Psalm 90:17",
+      "reference": "Psalms 90:17",
+      "book": "Psalms",
+      "chapter": 90,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "And let the beauty of the LORD our God be upon us: and establish thou the work of our hands upon us; yea, the work of our hands establish thou it.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "And let the beauty of the LORD our God be upon us: and establish thou the work of our hands upon us; yea, the work of our hands establish thou it."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work"
+      ]
+    },
+    {
+      "key": "Proverbs 16:3",
+      "reference": "Proverbs 16:3",
+      "book": "Proverbs",
+      "chapter": 16,
+      "verseStart": 3,
+      "verseEnd": 3,
+      "text": "Commit thy works unto the LORD , and thy thoughts shall be established.",
+      "verses": [
+        {
+          "verse": 3,
+          "text": "Commit thy works unto the LORD , and thy thoughts shall be established."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Ecclesiastes 9:10",
+      "reference": "Ecclesiastes 9:10",
+      "book": "Ecclesiastes",
+      "chapter": 9,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "Whatsoever thy hand findeth to do, do it with thy might; for there is no work, nor device, nor knowledge, nor wisdom, in the grave, whither thou goest.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "Whatsoever thy hand findeth to do, do it with thy might; for there is no work, nor device, nor knowledge, nor wisdom, in the grave, whither thou goest."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work"
+      ]
+    },
+    {
+      "key": "Genesis 2:15",
+      "reference": "Genesis 2:15",
+      "book": "Genesis",
+      "chapter": 2,
+      "verseStart": 15,
+      "verseEnd": 15,
+      "text": "And the LORD God took the man, and put him into the garden of Eden to dress it and to keep it.",
+      "verses": [
+        {
+          "verse": 15,
+          "text": "And the LORD God took the man, and put him into the garden of Eden to dress it and to keep it."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work"
+      ]
+    },
+    {
+      "key": "Isaiah 40:29-31",
+      "reference": "Isaiah 40:29-31",
+      "book": "Isaiah",
+      "chapter": 40,
+      "verseStart": 29,
+      "verseEnd": 31,
+      "text": "He giveth power to the faint; and to them that have no might he increaseth strength. Even the youths shall faint and be weary, and the young men shall utterly fall: But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
+      "verses": [
+        {
+          "verse": 29,
+          "text": "He giveth power to the faint; and to them that have no might he increaseth strength."
+        },
+        {
+          "verse": 30,
+          "text": "Even the youths shall faint and be weary, and the young men shall utterly fall:"
+        },
+        {
+          "verse": 31,
+          "text": "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "health",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Psalm 128:2",
+      "reference": "Psalms 128:2",
+      "book": "Psalms",
+      "chapter": 128,
+      "verseStart": 2,
+      "verseEnd": 2,
+      "text": "For thou shalt eat the labour of thine hands: happy shalt thou be , and it shall be well with thee.",
+      "verses": [
+        {
+          "verse": 2,
+          "text": "For thou shalt eat the labour of thine hands: happy shalt thou be , and it shall be well with thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "family",
+        "finances"
+      ]
+    },
+    {
+      "key": "1 Corinthians 15:58",
+      "reference": "1 Corinthians 15:58",
+      "book": "1 Corinthians",
+      "chapter": 15,
+      "verseStart": 58,
+      "verseEnd": 58,
+      "text": "Therefore, my beloved brethren, be ye stedfast, unmoveable, always abounding in the work of the Lord, forasmuch as ye know that your labour is not in vain in the Lord.",
+      "verses": [
+        {
+          "verse": 58,
+          "text": "Therefore, my beloved brethren, be ye stedfast, unmoveable, always abounding in the work of the Lord, forasmuch as ye know that your labour is not in vain in the Lord."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Proverbs 12:11",
+      "reference": "Proverbs 12:11",
+      "book": "Proverbs",
+      "chapter": 12,
+      "verseStart": 11,
+      "verseEnd": 11,
+      "text": "He that tilleth his land shall be satisfied with bread: but he that followeth vain persons is void of understanding.",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "He that tilleth his land shall be satisfied with bread: but he that followeth vain persons is void of understanding."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "finances"
+      ]
+    },
+    {
+      "key": "Ecclesiastes 3:12-13",
+      "reference": "Ecclesiastes 3:12-13",
+      "book": "Ecclesiastes",
+      "chapter": 3,
+      "verseStart": 12,
+      "verseEnd": 13,
+      "text": "I know that there is no good in them, but for a man to rejoice, and to do good in his life. And also that every man should eat and drink, and enjoy the good of all his labour, it is the gift of God.",
+      "verses": [
+        {
+          "verse": 12,
+          "text": "I know that there is no good in them, but for a man to rejoice, and to do good in his life."
+        },
+        {
+          "verse": 13,
+          "text": "And also that every man should eat and drink, and enjoy the good of all his labour, it is the gift of God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "finances"
+      ]
+    },
+    {
+      "key": "Jeremiah 31:25",
+      "reference": "Jeremiah 31:25",
+      "book": "Jeremiah",
+      "chapter": 31,
+      "verseStart": 25,
+      "verseEnd": 25,
+      "text": "For I have satiated the weary soul, and I have replenished every sorrowful soul.",
+      "verses": [
+        {
+          "verse": 25,
+          "text": "For I have satiated the weary soul, and I have replenished every sorrowful soul."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "health",
+        "despair"
+      ]
+    },
+    {
+      "key": "Proverbs 3:5-6",
+      "reference": "Proverbs 3:5-6",
+      "book": "Proverbs",
+      "chapter": 3,
+      "verseStart": 5,
+      "verseEnd": 6,
+      "text": "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "Trust in the LORD with all thine heart; and lean not unto thine own understanding."
+        },
+        {
+          "verse": 6,
+          "text": "In all thy ways acknowledge him, and he shall direct thy paths."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "faith-doubts",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "Matthew 11:28",
+      "reference": "Matthew 11:28",
+      "book": "Matthew",
+      "chapter": 11,
+      "verseStart": 28,
+      "verseEnd": 28,
+      "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+      "verses": [
+        {
+          "verse": 28,
+          "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "work",
+        "anxiety",
+        "despair"
+      ]
+    },
+    {
+      "key": "Psalm 42:11",
+      "reference": "Psalms 42:11",
+      "book": "Psalms",
+      "chapter": 42,
+      "verseStart": 11,
+      "verseEnd": 11,
+      "text": "Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God.",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "faith-doubts",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "1 Kings 19:5-7",
+      "reference": "1 Kings 19:5-7",
+      "book": "1 Kings",
+      "chapter": 19,
+      "verseStart": 5,
+      "verseEnd": 7,
+      "text": "And as he lay and slept under a juniper tree, behold, then an angel touched him, and said unto him, Arise and eat. And he looked, and, behold, there was a cake baken on the coals, and a cruse of water at his head. And he did eat and drink, and laid him down again. And the angel of the LORD came again the second time, and touched him, and said, Arise and eat; because the journey is too great for thee.",
+      "verses": [
+        {
+          "verse": 5,
+          "text": "And as he lay and slept under a juniper tree, behold, then an angel touched him, and said unto him, Arise and eat."
+        },
+        {
+          "verse": 6,
+          "text": "And he looked, and, behold, there was a cake baken on the coals, and a cruse of water at his head. And he did eat and drink, and laid him down again."
+        },
+        {
+          "verse": 7,
+          "text": "And the angel of the LORD came again the second time, and touched him, and said, Arise and eat; because the journey is too great for thee."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "health"
+      ]
+    },
+    {
+      "key": "Psalm 139:14",
+      "reference": "Psalms 139:14",
+      "book": "Psalms",
+      "chapter": 139,
+      "verseStart": 14,
+      "verseEnd": 14,
+      "text": "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.",
+      "verses": [
+        {
+          "verse": 14,
+          "text": "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Lamentations 3:21-23",
+      "reference": "Lamentations 3:21-23",
+      "book": "Lamentations",
+      "chapter": 3,
+      "verseStart": 21,
+      "verseEnd": 23,
+      "text": "This I recall to my mind, therefore have I hope. It is of the LORD’s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",
+      "verses": [
+        {
+          "verse": 21,
+          "text": "This I recall to my mind, therefore have I hope."
+        },
+        {
+          "verse": 22,
+          "text": "It is of the LORD’s mercies that we are not consumed, because his compassions fail not."
+        },
+        {
+          "verse": 23,
+          "text": "They are new every morning: great is thy faithfulness."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "grief",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Zephaniah 3:17",
+      "reference": "Zephaniah 3:17",
+      "book": "Zephaniah",
+      "chapter": 3,
+      "verseStart": 17,
+      "verseEnd": 17,
+      "text": "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.",
+      "verses": [
+        {
+          "verse": 17,
+          "text": "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "loneliness",
+        "anxiety"
+      ]
+    },
+    {
+      "key": "John 10:10",
+      "reference": "John 10:10",
+      "book": "John",
+      "chapter": 10,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "text": "The thief cometh not, but for to steal, and to kill, and to destroy: I am come that they might have life, and that they might have it more abundantly.",
+      "verses": [
+        {
+          "verse": 10,
+          "text": "The thief cometh not, but for to steal, and to kill, and to destroy: I am come that they might have life, and that they might have it more abundantly."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "faith-doubts"
+      ]
+    },
+    {
+      "key": "Psalm 18:6",
+      "reference": "Psalms 18:6",
+      "book": "Psalms",
+      "chapter": 18,
+      "verseStart": 6,
+      "verseEnd": 6,
+      "text": "In my distress I called upon the LORD , and cried unto my God: he heard my voice out of his temple, and my cry came before him, even into his ears.",
+      "verses": [
+        {
+          "verse": 6,
+          "text": "In my distress I called upon the LORD , and cried unto my God: he heard my voice out of his temple, and my cry came before him, even into his ears."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Nahum 1:7",
+      "reference": "Nahum 1:7",
+      "book": "Nahum",
+      "chapter": 1,
+      "verseStart": 7,
+      "verseEnd": 7,
+      "text": "The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him.",
+      "verses": [
+        {
+          "verse": 7,
+          "text": "The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "anxiety",
+        "grief"
+      ]
+    },
+    {
+      "key": "Matthew 10:29-31",
+      "reference": "Matthew 10:29-31",
+      "book": "Matthew",
+      "chapter": 10,
+      "verseStart": 29,
+      "verseEnd": 31,
+      "text": "Are not two sparrows sold for a farthing? and one of them shall not fall on the ground without your Father. But the very hairs of your head are all numbered. Fear ye not therefore, ye are of more value than many sparrows.",
+      "verses": [
+        {
+          "verse": 29,
+          "text": "Are not two sparrows sold for a farthing? and one of them shall not fall on the ground without your Father."
+        },
+        {
+          "verse": 30,
+          "text": "But the very hairs of your head are all numbered."
+        },
+        {
+          "verse": 31,
+          "text": "Fear ye not therefore, ye are of more value than many sparrows."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "anxiety",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Psalm 31:24",
+      "reference": "Psalms 31:24",
+      "book": "Psalms",
+      "chapter": 31,
+      "verseStart": 24,
+      "verseEnd": 24,
+      "text": "Be of good courage, and he shall strengthen your heart, all ye that hope in the LORD .",
+      "verses": [
+        {
+          "verse": 24,
+          "text": "Be of good courage, and he shall strengthen your heart, all ye that hope in the LORD ."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "anxiety",
+        "work"
+      ]
+    },
+    {
+      "key": "Isaiah 40:11",
+      "reference": "Isaiah 40:11",
+      "book": "Isaiah",
+      "chapter": 40,
+      "verseStart": 11,
+      "verseEnd": 11,
+      "text": "He shall feed his flock like a shepherd: he shall gather the lambs with his arm, and carry them in his bosom, and shall gently lead those that are with young.",
+      "verses": [
+        {
+          "verse": 11,
+          "text": "He shall feed his flock like a shepherd: he shall gather the lambs with his arm, and carry them in his bosom, and shall gently lead those that are with young."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "grief",
+        "loneliness"
+      ]
+    },
+    {
+      "key": "Romans 15:13",
+      "reference": "Romans 15:13",
+      "book": "Romans",
+      "chapter": 15,
+      "verseStart": 13,
+      "verseEnd": 13,
+      "text": "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.",
+      "verses": [
+        {
+          "verse": 13,
+          "text": "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."
+        }
+      ],
+      "translation": "KJV",
+      "tags": [
+        "despair",
+        "faith-doubts",
+        "anxiety"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,580 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import bcrypt from "bcryptjs";
+import { prisma } from "../src/lib/db";
+import { tags } from "../src/config/tags";
+import { placeByCountry } from "../src/config/places";
+import { deriveGraph, notifySupporters } from "../src/lib/community";
+import { currentPeriod, dayKey, previousPeriod } from "../src/lib/periods";
+
+type PassageFile = {
+  passages: Array<{
+    key: string;
+    reference: string;
+    book: string;
+    chapter: number;
+    verseStart: number;
+    verseEnd: number;
+    text: string;
+    verses: { verse: number; text: string }[];
+    translation: string;
+    tags: string[];
+  }>;
+};
+
+const people = [
+  { key: "kevin", displayName: "Kevin", alias: "Kept Light", country: "Nigeria", admin: true },
+  { key: "amara", displayName: "Amara", alias: "Quiet Harbor", country: "Ghana" },
+  { key: "jonah", displayName: "Jonah", alias: "Still Water", country: "Canada" },
+  { key: "priya", displayName: "Priya", alias: "Kind Willow", country: "India" },
+  { key: "elena", displayName: "Elena", alias: "Open Window", country: "Spain" },
+  { key: "samuel", displayName: "Samuel", alias: "Steady Ember", country: "United States" },
+  { key: "mei", displayName: "Mei", alias: "Soft Lantern", country: "Singapore" },
+  { key: "david", displayName: "David", alias: "Little River", country: "Kenya" },
+  { key: "ruth", displayName: "Ruth", alias: "Warm Hearth", country: "United Kingdom" },
+  { key: "luca", displayName: "Luca", alias: "Patient Cedar", country: "Italy" },
+  { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Australia" },
+  { key: "noah", displayName: "Noah", alias: "Gentle Hill", country: "Brazil" },
+];
+
+function hoursAgo(hours: number) {
+  return new Date(Date.now() - hours * 60 * 60 * 1000);
+}
+
+async function clearAll() {
+  await prisma.sessionMessage.deleteMany();
+  await prisma.sessionParticipant.deleteMany();
+  await prisma.sessionInvite.deleteMany();
+  await prisma.listeningSession.deleteMany();
+  await prisma.groupMessage.deleteMany();
+  await prisma.checkIn.deleteMany();
+  await prisma.accountabilityPair.deleteMany();
+  await prisma.goal.deleteMany();
+  await prisma.groupMember.deleteMany();
+  await prisma.supportGroup.deleteMany();
+  await prisma.appreciation.deleteMany();
+  await prisma.reaction.deleteMany();
+  await prisma.report.deleteMany();
+  await prisma.reply.deleteMany();
+  await prisma.postTag.deleteMany();
+  await prisma.post.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.follow.deleteMany();
+  await prisma.interaction.deleteMany();
+  await prisma.supportSkill.deleteMany();
+  await prisma.passageTag.deleteMany();
+  await prisma.passage.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.tag.deleteMany();
+}
+
+async function main() {
+  await clearAll();
+  for (const tag of tags) {
+    await prisma.tag.create({ data: { ...tag } });
+  }
+
+  const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
+  for (const passage of file.passages) {
+    await prisma.passage.create({
+      data: {
+        key: passage.key,
+        reference: passage.reference,
+        book: passage.book,
+        chapter: passage.chapter,
+        verseStart: passage.verseStart,
+        verseEnd: passage.verseEnd,
+        text: passage.text,
+        versesJson: JSON.stringify(passage.verses),
+        translation: passage.translation,
+        tags: { create: passage.tags.map((tagSlug) => ({ tagSlug })) },
+      },
+    });
+  }
+  const passageRows = await prisma.passage.findMany();
+  const passageId = new Map(passageRows.map((passage) => [passage.key, passage.id]));
+  const pid = (key: string) => {
+    const id = passageId.get(key);
+    if (!id) throw new Error(`Missing passage ${key}`);
+    return id;
+  };
+
+  const passwordHash = await bcrypt.hash("demo1234", 10);
+  const userId = new Map<string, string>();
+  for (const person of people) {
+    const place = placeByCountry(person.country);
+    if (!place) throw new Error(person.country);
+    const user = await prisma.user.create({
+      data: {
+        email: `${person.key}@carrytogether.app`,
+        passwordHash,
+        displayName: person.displayName,
+        alias: person.alias,
+        avatarSeed: person.alias,
+        country: place.country,
+        countryCode: place.countryCode,
+        region: place.region,
+        timezone: place.timezone,
+        shareRealName: false,
+        isAdmin: Boolean(person.admin),
+      },
+    });
+    userId.set(person.key, user.id);
+  }
+  const uid = (key: string) => {
+    const id = userId.get(key);
+    if (!id) throw new Error(`Missing user ${key}`);
+    return id;
+  };
+
+  const postInput = [
+    { key: "outside", author: "jonah", hours: 5, tags: ["anxiety"], summary: "I went outside for ten minutes. That is the whole story, and I wanted to tell someone.", details: "I did not fix the day. I just stood on the step until my hands warmed up. If you have done a small thing like that, I would like to know I am not the only one." },
+    { key: "soup", author: "amara", hours: 8, tags: ["grief"], summary: "A neighbor brought soup and did not ask me to be cheerful. I cried in the kitchen, and it helped.", details: "She did not say that my mother would want me to be strong. She put the pot down and stayed while the kettle boiled. I am writing it here so I remember that quiet company counts." },
+    { key: "praise", author: "mei", hours: 20, tags: ["work"], summary: "Someone praised my output today and I felt very little. I think I have been away from my own life.", details: "The work is finished and I am not in it. I do not need advice about productivity. I would like to hear if anyone else has come back to themselves slowly." },
+    { key: "despair", author: "noah", hours: 30, tags: ["despair", "loneliness"], summary: "I need to say this somewhere safe. I have been thinking about self-harm, and those thoughts scare me. I am still here tonight.", details: "I am not asking anyone to rescue me. I wanted the words outside of my own head. I have a friend I can call, and I am going to. If you pray, you can pray. Please do not tell me to look on the bright side." },
+    { key: "welcome", author: "kevin", hours: 40, tags: ["loneliness"], summary: "If you are new, you can sit with a reading even if you do not feel ready to write. Nothing here is in a hurry.", details: "This room is for people in many time zones. You may use a quiet name. You may leave when you need to. A caretaker reads reports, and the rest of us simply sit with one another." },
+    { key: "room", author: "priya", hours: 50, tags: ["family"], summary: "I am writing under my quiet name because people who know my family may be here. I need them, and I need a little room.", details: "Love is not the problem. The talking is. I am practicing one honest sentence a day. Tonight the sentence is: I am tired of being the peacemaker." },
+    { key: "day46", author: "luca", hours: 54, tags: ["addiction", "loneliness"], summary: "Day 46. I am glad, and I am also uneasy about how quiet the evenings are.", details: "The craving is not shouting today. The quiet is. If you are counting days too, you do not have to tell me the number. It helps to know the evening is shared." },
+    { key: "table", author: "hannah", hours: 72, tags: ["relationships", "grief"], summary: "We were kind to each other, and it still ended. I do not know what to do with the empty side of the table.", details: "I keep cooking for two and putting the second plate back. I am not ready for a lesson about closure. I am ready for someone to say they have stood in a kitchen like this." },
+    { key: "bills", author: "david", hours: 96, tags: ["finances", "faith-doubts"], summary: "The month runs out before the bills do. I feel small asking God about money.", details: "I am working. It is still not enough this month. I do not want a speech about bootstraps. I want to know I am not faithless for being afraid of the envelope." },
+    { key: "tests", author: "ruth", hours: 110, tags: ["health", "anxiety"], summary: "The tests are not finished, and my mind finishes them in the worst way. I would like company while I wait.", details: "Results come next week. I can still make tea. I can still hear a psalm. If you have waited on news about a body, you can sit here without explaining the chart." },
+    { key: "closed", author: "samuel", hours: 120, tags: ["faith-doubts"], summary: "I still sit down to pray, and some days it feels like I am speaking into a closed room.", details: "I have not told my church. I am not leaving. I am just honest that the silence has been long. If your prayers have sounded like this, I would like the company." },
+    { key: "finished", author: "mei", hours: 130, tags: ["work", "anxiety"], summary: "I do the work well, and I cannot remember the last evening I was actually finished.", details: "The list grows back overnight. I am looking for a way to stop that does not feel like failure. A verse about rest would be welcome. A lecture would not." },
+    { key: "radio", author: "elena", hours: 144, tags: ["loneliness"], summary: "I moved for work and I eat dinner with the radio on so the room does not feel empty.", details: "The city is beautiful and I do not know anyone in it yet. If you live far from your people, I am somewhere in Europe with a bowl and a radio. You can be far away and still be here." },
+    { key: "leaving", author: "priya", hours: 156, tags: ["family", "relationships"], summary: "My parents and I love each other and still cannot talk without someone leaving the room.", details: "No one is the villain. We are just loud with fear. I am trying to stay in the room for ten more minutes. That is my whole plan this week." },
+    { key: "chest", author: "jonah", hours: 168, tags: ["anxiety"], summary: "My chest gets tight before ordinary things, like answering a message. I am tired of feeling behind my own life.", details: "I am safe. I am also exhausted by how large the small things have become. If you know this tightness, you do not have to fix mine. You can say you know it." },
+    { key: "cup", author: "amara", hours: 190, tags: ["grief", "family"], summary: "I keep setting a cup out for my mother before I remember. The mornings in the house are very quiet.", details: "She died in the spring. People have been kind and also quick to move on. I am not moved on. I set the cup, I pour it out, and I sit down again. If you have lost someone, you can tell me their name or tell me nothing. Both are welcome." },
+  ];
+
+  const postId = new Map<string, string>();
+  for (const post of postInput) {
+    const created = await prisma.post.create({
+      data: {
+        authorId: uid(post.author),
+        summary: post.summary,
+        details: post.details,
+        anonymous: true,
+        createdAt: hoursAgo(post.hours),
+        tags: { create: post.tags.map((tagSlug) => ({ tagSlug })) },
+      },
+    });
+    postId.set(post.key, created.id);
+  }
+  const post = (key: string) => {
+    const id = postId.get(key);
+    if (!id) throw new Error(`Missing post ${key}`);
+    return id;
+  };
+
+  const psalm = await prisma.passage.findUnique({ where: { key: "Psalm 34:18" } });
+  const replies = [
+    { key: "ruth-cup", post: "cup", author: "ruth", kind: "support", hours: 180, body: "I lost my father in March. I will not tell you it gets easy on a schedule. I still set his chair straight. I am with you in the morning quiet." },
+    { key: "elena-cup", post: "cup", author: "elena", kind: "relatable", hours: 170, body: "I am going through a quieter kind of loss, a city without my people. Your cup made me cry in a good way. I am here." },
+    { key: "samuel-cup", post: "cup", author: "samuel", kind: "scripture", hours: 160, passage: "Psalm 34:18", body: `A passage that has sat with me in the quiet:\n\n${psalm?.reference} (KJV)\n${psalm?.text}\n\nNo hurry to feel mended.` },
+    { key: "hannah-cup", post: "cup", author: "hannah", kind: "quick", hours: 150, body: "Praying for you" },
+    { key: "samuel-chest", post: "chest", author: "samuel", kind: "relatable", hours: 150, body: "I am going through this too. Messages sit unread because my chest decides they are a cliff. You are not behind. You are in a body that is working hard." },
+    { key: "amara-leaving", post: "leaving", author: "amara", kind: "support", hours: 140, body: "Ten more minutes in the room is a brave plan. You do not have to win the conversation. I am glad you have a quiet name for this." },
+    { key: "ruth-leaving", post: "leaving", author: "ruth", kind: "scripture", hours: 130, passage: "Proverbs 15:1", body: "A soft answer is not the same as disappearing. Proverbs 15:1 has helped me stay without shouting. You can leave the room and still love them." },
+    { key: "amara-radio", post: "radio", author: "amara", kind: "support", hours: 120, body: "I am in West Africa, and the house is quiet for a different reason. Your radio dinner is a kind of courage. From far away, I am eating too." },
+    { key: "hannah-radio", post: "radio", author: "hannah", kind: "relatable", hours: 110, body: "I am going through this too, on the other side of the world. The beautiful city and the empty table can be true together." },
+    { key: "jonah-closed", post: "closed", author: "jonah", kind: "relatable", hours: 100, body: "I am going through this too. Some days prayer is just sitting in the closed room so it is not empty of me. I am not going to explain God to you." },
+    { key: "kevin-closed", post: "closed", author: "kevin", kind: "scripture", hours: 90, passage: "Mark 9:24", body: "There is an old prayer that is mostly honesty: Lord, I believe; help thou mine unbelief. Mark 9:24. You can borrow it. You can also just sit." },
+    { key: "samuel-finished", post: "finished", author: "samuel", kind: "support", hours: 100, body: "Being good at the work and being gone from your life can happen at the same time. Rest is not a failed task." },
+    { key: "ruth-bills", post: "bills", author: "ruth", kind: "support", hours: 80, body: "Asking God about money is not small. Fear of the envelope is human. I am not going to tell you a formula." },
+    { key: "mei-bills", post: "bills", author: "mei", kind: "scripture", hours: 70, passage: "Matthew 6:31-33", body: "Matthew 6:31-33 has been a place I sit when the numbers scare me. It does not pay the bill. It keeps me from calling myself faithless." },
+    { key: "amara-tests", post: "tests", author: "amara", kind: "support", hours: 90, body: "I will keep you company in the waiting. I do not need the name of the test. Tea and a psalm are enough of a plan." },
+    { key: "jonah-tests", post: "tests", author: "jonah", kind: "quick", hours: 80, body: "I'm here with you" },
+    { key: "mei-day46", post: "day46", author: "mei", kind: "support", hours: 40, body: "Day 46 is a real day. The quiet evenings are part of it, not a sign you are doing it wrong. I am in another time zone and still in the circle with you." },
+    { key: "ruth-day46", post: "day46", author: "ruth", kind: "quick", hours: 30, body: "You're not alone" },
+    { key: "elena-table", post: "table", author: "elena", kind: "relatable", hours: 60, body: "I am going through a different ending, and I also cook too much. You can put the second plate back as many times as you need." },
+    { key: "amara-table", post: "table", author: "amara", kind: "support", hours: 50, body: "Kindness and an ending can sit in the same kitchen. I am sorry the chair is empty. I will not rush you past it." },
+    { key: "ruth-despair", post: "despair", author: "ruth", kind: "support", hours: 28, body: "Thank you for saying you are still here. I am glad you have a friend to call. I am not a crisis service. I can sit with you while you make that call." },
+    { key: "kevin-despair", post: "despair", author: "kevin", kind: "support", hours: 27, body: "A caretaker is reading, and so are ordinary people. If the thoughts get louder, findahelpline.com can point you to local help. You do not owe us a performance of being fine." },
+    { key: "samuel-despair", post: "despair", author: "samuel", kind: "scripture", hours: 26, passage: "Psalm 42:11", body: "Psalm 42:11 does not shame the downcast soul. It sits next to it and asks why, kindly. I am praying, and I am also glad you named a friend." },
+    { key: "elena-soup", post: "soup", author: "elena", kind: "support", hours: 6, body: "A neighbor who does not demand cheerfulness is a gift. I am glad you let the tears happen in the kitchen." },
+    { key: "ruth-soup", post: "soup", author: "ruth", kind: "quick", hours: 5, body: "Thank you for trusting us with this" },
+    { key: "amara-welcome", post: "welcome", author: "amara", kind: "quick", hours: 20, body: "I'm here with you" },
+    { key: "luca-room", post: "room", author: "luca", kind: "support", hours: 40, body: "A quiet name is a mercy when family might be nearby. Your one honest sentence is enough for tonight." },
+    { key: "david-praise", post: "praise", author: "david", kind: "relatable", hours: 10, body: "I am going through a version of this with work that never quite covers the month. Praise can land on a life you are not inside of. You are allowed to come back slowly." },
+  ];
+
+  const replyId = new Map<string, string>();
+  for (const reply of replies) {
+    const created = await prisma.reply.create({
+      data: {
+        postId: post(reply.post),
+        authorId: uid(reply.author),
+        kind: reply.kind,
+        body: reply.body,
+        anonymous: true,
+        passageId: reply.passage ? pid(reply.passage) : null,
+        createdAt: hoursAgo(reply.hours),
+      },
+    });
+    replyId.set(reply.key, created.id);
+  }
+  const rid = (key: string) => {
+    const id = replyId.get(key);
+    if (!id) throw new Error(`Missing reply ${key}`);
+    return id;
+  };
+
+  const reactionInput: Array<[string, "post" | "reply", string, string]> = [
+    ["ruth", "post", "cup", "🙏"],
+    ["elena", "post", "cup", "❤️"],
+    ["hannah", "post", "cup", "🤗"],
+    ["samuel", "post", "cup", "🙏"],
+    ["kevin", "post", "cup", "❤️"],
+    ["mei", "post", "despair", "🙏"],
+    ["amara", "post", "despair", "🤗"],
+    ["jonah", "post", "chest", "💪"],
+    ["amara", "reply", "ruth-cup", "❤️"],
+    ["elena", "reply", "ruth-cup", "🙏"],
+    ["hannah", "reply", "ruth-cup", "🤗"],
+    ["noah", "reply", "ruth-cup", "❤️"],
+    ["luca", "reply", "ruth-cup", "🙏"],
+    ["david", "reply", "ruth-cup", "🤗"],
+    ["ruth", "reply", "amara-tests", "❤️"],
+    ["samuel", "reply", "amara-tests", "🙏"],
+    ["mei", "reply", "amara-tests", "🤗"],
+    ["jonah", "reply", "amara-radio", "❤️"],
+    ["hannah", "reply", "amara-radio", "🙏"],
+    ["luca", "reply", "amara-table", "❤️"],
+    ["elena", "reply", "samuel-cup", "🙏"],
+    ["amara", "reply", "samuel-chest", "❤️"],
+    ["mei", "reply", "samuel-chest", "💪"],
+    ["ruth", "reply", "jonah-closed", "🙏"],
+    ["kevin", "reply", "jonah-closed", "❤️"],
+    ["amara", "post", "tests", "🙏"],
+    ["noah", "post", "radio", "🤗"],
+    ["luca", "post", "day46", "💪"],
+    ["mei", "post", "day46", "❤️"],
+  ];
+  for (const [who, targetType, target, emoji] of reactionInput) {
+    await prisma.reaction.create({
+      data: {
+        userId: uid(who),
+        targetType,
+        targetId: targetType === "post" ? post(target) : rid(target),
+        emoji,
+      },
+    });
+  }
+
+  const thanks: Array<[string, string]> = [
+    ["amara", "ruth-cup"],
+    ["ruth", "amara-tests"],
+    ["jonah", "samuel-chest"],
+    ["samuel", "jonah-closed"],
+    ["elena", "hannah-radio"],
+    ["hannah", "elena-table"],
+  ];
+  for (const [from, replyKey] of thanks) {
+    const reply = replies.find((item) => item.key === replyKey);
+    if (!reply) throw new Error(replyKey);
+    await prisma.appreciation.create({
+      data: { fromUserId: uid(from), toUserId: uid(reply.author), replyId: rid(replyKey) },
+    });
+  }
+
+  const follows = [
+    ["amara", "ruth"], ["amara", "elena"], ["amara", "luca"], ["amara", "hannah"],
+    ["ruth", "amara"], ["ruth", "noah"], ["ruth", "hannah"],
+    ["jonah", "samuel"], ["jonah", "mei"],
+    ["elena", "amara"], ["elena", "hannah"],
+    ["samuel", "jonah"], ["samuel", "kevin"],
+    ["mei", "luca"], ["mei", "jonah"],
+    ["david", "amara"],
+    ["hannah", "elena"], ["hannah", "amara"],
+    ["luca", "mei"], ["luca", "ruth"],
+    ["noah", "ruth"],
+    ["kevin", "amara"], ["kevin", "noah"], ["kevin", "luca"],
+    ["priya", "elena"],
+  ];
+  for (const [from, to] of follows) {
+    await prisma.follow.create({ data: { followerId: uid(from), followingId: uid(to) } });
+  }
+
+  await prisma.report.create({
+    data: {
+      reporterId: uid("mei"),
+      targetType: "post",
+      targetId: post("despair"),
+      reason: "I think someone may be unsafe",
+      note: "They said they are still here and have a friend to call. I wanted a caretaker to see it.",
+      status: "open",
+    },
+  });
+
+  const morning = await prisma.supportGroup.create({
+    data: {
+      name: "Morning light",
+      intention: "A small anonymous circle for people practicing another honest day. Missing a day is not a verdict.",
+      tagSlug: "addiction",
+      cadence: "daily",
+      createdById: uid("luca"),
+    },
+  });
+  const table = await prisma.supportGroup.create({
+    data: {
+      name: "The long table",
+      intention: "Grief, named slowly, once a week. You may bring a person’s name or bring nothing but your presence.",
+      tagSlug: "grief",
+      cadence: "weekly",
+      createdById: uid("amara"),
+    },
+  });
+  const unclenched = await prisma.supportGroup.create({
+    data: {
+      name: "Unclenched",
+      intention: "For tight chests and ordinary tasks that feel large. People join from any time zone.",
+      tagSlug: "anxiety",
+      cadence: "daily",
+      createdById: uid("jonah"),
+    },
+  });
+  await prisma.supportGroup.create({
+    data: {
+      name: "After the lamp",
+      intention: "Work, rest, and the evening when the list is still long. No advice about working harder.",
+      tagSlug: "work",
+      cadence: "weekly",
+      createdById: uid("mei"),
+      members: { create: ["mei", "david", "samuel", "priya", "hannah"].map((key) => ({ userId: uid(key) })) },
+    },
+  });
+
+  const morningMembers = ["luca", "mei", "jonah", "amara", "david", "hannah", "samuel", "ruth"];
+  const tableMembers = ["amara", "ruth", "hannah", "elena", "noah", "kevin", "priya"];
+  const anxietyMembers = ["jonah", "samuel", "mei", "priya", "elena", "noah", "david", "luca"];
+  await prisma.groupMember.createMany({
+    data: [
+      ...morningMembers.map((key) => ({ groupId: morning.id, userId: uid(key) })),
+      ...tableMembers.map((key) => ({ groupId: table.id, userId: uid(key) })),
+      ...anxietyMembers.map((key) => ({ groupId: unclenched.id, userId: uid(key) })),
+    ],
+  });
+
+  async function goal(groupId: string, who: string, title: string, cadence: string, offsets: number[], note: string, welcomedAt?: number) {
+    const created = await prisma.goal.create({
+      data: { groupId, userId: uid(who), title, cadence },
+    });
+    for (const offset of offsets) {
+      const periodKey = cadence === "weekly"
+        ? offset === 0
+          ? currentPeriod("weekly")
+          : previousPeriod("weekly", currentPeriod("weekly"))
+        : dayKey(offset);
+      await prisma.checkIn.create({
+        data: {
+          goalId: created.id,
+          groupId,
+          userId: uid(who),
+          mood: offset === welcomedAt ? "Tender" : offset === 0 ? "Steady" : "Lighter",
+          doing: offset === welcomedAt ? "tried" : "showed-up",
+          note,
+          periodKey,
+          welcomed: offset === welcomedAt,
+        },
+      });
+    }
+    return created.id;
+  }
+
+  await goal(morning.id, "luca", "Sober 30 days", "daily", [-8, -7, -6, -5, 0], "The evening was quiet and I stayed.", 0);
+  await goal(morning.id, "mei", "Pray daily", "daily", [-6, -5, -4, -3, -2, -1, 0], "A short prayer before the inbox.");
+  await goal(morning.id, "jonah", "Walk each morning", "daily", [-5, -4, -3, -2, -1], "Ten minutes around the block.");
+  await goal(morning.id, "amara", "Be honest about the craving", "daily", [-2, -1, 0], "I told the circle instead of pretending.");
+  await goal(morning.id, "amara", "A short prayer before sleep", "daily", [-2, -1], "Just a few honest lines.");
+  await goal(morning.id, "david", "Call someone before I isolate", "daily", [-10, -9, -8], "I reached out, then the days got full.");
+  await goal(morning.id, "hannah", "Keep evenings gentle", "daily", [-1, 0], "Tea instead of the old pattern.");
+  await goal(morning.id, "samuel", "Read a psalm when it gets loud", "daily", [-1], "Psalm 46, slowly.");
+  await goal(morning.id, "ruth", "Pray for this circle", "daily", [-3, -2, -1, 0], "Held the names without rushing them.");
+
+  const week = currentPeriod("weekly");
+  const lastWeek = previousPeriod("weekly", week);
+  async function weekly(who: string, title: string, keys: string[], note: string) {
+    const created = await prisma.goal.create({
+      data: { groupId: table.id, userId: uid(who), title, cadence: "weekly" },
+    });
+    for (const periodKey of keys) {
+      await prisma.checkIn.create({
+        data: {
+          goalId: created.id,
+          groupId: table.id,
+          userId: uid(who),
+          mood: "Tender",
+          doing: "showed-up",
+          note,
+          periodKey,
+          welcomed: false,
+        },
+      });
+    }
+  }
+  await weekly("amara", "Say my mother’s name this week", [lastWeek, week], "I said her name out loud while the kettle boiled.");
+  await weekly("ruth", "Visit the quiet and not rush it", [week], "I sat for twenty minutes without fixing it.");
+  await weekly("hannah", "Write one memory down", [lastWeek], "A story about the second plate.");
+  await weekly("elena", "Let someone sit with me", [week], "I ate with the circle instead of only the radio.");
+
+  const pairs: Array<[string, string, string]> = [
+    [morning.id, "luca", "mei"],
+    [morning.id, "jonah", "amara"],
+    [morning.id, "david", "hannah"],
+    [morning.id, "samuel", "ruth"],
+    [table.id, "amara", "ruth"],
+    [table.id, "hannah", "elena"],
+    [unclenched.id, "jonah", "samuel"],
+  ];
+  for (const [groupId, a, b] of pairs) {
+    await prisma.accountabilityPair.create({ data: { groupId, userAId: uid(a), userBId: uid(b) } });
+  }
+
+  const circleNotes = [
+    { groupId: morning.id, user: "mei", kind: "chat", body: "I lit a candle before the day started. That was the whole prayer.", hours: 20 },
+    { groupId: morning.id, user: "luca", kind: "chat", body: "Welcome back to me, I suppose. I am here today.", hours: 6 },
+    { groupId: morning.id, user: "amara", kind: "encouragement", body: "Glad is a quiet word. I am glad you are here, Patient Cedar.", about: "luca", hours: 5 },
+    { groupId: morning.id, user: "ruth", kind: "nudge", body: "Still Water, if you walk or if you do not, you are still in this circle.", about: "jonah", hours: 3 },
+    { groupId: morning.id, user: "samuel", kind: "passage", body: "A passage if it helps.\n\nIsaiah 41:10 (KJV)\nFear thou not; for I am with thee.", about: "jonah", passage: "Isaiah 41:10", hours: 2 },
+    { groupId: table.id, user: "amara", kind: "chat", body: "This week I said her name. That was the check-in.", hours: 10 },
+    { groupId: unclenched.id, user: "jonah", kind: "chat", body: "The message is still unanswered and I am still a person. Checking in from North America.", hours: 8 },
+  ];
+  for (const note of circleNotes) {
+    await prisma.groupMessage.create({
+      data: {
+        groupId: note.groupId,
+        userId: uid(note.user),
+        kind: note.kind,
+        body: note.body,
+        aboutUserId: note.about ? uid(note.about) : null,
+        passageId: note.passage ? pid(note.passage) : null,
+        createdAt: hoursAgo(note.hours),
+      },
+    });
+  }
+
+  const evening = await prisma.listeningSession.create({
+    data: {
+      title: "Evening psalm",
+      description: "A slow pass through Psalm 23. Come from any time zone. Silence is part of the room.",
+      passageId: pid("Psalm 23:1-4"),
+      hostId: uid("kevin"),
+      startsAt: hoursAgo(1),
+      liveStartedAt: new Date(),
+    },
+  });
+  const circleReading = await prisma.listeningSession.create({
+    data: {
+      title: "A psalm for Morning light",
+      description: "The circle is listening to a passage about being lifted out of a pit. Stay as long as you like.",
+      passageId: pid("Psalm 40:1-3"),
+      hostId: uid("luca"),
+      groupId: morning.id,
+      startsAt: hoursAgo(2),
+      liveStartedAt: new Date(Date.now() - 60 * 1000),
+    },
+  });
+  const later = await prisma.listeningSession.create({
+    data: {
+      title: "A quiet sitting with Isaiah",
+      description: "Isaiah 41:10, read together. It begins tomorrow. You can arrive late.",
+      passageId: pid("Isaiah 41:10"),
+      hostId: uid("ruth"),
+      startsAt: new Date(Date.now() + 20 * 60 * 60 * 1000),
+    },
+  });
+
+  const seated: Array<[string, string[]]> = [
+    [evening.id, ["kevin", "amara", "ruth", "elena", "hannah"]],
+    [circleReading.id, ["luca", "mei", "amara", "ruth", "jonah"]],
+  ];
+  for (const [sessionId, keys] of seated) {
+    for (const key of keys) {
+      await prisma.sessionParticipant.create({
+        data: { sessionId, userId: uid(key), lastSeen: hoursAgo(3) },
+      });
+    }
+  }
+  const roomLines: Array<[string, string, string, number]> = [
+    [evening.id, "kevin", "We can just listen. There is no need to fill the quiet.", 1],
+    [evening.id, "amara", "I am here. Thank you.", 0.8],
+    [evening.id, "ruth", "Psalm 23 has sat with me on hard days.", 0.6],
+    [evening.id, "elena", "Listening from far away. Glad to be in the room.", 0.4],
+    [circleReading.id, "luca", "Day by day. I am glad the circle is in one room.", 0.7],
+    [circleReading.id, "mei", "I have the soft music on, very low.", 0.5],
+  ];
+  for (const [sessionId, who, body, hours] of roomLines) {
+    await prisma.sessionMessage.create({
+      data: { sessionId, userId: uid(who), body, createdAt: hoursAgo(hours) },
+    });
+  }
+  await prisma.sessionInvite.create({
+    data: { sessionId: evening.id, fromUserId: uid("ruth"), toUserId: uid("amara"), status: "pending" },
+  });
+
+  await deriveGraph();
+  const recent = ["outside", "soup", "praise", "despair", "welcome", "room"];
+  for (const key of recent) {
+    await notifySupporters(post(key));
+  }
+
+  const pairKey = [uid("amara"), uid("ruth")].sort().join(":");
+  await prisma.notification.create({
+    data: {
+      userId: uid("amara"),
+      kind: "mutual",
+      title: "You and Warm Hearth have been a help to each other",
+      body: "You are in different parts of the world. If you ever want to sit in a listening room together, you can invite them. There is no hurry.",
+      href: `/profile/${uid("ruth")}`,
+      dedupeKey: `mutual:${pairKey}`,
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      userId: uid("amara"),
+      kind: "invite",
+      title: "Warm Hearth invited you to listen",
+      body: "“Evening psalm” is a quiet room. You can come or leave it for another day.",
+      href: `/sessions/${evening.id}`,
+      dedupeKey: `invite:${evening.id}:${uid("ruth")}`,
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      userId: uid("amara"),
+      kind: "nudge",
+      title: "Morning light has room for a note",
+      body: "A check-in is open if you want it. Nothing is overdue.",
+      href: `/circles/${morning.id}`,
+      dedupeKey: `circle-open:${morning.id}:${dayKey(0)}`,
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      userId: uid("kevin"),
+      kind: "report",
+      title: "A note was set aside for a caretaker",
+      body: "I think someone may be unsafe",
+      href: "/admin",
+    },
+  });
+
+  const counts = await prisma.passageTag.groupBy({ by: ["tagSlug"], _count: true });
+  const short = counts.filter((row) => row._count < 10);
+  if (short.length) {
+    throw new Error(`Passage tags under 10: ${JSON.stringify(short)}`);
+  }
+  console.log("Seeded Carry Together");
+  console.log("Demo password: demo1234");
+  console.log("Evening room", evening.id);
+  console.log("Morning light", morning.id, "reading", circleReading.id);
+  console.log("Scheduled", later.id);
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch(async (error) => {
+    console.error(error);
+    await prisma.$disconnect();
+    process.exit(1);
+  });

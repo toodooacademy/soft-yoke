@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  displayName   String
+  alias         String   @unique
+  avatarSeed    String
+  country       String?
+  countryCode   String?
+  region        String?
+  timezone      String?
+  shareRealName Boolean  @default(false)
+  isAdmin       Boolean  @default(false)
+  supportPoints Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  posts                   Post[]
+  replies                 Reply[]
+  reactions               Reaction[]
+  reports                 Report[]
+  notifications           Notification[]
+  skills                  SupportSkill[]
+  following               Follow[]              @relation("follower")
+  followers               Follow[]              @relation("following")
+  interactionsOut         Interaction[]         @relation("fromUser")
+  interactionsIn          Interaction[]         @relation("toUser")
+  appreciationsGiven      Appreciation[]        @relation("appreciator")
+  appreciationsReceived   Appreciation[]        @relation("appreciated")
+  hostedSessions          ListeningSession[]    @relation("host")
+  participations          SessionParticipant[]
+  sessionMessages         SessionMessage[]
+  invitesSent             SessionInvite[]       @relation("inviteFrom")
+  invitesReceived         SessionInvite[]       @relation("inviteTo")
+  memberships             GroupMember[]
+  goals                   Goal[]
+  checkIns                CheckIn[]
+  groupMessages           GroupMessage[]
+  pairsA                  AccountabilityPair[]  @relation("pairA")
+  pairsB                  AccountabilityPair[]  @relation("pairB")
+  groupsCreated           SupportGroup[]        @relation("groupCreator")
+}
+
+model Tag {
+  slug        String  @id
+  label       String
+  description String
+  sensitive   Boolean @default(false)
+  posts       PostTag[]
+  passages    PassageTag[]
+  groups      SupportGroup[]
+}
+
+model Post {
+  id         String   @id @default(cuid())
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  summary    String
+  details    String?
+  anonymous  Boolean  @default(true)
+  hidden     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  tags       PostTag[]
+  replies    Reply[]
+}
+
+model PostTag {
+  postId  String
+  tagSlug String
+  post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag     Tag    @relation(fields: [tagSlug], references: [slug])
+
+  @@id([postId, tagSlug])
+}
+
+model Reply {
+  id            String         @id @default(cuid())
+  postId        String
+  post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind          String
+  body          String
+  passageId     String?
+  passage       Passage?       @relation(fields: [passageId], references: [id])
+  anonymous     Boolean        @default(true)
+  hidden        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  appreciations Appreciation[]
+}
+
+model Reaction {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji      String
+  targetType String
+  targetId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, targetType, targetId])
+}
+
+model Passage {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  reference   String
+  book        String
+  chapter     Int
+  verseStart  Int
+  verseEnd    Int
+  text        String
+  versesJson  String
+  translation String   @default("KJV")
+  tags        PassageTag[]
+  replies     Reply[]
+  messages    GroupMessage[]
+  sessions    ListeningSession[]
+}
+
+model PassageTag {
+  passageId String
+  tagSlug   String
+  passage   Passage @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagSlug], references: [slug])
+
+  @@id([passageId, tagSlug])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+}
+
+model Interaction {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  tagSlug    String
+  weight     Int      @default(0)
+  updatedAt  DateTime @updatedAt
+  fromUser   User     @relation("fromUser", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("toUser", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId, tagSlug])
+}
+
+model SupportSkill {
+  userId  String
+  tagSlug String
+  score   Int    @default(0)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tagSlug])
+}
+
+model Appreciation {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  replyId    String
+  createdAt  DateTime @default(now())
+  fromUser   User     @relation("appreciator", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("appreciated", fields: [toUserId], references: [id], onDelete: Cascade)
+  reply      Reply    @relation(fields: [replyId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, replyId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String
+  href      String?
+  read      Boolean  @default(false)
+  dedupeKey String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, dedupeKey])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType String
+  targetId   String
+  reason     String
+  note       String?
+  status     String   @default("open")
+  createdAt  DateTime @default(now())
+}
+
+model ListeningSession {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  passageId     String
+  passage       Passage   @relation(fields: [passageId], references: [id])
+  hostId        String
+  host          User      @relation("host", fields: [hostId], references: [id])
+  groupId       String?
+  group         SupportGroup? @relation(fields: [groupId], references: [id])
+  startsAt      DateTime
+  liveStartedAt DateTime?
+  createdAt     DateTime  @default(now())
+  participants  SessionParticipant[]
+  messages      SessionMessage[]
+  invites       SessionInvite[]
+}
+
+model SessionParticipant {
+  sessionId String
+  userId    String
+  joinedAt  DateTime         @default(now())
+  lastSeen  DateTime         @default(now())
+  session   ListeningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, userId])
+}
+
+model SessionMessage {
+  id        String           @id @default(cuid())
+  sessionId String
+  userId    String
+  body      String
+  createdAt DateTime         @default(now())
+  session   ListeningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SessionInvite {
+  id         String           @id @default(cuid())
+  sessionId  String
+  fromUserId String
+  toUserId   String
+  status     String           @default("pending")
+  createdAt  DateTime         @default(now())
+  session    ListeningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  fromUser   User             @relation("inviteFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User             @relation("inviteTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, fromUserId, toUserId])
+}
+
+model SupportGroup {
+  id          String   @id @default(cuid())
+  name        String
+  intention   String
+  tagSlug     String
+  cadence     String
+  createdById String
+  createdAt   DateTime @default(now())
+  tag         Tag      @relation(fields: [tagSlug], references: [slug])
+  createdBy   User     @relation("groupCreator", fields: [createdById], references: [id])
+  members     GroupMember[]
+  goals       Goal[]
+  checkIns    CheckIn[]
+  messages    GroupMessage[]
+  pairs       AccountabilityPair[]
+  sessions    ListeningSession[]
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  joinedAt DateTime     @default(now())
+  group    SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+}
+
+model Goal {
+  id        String       @id @default(cuid())
+  groupId   String
+  userId    String
+  title     String
+  cadence   String
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  group     SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkIns  CheckIn[]
+}
+
+model CheckIn {
+  id        String       @id @default(cuid())
+  goalId    String
+  groupId   String
+  userId    String
+  mood      String
+  doing     String
+  note      String?
+  periodKey String
+  welcomed  Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  goal      Goal         @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  group     SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, periodKey])
+}
+
+model AccountabilityPair {
+  id        String       @id @default(cuid())
+  groupId   String
+  userAId   String
+  userBId   String
+  createdAt DateTime     @default(now())
+  group     SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userA     User         @relation("pairA", fields: [userAId], references: [id])
+  userB     User         @relation("pairB", fields: [userBId], references: [id])
+
+  @@unique([groupId, userAId])
+  @@unique([groupId, userBId])
+}
+
+model GroupMessage {
+  id          String       @id @default(cuid())
+  groupId     String
+  userId      String
+  kind        String
+  body        String
+  passageId   String?
+  aboutUserId String?
+  createdAt   DateTime     @default(now())
+  group       SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passage     Passage?     @relation(fields: [passageId], references: [id])
+}
