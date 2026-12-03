@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { identitySelect, presentUser } from "@/lib/identity";
 import { ago } from "@/lib/format";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function ThanksPage() {
   const viewer = await getCurrentUser();
@@ -15,8 +16,8 @@ export default async function ThanksPage() {
   });
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Quiet thanks</h1>
-      <p className="mt-2 text-[15px] text-[#6C6C70]">Only you can see these. They are not shown on the feed, and they are not a score.</p>
+      <PageKicker info="Only you can see these. They are not shown on the feed, and they are not a score." />
+      <Hero src="/art/1-feed-header.png" kicker="QUIET" title="Thanks" />
       <ul className="mt-4 grid gap-3">
         {notes.length === 0 ? <li className="text-[15px] text-[#8E8E93]">None yet. When a reply of yours helps someone, it will arrive here.</li> : null}
         {notes.map((note) => {

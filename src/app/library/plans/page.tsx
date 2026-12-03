@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { readingPlans } from "@/config/plans";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function PlansPage() {
   const viewer = await getCurrentUser();
@@ -10,9 +11,8 @@ export default async function PlansPage() {
     : [];
   return (
     <div>
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#7A4E12]">KING JAMES</p>
-      <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em]">Reading plans</h1>
-      <p className="mt-2 text-[15px] text-[#3F362C]">Short plans. One passage a day if you want it. A missed day is just a missed day.</p>
+      <PageKicker info="Short plans. One passage a day if you want it. A missed day is just a missed day." />
+      <Hero src="/art/5-library-header.png" kicker="KING JAMES" title="Plans" />
       <ul className="mt-4 grid gap-3">
         {readingPlans.map((plan) => {
           const done = progress.filter((item) => item.planSlug === plan.slug).length;

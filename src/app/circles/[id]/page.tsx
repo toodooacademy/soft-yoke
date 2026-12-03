@@ -15,6 +15,7 @@ import { GentleAvatar, PlaceLine } from "@/components/identity";
 import { CircleChat } from "@/components/circle-chat";
 import { Button } from "@/components/ui/button";
 import { QuietToast } from "@/components/quiet-toast";
+import { Hero, PageKicker } from "@/components/magazine";
 import { Input } from "@/components/ui/input";
 
 export default async function CirclePage({
@@ -81,16 +82,15 @@ export default async function CirclePage({
 
   return (
     <div className="pb-16">
-      <div className="frost sticky top-0 z-30 -mx-4 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-4">
+      <div className="frost sticky top-0 z-30 -mx-5 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-5">
         <Link href="/circles" className="text-[17px] text-[#007AFF]">‹ Circles</Link>
         <span className="text-[15px] text-[#8E8E93]">Anonymous</span>
       </div>
       <QuietToast message={query.welcome ? "Welcome back. Today counts." : null} />
       {query.noted ? <p className="mb-3 text-[13px] text-[#8E8E93]">Already checked in.</p> : null}
       {query.error === "full" ? <p className="mb-3 text-[13px] text-[#8E8E93]">This circle is full.</p> : null}
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">ACCOUNTABILITY · {group.cadence.toUpperCase()}</p>
-      <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em]">{group.name}</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">A quiet circle. Missing a day is not a verdict.</p>
+      <PageKicker info={`${group.intention} Missing a day is not a verdict. Check-ins, goals, and a partner live in this circle.`} />
+      <Hero src="/art/4-circles-header.png" kicker={group.cadence.toUpperCase()} title={group.name} />
       <section className="ios-card mt-4 p-4">
         <h2 className="text-[17px] font-semibold">Reading together</h2>
         {group.plan ? (

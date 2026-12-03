@@ -101,7 +101,7 @@
     @apply font-sans;
   }
   body {
-    background: #f2f2f7;
+    background: #f3f1ec;
     color: #1c1c1e;
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
     min-height: 100%;
@@ -123,7 +123,7 @@
 }
 
 .frost {
-  background: rgba(242, 242, 247, 0.82);
+  background: rgba(243, 241, 236, 0.86);
   backdrop-filter: saturate(180%) blur(20px);
 }
 

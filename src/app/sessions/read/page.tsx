@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { dailyVerseKey } from "@/lib/daily";
 import { AudioReader } from "@/components/audio-reader";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function ReadPage({ searchParams }: { searchParams: Promise<{ passage?: string }> }) {
   const query = await searchParams;
@@ -15,11 +16,10 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
   }
   const verses = JSON.parse(fallback.versesJson) as { verse: number; text: string }[];
   return (
-    <div>
-      <Link href="/sessions" className="text-[15px] text-[#007AFF]">‹ Listen</Link>
-      <h1 className="font-display mt-2 text-[32px] leading-none font-bold tracking-[-0.04em]">Read aloud</h1>
-      <p className="mt-2 text-[15px] text-[#6C6C70]">A free browser voice, soft music, and a sleep timer. Nothing is recorded.</p>
-      <div className="ios-card mt-4 p-4">
+    <div className="grid gap-6">
+      <PageKicker info="A free browser voice, soft music, and a sleep timer. Nothing is recorded." />
+      <Hero src="/art/3-listening-morning.png" kicker="ALONE" title="Read aloud" verse={fallback.text.split(/(?<=\.)\s/)[0]} />
+      <div className="rounded-[22px] bg-white p-4">
         <AudioReader reference={fallback.reference} text={fallback.text} verses={verses} />
       </div>
     </div>

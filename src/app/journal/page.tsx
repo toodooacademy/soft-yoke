@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { addJournalEntry, shareJournalLine } from "@/actions/features";
 import { ago } from "@/lib/format";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function JournalPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const viewer = await getCurrentUser();
@@ -15,8 +16,8 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
   });
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Journal</h1>
-      <p className="mt-2 text-[15px] text-[#6C6C70]">Private. Only you can read what you write here.</p>
+      <PageKicker info="Private. Only you can read what you write here. Sharing sends just the first line to the feed, under your quiet name." />
+      <Hero src="/art/5-library-header.png" kicker="PRIVATE" title="Journal" />
       {query.error === "blocked" ? <p className="mt-3 text-[15px] text-[#6C6C70]">That wording wasn’t kept. Unkind words aren’t part of this room.</p> : null}
       {query.error === "short" ? <p className="mt-3 text-[15px] text-[#6C6C70]">A few words are enough, when you are ready.</p> : null}
       <form action={addJournalEntry} className="ios-card mt-4 grid gap-3 p-4">

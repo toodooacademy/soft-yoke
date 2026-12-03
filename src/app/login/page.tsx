@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GentleAvatar } from "@/components/identity";
 import { appConfig } from "@/config/app";
+import { Hero, HScroll, PageKicker, SectionTitle } from "@/components/magazine";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const query = await searchParams;
@@ -20,37 +21,24 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     return rank(a.email) - rank(b.email) || a.displayName.localeCompare(b.displayName);
   });
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
-      <div className="relative overflow-hidden rounded-[18px]">
-        <img src="/art/8-signin-hero-no-text.png" alt="" width={1024} height={1280} className="block h-auto w-full" loading="lazy" />
-        <div className="absolute inset-x-0 bottom-0 flex h-[30%] flex-col items-center justify-center px-6 text-center">
-          <p className="text-[17px] leading-snug text-[#1C1C1E]">{appConfig.tagline}</p>
-          <p className="mt-1 text-[13px] text-[#6C6C70]">Matthew 11:30 · KJV</p>
-        </div>
-      </div>
-      <div>
-        <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Sign in</h1>
-        <p className="mt-3 text-[15px] text-[#8E8E93]">Demo password demo1234.</p>
-      </div>
+    <div className="grid gap-6">
+      <PageKicker info={`Example people use the password demo1234. One tap signs you in as that quiet name. ${appConfig.tagline} Matthew 11:30, KJV.`} />
+      <Hero src="/art/8-signin-hero-no-text.png" kicker="MATTHEW 11:30" title="Sign in" verse={appConfig.tagline} />
       {ordered.length > 0 ? (
-        <section>
-          <h2 className="font-heading text-2xl">Demo people</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Every demo password is demo1234. One tap is enough.</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <section className="grid gap-3">
+          <SectionTitle>Example</SectionTitle>
+          <HScroll>
             {ordered.map((person) => (
-              <form key={person.id} action={loginDemo}>
+              <form key={person.id} action={loginDemo} className="w-[148px] shrink-0">
                 <input type="hidden" name="email" value={person.email} />
-                <button type="submit" className="paper flex w-full items-center gap-3 rounded-3xl p-3 text-left hover:border-primary">
-                  <GentleAvatar seed={person.avatarSeed} />
-                  <span>
-                    <span className="block font-medium">{person.displayName}</span>
-                    <span className="block text-sm text-muted-foreground">appears as {person.alias} · {person.region}</span>
-                    {person.isAdmin ? <span className="text-xs text-primary">Caretaker</span> : null}
-                  </span>
+                <button type="submit" className="w-full rounded-[18px] bg-white p-3 text-left">
+                  <GentleAvatar seed={person.avatarSeed} name={person.alias} size={40} />
+                  <span className="mt-2 block text-[15px] font-semibold">{person.alias}</span>
+                  <span className="block text-[13px] text-[#6E6E73]">{person.region}</span>
                 </button>
               </form>
             ))}
-          </div>
+          </HScroll>
         </section>
       ) : null}
       <form action={login} className="paper grid gap-3 rounded-3xl p-5">

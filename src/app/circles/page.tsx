@@ -2,9 +2,11 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { suggestedCircles } from "@/lib/community";
-import { identitySelect, presentUser } from "@/lib/identity";
+import { identitySelect } from "@/lib/identity";
 import { joinCircle } from "@/actions/circles";
 import { Button } from "@/components/ui/button";
+import { Hero, HScroll, PageKicker, PictureCard, SectionTitle } from "@/components/magazine";
+import { artStrip } from "@/components/magazine-art";
 
 export default async function CirclesPage() {
   const viewer = await getCurrentUser();
@@ -20,84 +22,42 @@ export default async function CirclesPage() {
   const suggestions = viewer ? await suggestedCircles(viewer.id) : [];
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Circles</h1>
-          <p className="mt-2 text-[15px] text-[#8E8E93]">Anonymous. About 5–12 people.</p>
-        </div>
-        {viewer ? (
-          <Link href="/circles/new" className="inline-flex h-9 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">
-            New
-          </Link>
-        ) : (
-          <Link href="/login" className="text-primary">Enter to join a circle</Link>
-        )}
+    <div className="grid gap-6">
+      <PageKicker info="Circles hold about 5 to 12 people under quiet names. A missed day is not a verdict. You can join when you are ready." />
+      <Hero src="/art/4-circles-header.png" kicker="TOGETHER" title="Circles" />
+      <div className="flex items-center justify-between">
+        <SectionTitle>{mine.length ? "Yours" : "Open"}</SectionTitle>
+        {viewer ? <Link href="/circles/new" className="text-[15px] text-[#007AFF]">New</Link> : <Link href="/login" className="text-[15px] text-[#007AFF]">Sign in</Link>}
       </div>
-      <img src="/art/4-circles-header.png" alt="" width={1600} height={900} className="mt-4 h-auto w-full rounded-[18px]" loading="lazy" />
-
-      {viewer && suggestions.length > 0 ? (
-        <section className="mt-6">
-          <h2 className="font-heading text-2xl">A circle that might fit</h2>
-          <div className="mt-3 grid gap-3">
-            {suggestions.map((group) => (
-              <article key={group.id} className="paper rounded-3xl p-4">
-                <h3 className="font-heading text-xl">{group.name}</h3>
-                <p className="text-sm text-muted-foreground">{group.tag.label} · {group._count.members} people · {group.cadence}</p>
-                <p className="mt-2 text-sm">{group.reason}</p>
-                <form action={joinCircle} className="mt-3">
-                  <input type="hidden" name="groupId" value={group.id} />
-                  <Button type="submit" className="h-10 rounded-full">Join under your quiet name</Button>
-                </form>
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mt-8 grid gap-3">
-        <h2 className="font-heading text-2xl">{viewer ? "Your circles and others" : "Circles"}</h2>
-        {groups.length === 0 ? (
-          <div className="py-6 text-center">
-            <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-52" loading="lazy" />
-            <p className="mt-3 text-[15px] text-[#8E8E93]">No circle yet.</p>
-          </div>
-        ) : null}
-        {groups.map((group) => {
-          const member = viewer ? group.members.some((item) => item.userId === viewer.id) : false;
-          return (
-            <article key={group.id} className="paper rounded-3xl p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-heading text-2xl">
-                    <Link href={`/circles/${group.id}`} className="hover:text-primary">{group.name}</Link>
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {group.tag.label} · {group.cadence} · {group._count.members} people · anonymous
-                    {member ? " · you are here" : ""}
-                  </p>
-                  <p className="mt-2 max-w-xl">{group.intention}</p>
-                </div>
-              </div>
-              <ul className="mt-3 flex flex-wrap gap-2 text-sm text-muted-foreground">
-                {group.members.slice(0, 8).map((item) => {
-                  const person = presentUser(item.user, { forceAlias: true, viewerRegion: viewer?.region });
-                  return (
-                    <li key={item.userId}>
-                      {person.flag} {person.name}{person.far ? " · far away" : ""}
-                    </li>
-                  );
-                })}
-              </ul>
-            </article>
-          );
-        })}
-      </section>
-      {mine.length === 0 && viewer ? (
-        <div className="mt-4 text-center">
-          <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-44" loading="lazy" />
-          <p className="mt-3 text-sm text-muted-foreground">You can join one when you are ready. Nothing expires.</p>
+      {groups.length === 0 ? (
+        <div className="text-center">
+          <img src="/art/7-empty-no-circle.png" alt="" className="mx-auto h-auto w-40" />
+          <p className="mt-2 text-[15px] text-[#6E6E73]">No circle yet.</p>
         </div>
+      ) : (
+        <HScroll>
+          {groups.map((group, index) => {
+            const member = viewer ? group.members.some((item) => item.userId === viewer.id) : false;
+            return (
+              <PictureCard key={group.id} href={`/circles/${group.id}`} src={artStrip[index % artStrip.length]} title={group.name} line={`${group.tag.label}${member ? " · here" : ""}`} />
+            );
+          })}
+        </HScroll>
+      )}
+      {viewer && suggestions.length > 0 ? (
+        <section className="grid gap-3">
+          <SectionTitle>A fit</SectionTitle>
+          {suggestions.map((group) => (
+            <article key={group.id} className="rounded-[22px] bg-white p-4">
+              <Link href={`/circles/${group.id}`} className="text-[17px] font-semibold">{group.name}</Link>
+              <p className="mt-1 text-[15px] text-[#6E6E73]">{group.tag.label}</p>
+              <form action={joinCircle} className="mt-3">
+                <input type="hidden" name="groupId" value={group.id} />
+                <Button type="submit" className="h-10 rounded-full bg-[#007AFF]">Join</Button>
+              </form>
+            </article>
+          ))}
+        </section>
       ) : null}
     </div>
   );

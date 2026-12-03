@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { reviewReport } from "@/actions/admin";
 import { ago } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function AdminPage() {
   const viewer = await getCurrentUser();
@@ -25,10 +26,8 @@ export default async function AdminPage() {
   );
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Care</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">
-        {viewer.isAdmin ? "Caretaker queue. Private names stay on this page." : "Volunteer queue. You see quiet names, not private ones."}
-      </p>
+      <PageKicker info={viewer.isAdmin ? "Caretaker queue. Private names stay on this page." : "Volunteer queue. You see quiet names, not private ones."} />
+      <Hero src="/art/4-circles-header.png" kicker="CARE" title="Reports" />
       <ul className="mt-5 grid gap-3">
         {rows.length === 0 ? <li className="text-muted-foreground">No reports. The room is calm.</li> : null}
         {rows.map(({ report, title, author, hidden }) => (

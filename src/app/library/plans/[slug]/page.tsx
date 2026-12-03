@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { planBySlug } from "@/config/plans";
 import { completePlanDay } from "@/actions/features";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function PlanPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -18,10 +19,10 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
       : [],
   );
   return (
-    <div>
-      <Link href="/library/plans" className="text-[15px] text-[#7A4E12]">‹ Plans</Link>
-      <h1 className="font-display mt-2 text-[32px] leading-none font-bold tracking-[-0.04em]">{plan.title}</h1>
-      <p className="mt-2 text-[15px] text-[#3F362C]">{plan.intention}</p>
+    <div className="grid gap-6">
+      <PageKicker info={plan.intention} />
+      <Hero src="/art/5-library-header.png" kicker="PLAN" title={plan.title} />
+      <Link href="/library/plans" className="text-[15px] text-[#7A4E12]">All plans</Link>
       <ol className="mt-4 grid gap-3">
         {plan.days.map((day, index) => {
           const passage = byKey.get(day.passageKey);

@@ -13,6 +13,7 @@ import { inviteToSession } from "@/actions/sessions";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Hero, HScroll, PageKicker, PictureCard, SectionTitle } from "@/components/magazine";
 export default async function ProfilePage({
   params,
   searchParams,
@@ -62,10 +63,24 @@ export default async function ProfilePage({
   const maxSkill = Math.max(1, ...skills.map((skill) => skill.score));
 
   return (
-    <div className="grid gap-5">
-      {query.welcome ? <p className="mb-3 text-[15px]">You are {user.alias}.</p> : null}
-      {query.invited ? <p className="mb-3 text-[13px] text-[#8E8E93]">Invite sent.</p> : null}
-      <section className="ios-card p-4">
+    <div className="grid gap-6">
+      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Settings for language and privacy are below." />
+      <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} />
+      {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
+      {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
+      {self ? (
+        <section className="grid gap-3">
+          <SectionTitle>Yours</SectionTitle>
+          <HScroll>
+            <PictureCard href="/journal" src="/art/5-library-header.png" title="Journal" line="Private" />
+            <PictureCard href="/thanks" src="/art/1-feed-header.png" title="Thanks" line="Quiet" />
+            <PictureCard href="/reminders" src="/art/3-listening-morning.png" title="Reminders" line="Today" />
+            <PictureCard href="/help" src="/art/8-signin-hero-no-text.png" title="Help" line="Now" />
+            {user.isAdmin || user.isModerator ? <PictureCard href="/admin" src="/art/4-circles-header.png" title="Care" line="Reports" /> : null}
+          </HScroll>
+        </section>
+      ) : null}
+      <section className="rounded-[22px] bg-white p-4">
         <div className="flex items-center gap-3">
           <GentleAvatar seed={identity.avatarSeed} name={self ? user.alias : identity.name} size={64} />
           <div>

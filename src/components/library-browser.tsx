@@ -20,6 +20,8 @@ import Link from "next/link";
 import { tags } from "@/config/tags";
 import { appConfig } from "@/config/app";
 import { toggleSavedPassage } from "@/actions/features";
+import { Hero, HScroll, InfoButton, PictureCard, SectionTitle } from "@/components/magazine";
+import { readingPlans } from "@/config/plans";
 
 const topicIcons: Record<string, LucideIcon> = {
   grief: CloudRain,
@@ -65,34 +67,24 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
   const browsing = query.trim() === "" && tag === null;
   const list = browsing && featured ? shown.filter((passage) => passage.id !== featured.id) : shown;
 
+  const planArt = ["/art/5-library-header.png", "/art/3-listening-morning.png", "/art/2-listening-evening.png", "/art/1-feed-header.png", "/art/4-circles-header.png"];
   return (
-    <div>
-      <img src="/art/5-library-header.png" alt="" width={1600} height={900} className="mb-4 h-auto w-full rounded-[18px]" loading="lazy" />
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#7A4E12]">KING JAMES</p>
-      <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em] text-[#1C1C1E]">Library</h1>
-      <p className="mt-2 text-[13px] text-[#3F362C]">{appConfig.translationNote}</p>
-      <div className="mt-3 flex gap-4 text-[15px]">
-        <Link href="/library/plans" className="text-[#7A4E12]">Reading plans</Link>
-        <Link href="/library/saved" className="text-[#7A4E12]">Saved</Link>
-      </div>
-
+    <div className="grid gap-6">
+      <div className="flex justify-end"><InfoButton text={`${appConfig.translationNote} Search, topics, and saving stay here. Plans are five short days.`} /></div>
       {browsing && featured ? (
-        <article className="mt-5 rounded-[22px] bg-[linear-gradient(165deg,#fffaf1_0%,#f3e2c4_100%)] p-5 shadow-[0_1px_0_rgba(90,60,20,0.06)]">
-          <p className="text-[12px] font-semibold tracking-[0.04em] text-[#7A4E12]">A passage for today</p>
-          <p className="mt-3 text-[13px] font-semibold text-[#7A4E12]">{featured.reference}</p>
-          <p className="library-quote mt-2 text-[20px] leading-[1.45] text-[#1C1C1E]">
-            <span aria-hidden className="mr-1 text-[28px] leading-none text-[#C4A15A]">“</span>
-            {featured.text}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {featured.tags.map((slug) => (
-              <span key={slug} className="rounded-full bg-white/80 px-2 py-0.5 text-[12px] text-[#3F362C]">
-                {tagLabel(slug)}
-              </span>
-            ))}
-          </div>
-        </article>
-      ) : null}
+        <Hero src="/art/5-library-header.png" kicker="KING JAMES" verse={featured.text.split(/(?<=\.)\s/)[0]} href={`/library/passage/${featured.id}`} />
+      ) : (
+        <Hero src="/art/5-library-header.png" kicker="KING JAMES" title="Library" />
+      )}
+      <section className="grid gap-3">
+        <SectionTitle>Plans</SectionTitle>
+        <HScroll>
+          {readingPlans.map((plan, index) => (
+            <PictureCard key={plan.slug} href={`/library/plans/${plan.slug}`} src={planArt[index % planArt.length]} title={plan.title} line="5 days" />
+          ))}
+          <PictureCard href="/library/saved" src="/art/8-signin-hero-no-text.png" title="Saved" line="Yours" />
+        </HScroll>
+      </section>
 
       <label className="mt-5 block">
         <span className="sr-only">Search passages</span>
@@ -131,8 +123,8 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
         })}
       </div>
 
-      <p className="mt-4 text-[13px] text-[#3F362C]">{shown.length} passages</p>
-      <div className="mt-3 grid gap-3">
+      <SectionTitle>Passages</SectionTitle>
+      <div className="grid gap-4">
         {list.map((passage) => (
           <article key={passage.id} className="rounded-[18px] border border-[#EADCC4] bg-[#FFFBF5] p-4 shadow-[0_1px_0_rgba(90,60,20,0.05)]">
             <p className="text-[13px] font-semibold text-[#7A4E12]">{passage.reference}</p>

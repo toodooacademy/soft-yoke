@@ -9,6 +9,7 @@ import { needsCare } from "@/lib/crisis";
 import { suggestPassages } from "@/lib/passages";
 import { markAnswered, prayForPost, sendThanks } from "@/actions/features";
 import { TranslateText } from "@/components/translate-text";
+import { PageKicker } from "@/components/magazine";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
@@ -74,8 +75,9 @@ export default async function PostPage({
   const counts = Object.fromEntries(reactions.map((emoji) => [emoji, postReactions.filter((reaction) => reaction.emoji === emoji).length]));
 
   return (
-    <article>
-      {query.reported ? <p className="mb-3 text-[13px] text-[#8E8E93]">Sent to caretakers.</p> : null}
+    <article className="grid gap-4">
+      <PageKicker info="Replies can be a shared struggle, a few kind words, or a King James passage. Translate uses a free service when it is available. A quiet thanks is seen only by the person who wrote the reply." />
+      {query.reported ? <p className="text-[15px] text-[#6E6E73]">Sent to caretakers.</p> : null}
       {post.hidden ? <p className="mb-3 text-[13px] text-[#8E8E93]">Hidden from the feed.</p> : null}
       <div className="ios-card p-4">
         <div className="flex items-center gap-2.5">
@@ -89,7 +91,7 @@ export default async function PostPage({
             <p className="text-[12px] text-[#8E8E93]">{ago(post.createdAt)}</p>
           </div>
         </div>
-        <p className="mt-3 text-[15px] leading-[1.35]">{post.summary}</p>
+        <p className="mt-3 text-[22px] leading-snug">{post.summary}</p>
         {post.details ? <p className="mt-3 text-[15px] leading-[1.35] whitespace-pre-wrap text-[#1C1C1E]">{post.details}</p> : null}
         <TranslateText text={`${post.summary}${post.details ? `\n\n${post.details}` : ""}${post.answered && post.answeredNote ? `\n\nAnswered. ${post.answeredNote}` : ""}`} preferred={viewer?.preferredLanguage ?? "en"} />
         {post.prayerRequest ? (

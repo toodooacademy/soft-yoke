@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { toggleSavedPassage } from "@/actions/features";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function SavedPage() {
   const viewer = await getCurrentUser();
@@ -14,8 +15,8 @@ export default async function SavedPage() {
   });
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Saved</h1>
-      <p className="mt-2 text-[15px] text-[#3F362C]">Passages you kept. They stay until you let them go.</p>
+      <PageKicker info="Passages you kept. They stay until you let them go." />
+      <Hero src="/art/5-library-header.png" kicker="YOURS" title="Saved" />
       <ul className="mt-4 grid gap-3">
         {saved.length === 0 ? <li className="text-[15px] text-[#3F362C]">None yet. Open a passage in the library and save it.</li> : null}
         {saved.map((item) => (

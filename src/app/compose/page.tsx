@@ -1,15 +1,16 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ComposeForm } from "@/components/compose-form";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function ComposePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const viewer = await getCurrentUser();
   if (!viewer) redirect("/login");
   const query = await searchParams;
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">New note</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">As {viewer.alias}</p>
+    <div className="grid gap-6">
+      <PageKicker info={`You are writing as ${viewer.alias}. A quiet name hides your private name and email. People see a region, never a city. Unkind wording is not posted.`} />
+      <Hero src="/art/1-feed-header.png" kicker={viewer.alias.toUpperCase()} title="A note" />
       {query.error === "blocked" ? <p className="mt-3 text-[15px] text-[#6C6C70]">That note wasn’t posted. Unkind words aren’t part of this room.</p> : null}
       {query.error && query.error !== "blocked" ? <p className="mt-3 text-sm text-destructive">Please keep the short note within a few sentences.</p> : null}
       <div className="mt-5">

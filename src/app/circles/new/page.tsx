@@ -6,15 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function NewCirclePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const viewer = await getCurrentUser();
   if (!viewer) redirect("/login");
   const query = await searchParams;
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">New circle</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">5–12 people. Quiet names.</p>
+    <div className="grid gap-6">
+      <PageKicker info="A circle holds about 5 to 12 people under quiet names. Pick one situation and a daily or weekly rhythm." />
+      <Hero src="/art/4-circles-header.png" kicker="TOGETHER" title="New circle" />
       <form action={createCircle} className="paper mt-5 grid gap-4 rounded-3xl p-5">
         <div>
           <Label htmlFor="name">Name</Label>

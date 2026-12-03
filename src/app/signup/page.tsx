@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { suggestAliases } from "@/lib/alias";
 import { SignupForm } from "@/components/signup-form";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const query = await searchParams;
@@ -14,9 +15,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     "alias-taken": "That quiet name was just taken. Try another.",
   };
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Join</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">A quiet name. No city.</p>
+    <div className="grid gap-6">
+      <PageKicker info="A quiet name is what others see. No city is stored. Caretakers can see the private name if a report needs care." />
+      <Hero src="/art/8-signin-hero-no-text.png" kicker="WELCOME" title="Join" />
       {query.error ? <p className="mt-3 text-sm text-destructive">{message[query.error] ?? "Something needs another look."}</p> : null}
       <div className="mt-5">
         <SignupForm aliases={aliases.length ? aliases : ["Quiet Harbor"]} />

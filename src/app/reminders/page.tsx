@@ -6,6 +6,7 @@ import { dailyVerseKey } from "@/lib/daily";
 import { updateReminders } from "@/actions/features";
 import { ReminderPreview } from "@/components/reminder-preview";
 import { QuietToast } from "@/components/quiet-toast";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function RemindersPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const viewer = await getCurrentUser();
@@ -18,8 +19,8 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   });
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Reminders</h1>
-      <p className="mt-2 text-[15px] text-[#6C6C70]">A quiet nudge, if you want one. Nothing is lost if you miss it. There is no streak to protect.</p>
+      <PageKicker info="A quiet nudge, if you want one. Nothing is lost if you miss it. There is no streak to protect. This preview is what a home-screen widget would show. The phone widget itself needs the future app." />
+      <Hero src="/art/3-listening-morning.png" kicker="YOU" title="Reminders" verse={passage?.text.split(/(?<=\.)\s/)[0]} />
       <QuietToast message={query.saved ? "Saved" : null} />
       <ReminderPreview
         reference={passage?.reference ?? "Psalm 23:1"}
@@ -41,10 +42,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         </label>
         <button type="submit" className="h-11 w-fit rounded-full bg-[#007AFF] px-4 text-white">Save</button>
       </form>
-      <p className="mt-3 text-[13px] text-[#8E8E93]">
-        This preview is what a home-screen widget would show. The phone widget itself needs the future app. While this page is open near your hour, a gentle note can appear. It will not chase you.
-      </p>
-      <Link href="/profile/me" className="mt-3 inline-block text-[15px] text-[#007AFF]">Back to You</Link>
+      <Link href="/profile/me" className="text-[15px] text-[#007AFF]">Back to You</Link>
     </div>
   );
 }

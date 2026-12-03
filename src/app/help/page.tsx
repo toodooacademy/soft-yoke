@@ -2,16 +2,15 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { helplineFor, helplines } from "@/config/helplines";
 import { appConfig } from "@/config/app";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function HelpPage() {
   const viewer = await getCurrentUser();
   const mine = helplineFor(viewer?.country);
   return (
     <div>
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Need help now</h1>
-      <p className="mt-2 text-[15px] text-[#6C6C70]">
-        Soft Yoke is a peer room, not a crisis service. If you might be in danger, please use a local line. You can come back here after.
-      </p>
+      <PageKicker info="Soft Yoke is a peer room, not a crisis service. If you might be in danger, please use a local line. You can come back here after." />
+      <Hero src="/art/8-signin-hero-no-text.png" kicker="CARE" title="Help" />
       {mine ? (
         <section className="ios-card mt-4 p-4">
           <p className="text-[13px] text-[#8E8E93]">Near {viewer?.country}</p>

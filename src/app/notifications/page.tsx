@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { markNotificationsRead } from "@/actions/social";
 import { ago } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Hero, PageKicker } from "@/components/magazine";
 
 export default async function NotificationsPage() {
   const viewer = await getCurrentUser();
@@ -16,16 +17,13 @@ export default async function NotificationsPage() {
   });
   return (
     <div>
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Notes</h1>
-        </div>
-        {notes.some((note) => !note.read) ? (
-          <form action={markNotificationsRead}>
-            <Button type="submit" variant="secondary" className="h-10 rounded-full">Mark read</Button>
-          </form>
-        ) : null}
-      </div>
+      <PageKicker info="Notes about replies, prayers, and invitations. They stay until you mark them read." />
+      <Hero src="/art/1-feed-header.png" kicker="YOU" title="Notes" />
+      {notes.some((note) => !note.read) ? (
+        <form action={markNotificationsRead}>
+          <Button type="submit" variant="secondary" className="h-10 rounded-full">Mark read</Button>
+        </form>
+      ) : null}
       <ul className="mt-5 grid gap-3">
         {notes.length === 0 ? <li className="text-muted-foreground">Nothing waiting. You can rest.</li> : null}
         {notes.map((note) => (

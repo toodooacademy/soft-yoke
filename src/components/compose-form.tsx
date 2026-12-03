@@ -59,9 +59,7 @@ export function ComposeForm({ alias }: { alias: string }) {
       <a href="/help" className="text-[15px] text-[#007AFF]">Need help now</a>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="mt-1" />
-        <span>
-          Share as {alias}. Your private name and email stay hidden. People see a region, never a city. Using your name attaches it to your quiet profile.
-        </span>
+        <span>Share as {alias}.</span>
       </label>
       <Button type="submit" className="h-11 w-fit rounded-full px-5">
         Set it down

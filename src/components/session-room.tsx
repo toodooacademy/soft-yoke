@@ -138,24 +138,20 @@ export function SessionRoom({
 
   return (
     <div>
-      <div className="frost sticky top-0 z-30 -mx-4 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-4">
+      <div className="frost sticky top-0 z-30 -mx-5 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-5">
         <Link href="/sessions" className="text-[17px] text-[#007AFF]">‹ Listen</Link>
         <span className="text-[15px] text-[#8E8E93]">{started ? "Live" : "Soon"}</span>
       </div>
-      <div className="relative overflow-hidden rounded-[18px]">
-        {backdrop ? (
-          <>
-            <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-            <div className="absolute inset-0 bg-white/68" />
-          </>
-        ) : null}
-        <div className="relative px-1 py-2">
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">SHARED READING</p>
-      <h1 className="font-display mt-1 text-[28px] leading-none font-bold tracking-[-0.03em]">{title}</h1>
+      <div className="relative min-h-[280px] overflow-hidden rounded-[28px]">
+        {backdrop ? <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#1C2C44]" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="relative px-5 py-5 text-white">
+      <p className="text-[11px] font-semibold tracking-[0.12em] text-white/80">SHARED</p>
+      <h1 className="font-display mt-1 text-[36px] leading-none font-bold">{title}</h1>
       {reading?.current ? (
         <>
-          <p className="font-display mt-4 text-[26px] leading-[1.22] tracking-[-0.03em]" style={{ fontWeight: 560 }}>{reading.current.text}</p>
-          <p className="mt-2 text-[13px] text-[#8E8E93]">{verseLabel}</p>
+          <p className="library-quote mt-4 text-[22px] leading-snug">{reading.current.text}</p>
+          <p className="mt-2 text-[13px] text-white/80">{verseLabel}</p>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
             <div className="h-full bg-[#007AFF]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
           </div>
@@ -163,7 +159,7 @@ export function SessionRoom({
         </>
       ) : (
         <div className="mt-4">
-          <p className="text-[15px] text-[#6C6C70]">Waiting to begin.</p>
+          <p className="text-[15px] text-white/85">Waiting to begin.</p>
           {canBegin ? (
             <Button className="mt-3 h-11 rounded-[12px] bg-[#007AFF]" onClick={() => beginReading(sessionId).then(() => setStarted(new Date().toISOString()))}>
               Begin
