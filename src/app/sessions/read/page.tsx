@@ -20,7 +20,7 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
       <PageKicker info="A free browser voice, soft music, and a sleep timer. Nothing is recorded." />
       <Hero src="/art/3-listening-morning.png" kicker="ALONE" title="Read aloud" verse={fallback.text.split(/(?<=\.)\s/)[0]} />
       <div className="rounded-[22px] bg-white p-4">
-        <AudioReader reference={fallback.reference} text={fallback.text} verses={verses} />
+        <AudioReader reference={fallback.reference} text={fallback.text} plain={fallback.plainText} plainNote={fallback.plainNote} verses={verses} />
       </div>
     </div>
   );

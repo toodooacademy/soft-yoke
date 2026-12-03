@@ -7,6 +7,7 @@ import { ExampleBadge, GentleAvatar } from "@/components/identity";
 import type { Identity } from "@/lib/identity";
 import { beginReading } from "@/actions/sessions";
 import { Button } from "@/components/ui/button";
+import { PlainWords } from "@/components/plain-words";
 
 type ChatMessage = { id: string; body: string; createdAt: string; identity: Identity };
 type Person = { userId: string; lastSeen: string; identity: Identity };
@@ -15,6 +16,8 @@ export function SessionRoom({
   sessionId,
   title,
   reference,
+  plain,
+  plainNote,
   verses,
   liveStartedAt,
   canBegin,
@@ -27,6 +30,8 @@ export function SessionRoom({
   title: string;
   description: string | null;
   reference: string;
+  plain: string;
+  plainNote?: string | null;
   verses: VerseLine[];
   liveStartedAt: string | null;
   canBegin: boolean;
@@ -151,6 +156,7 @@ export function SessionRoom({
       {reading?.current ? (
         <>
           <p className="library-quote mt-4 text-[22px] leading-snug">{reading.current.text}</p>
+          <PlainWords plain={plain} note={plainNote} reference={reference} tone="ink" />
           <p className="mt-2 text-[13px] text-white/80">{verseLabel}</p>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
             <div className="h-full bg-[#007AFF]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />

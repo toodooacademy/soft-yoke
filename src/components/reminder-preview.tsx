@@ -1,12 +1,17 @@
 import { appConfig } from "@/config/app";
+import { PlainWords } from "@/components/plain-words";
 
 export function ReminderPreview({
   reference,
   text,
+  plain,
+  plainNote,
   circle,
 }: {
   reference: string;
   text: string;
+  plain?: string;
+  plainNote?: string | null;
   circle: string | null;
 }) {
   return (
@@ -19,6 +24,7 @@ export function ReminderPreview({
         </div>
         <p className="mt-3 text-[12px] font-semibold text-[#007AFF]">{reference}</p>
         <p className="mt-1 text-[15px] leading-[1.35]">{text}</p>
+        {plain ? <PlainWords plain={plain} note={plainNote} reference={reference} tone="ios" /> : null}
         <p className="mt-3 text-[15px] text-[#6E6E73]">
           {circle ? `${circle}: a check-in is open if you want it. Nothing is waiting on you.` : "No circle check-in is waiting. Nothing is waiting on you."}
         </p>

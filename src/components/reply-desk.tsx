@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PassageLite } from "@/lib/passages";
 import { formatPassageQuote } from "@/lib/format";
 import { quietToast } from "@/components/quiet-toast";
+import { PlainWords } from "@/components/plain-words";
 
 export function ReplyDesk({
   postId,
@@ -102,6 +103,7 @@ export function ReplyDesk({
             <article key={passage.id}>
               <p className="text-[12px] font-semibold text-[#007AFF]">{passage.reference}</p>
               <p className="mt-1 text-[15px] leading-[1.35]">{passage.text}</p>
+              <PlainWords plain={passage.plain} note={passage.plainNote} reference={passage.reference} tone="ios" />
               <button type="button" onClick={() => insert(passage)} className="mt-1 text-[13px] text-[#007AFF]">
                 Insert
               </button>

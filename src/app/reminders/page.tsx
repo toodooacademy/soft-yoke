@@ -25,6 +25,8 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
       <ReminderPreview
         reference={passage?.reference ?? "Psalm 23:1"}
         text={passage?.text ?? "The LORD is my shepherd; I shall not want."}
+        plain={passage?.plainText}
+        plainNote={passage?.plainNote}
         circle={membership?.group.name ?? null}
       />
       <form action={updateReminders} className="ios-card mt-4 grid gap-3 p-4">

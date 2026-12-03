@@ -33,6 +33,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       title={session.title}
       description={session.description}
       reference={session.passage.reference}
+      plain={session.passage.plainText}
+      plainNote={session.passage.plainNote}
       verses={verses}
       liveStartedAt={snapshot.liveStartedAt}
       canBegin={canBegin}
