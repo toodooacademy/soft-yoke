@@ -752,7 +752,7 @@ async function main() {
   if (short.length) {
     throw new Error(`Passage tags under 10: ${JSON.stringify(short)}`);
   }
-  console.log("Seeded Soft Yoke");
+  console.log("Seeded Easy Yoke");
   console.log("Demo password: demo1234");
   console.log("Evening room", evening.id);
   console.log("Morning light", morning.id, "reading", circleReading.id);

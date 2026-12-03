@@ -1,3 +1,5 @@
+import { appConfig } from "@/config/app";
+
 export function ReminderPreview({
   reference,
   text,
@@ -13,7 +15,7 @@ export function ReminderPreview({
       <article className="mt-2 rounded-[22px] bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,.06)]">
         <div className="flex items-center gap-2">
           <img src="/brand/icon-1024-rounded.svg" alt="" width={22} height={22} className="size-[22px]" />
-          <p className="text-[13px] font-semibold">Soft Yoke</p>
+          <p className="text-[13px] font-semibold">{appConfig.name}</p>
         </div>
         <p className="mt-3 text-[12px] font-semibold text-[#007AFF]">{reference}</p>
         <p className="mt-1 text-[15px] leading-[1.35]">{text}</p>

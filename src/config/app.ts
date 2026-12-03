@@ -2,8 +2,8 @@
  * Rename the product here. The rest of the app reads this object.
  */
 export const appConfig = {
-  name: "Soft Yoke",
-  shortName: "Soft Yoke",
+  name: "Easy Yoke",
+  shortName: "Easy Yoke",
   tagline: "For my yoke is easy, and my burden is light.",
   description:
     "A global, faith-based peer support community. Passages, shared listening, and small anonymous circles.",

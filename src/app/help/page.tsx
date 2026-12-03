@@ -9,7 +9,7 @@ export default async function HelpPage() {
   const mine = helplineFor(viewer?.country);
   return (
     <div>
-      <PageKicker info="Soft Yoke is a peer room, not a crisis service. If you might be in danger, please use a local line. You can come back here after." />
+      <PageKicker info={`${appConfig.name} is a peer room, not a crisis service. If you might be in danger, please use a local line. You can come back here after.`} />
       <Hero src="/art/8-signin-hero-no-text.png" kicker="CARE" title="Help" />
       {mine ? (
         <section className="ios-card mt-4 p-4">

@@ -6,6 +6,7 @@ import { toggleSavedPassage } from "@/actions/features";
 import { VerseCard } from "@/components/verse-card";
 import { tagBySlug } from "@/config/tags";
 import { Hero, PageKicker } from "@/components/magazine";
+import { appConfig } from "@/config/app";
 
 export default async function PassagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +18,7 @@ export default async function PassagePage({ params }: { params: Promise<{ id: st
     : null;
   return (
     <div>
-      <PageKicker info="King James, public domain. Save it, or make a card image in the Soft Yoke palette." />
+      <PageKicker info={`King James, public domain. Save it, or make a card image in the ${appConfig.name} palette.`} />
       <Hero src="/art/5-library-header.png" kicker={passage.reference.toUpperCase()} verse={passage.text} />
       <p className="mt-3 text-[13px] text-[#3F362C]">{passage.tags.map((tag) => tagBySlug(tag.tagSlug)?.label ?? tag.tagSlug).join(" · ")}</p>
       {viewer ? (
