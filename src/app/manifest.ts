@@ -8,12 +8,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: appConfig.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#f6f0e6",
-    theme_color: "#5f7d6a",
+    background_color: "#F4F1EA",
+    theme_color: "#F4F1EA",
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/brand/icon-1024-rounded.png", sizes: "1024x1024", type: "image/png" },
     ],
   };
 }
