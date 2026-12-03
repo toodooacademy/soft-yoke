@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: soft-yoke
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install --include=dev && npx prisma generate && npm run build
+    startCommand: npm run start:demo
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: DEMO_LOGIN
+        value: "true"
+      - key: AUTH_SECRET
+        generateValue: true

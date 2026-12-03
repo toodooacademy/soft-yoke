@@ -8,6 +8,8 @@ import { currentPeriod, describeStreak, type Cadence } from "@/lib/periods";
 import { suggestPassages } from "@/lib/passages";
 import { circleMessages } from "@/lib/live";
 import { checkIn, createGoal, joinCircle, leaveCircle } from "@/actions/circles";
+import { joinGroupPlan } from "@/actions/features";
+import { planBySlug, readingPlans } from "@/config/plans";
 import { startCircleReading } from "@/actions/sessions";
 import { GentleAvatar, PlaceLine } from "@/components/identity";
 import { CircleChat } from "@/components/circle-chat";
@@ -31,6 +33,7 @@ export default async function CirclePage({
       members: { include: { user: { select: identitySelect } } },
       goals: { include: { checkIns: true, user: { select: identitySelect } }, orderBy: { createdAt: "asc" } },
       pairs: true,
+      plan: true,
       sessions: { orderBy: { createdAt: "desc" }, take: 3 },
     },
   });
@@ -87,6 +90,30 @@ export default async function CirclePage({
       <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">ACCOUNTABILITY · {group.cadence.toUpperCase()}</p>
       <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em]">{group.name}</h1>
       <p className="mt-2 text-[15px] text-[#8E8E93]">A quiet circle. Missing a day is not a verdict.</p>
+      <section className="ios-card mt-4 p-4">
+        <h2 className="text-[17px] font-semibold">Reading together</h2>
+        {group.plan ? (
+          <p className="mt-1 text-[15px] text-[#6C6C70]">
+            This circle is reading {planBySlug(group.plan.planSlug)?.title ?? "a plan"}. One day at a time, if you want.
+          </p>
+        ) : (
+          <p className="mt-1 text-[15px] text-[#6C6C70]">A circle can share a short reading plan. No one is behind.</p>
+        )}
+        {group.plan ? (
+          <Link href={`/library/plans/${group.plan.planSlug}`} className="mt-2 inline-block text-[15px] text-[#007AFF]">Open the plan</Link>
+        ) : null}
+        {member ? (
+          <form action={joinGroupPlan} className="mt-3 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="groupId" value={group.id} />
+            <select name="plan" defaultValue={group.plan?.planSlug ?? "hope"} className="h-10 rounded-[12px] bg-[#F2F2F7] px-2 text-[15px]">
+              {readingPlans.map((plan) => (
+                <option key={plan.slug} value={plan.slug}>{plan.title}</option>
+              ))}
+            </select>
+            <button type="submit" className="text-[15px] text-[#007AFF]">{group.plan ? "Change plan" : "Read this together"}</button>
+          </form>
+        ) : null}
+      </section>
       <div className="mt-4 flex">
         {group.members.map((item, index) => {
           const person = presentUser(item.user, { forceAlias: true, viewerRegion: viewer?.region });

@@ -7,6 +7,7 @@ export const tags = [
   { slug: "finances", label: "Finances", description: "Money worry, provision, and the shame that sometimes rides along.", sensitive: false },
   { slug: "faith-doubts", label: "Faith doubts", description: "When prayer feels quiet, or God feels far.", sensitive: false },
   { slug: "addiction", label: "Addiction", description: "Recovery, cravings, and the courage of another day.", sensitive: false },
+  { slug: "gratitude", label: "Gratitude", description: "Answered prayer, small mercies, and thanks said out loud.", sensitive: false },
   { slug: "relationships", label: "Relationships", description: "Friendship, marriage, endings, and the people we love.", sensitive: false },
   { slug: "work", label: "Work", description: "Labor, rest, calling, and the weight of the week.", sensitive: false },
   { slug: "despair", label: "Despair", description: "When hope feels thin. Extra care is offered here.", sensitive: true },

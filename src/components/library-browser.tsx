@@ -16,8 +16,10 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { tags } from "@/config/tags";
 import { appConfig } from "@/config/app";
+import { toggleSavedPassage } from "@/actions/features";
 
 const topicIcons: Record<string, LucideIcon> = {
   grief: CloudRain,
@@ -31,6 +33,7 @@ const topicIcons: Record<string, LucideIcon> = {
   relationships: HeartHandshake,
   work: Briefcase,
   despair: Lamp,
+  gratitude: Heart,
 };
 
 type Passage = { id: string; reference: string; text: string; tags: string[] };
@@ -47,7 +50,7 @@ function tagLabel(slug: string) {
   return tags.find((item) => item.slug === slug)?.label ?? slug;
 }
 
-export function LibraryBrowser({ passages }: { passages: Passage[] }) {
+export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[]; savedIds?: string[] }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const featured = passages.length ? passages[dayIndex(passages.length)] : null;
@@ -68,6 +71,10 @@ export function LibraryBrowser({ passages }: { passages: Passage[] }) {
       <p className="text-[11px] font-semibold tracking-[0.08em] text-[#7A4E12]">KING JAMES</p>
       <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em] text-[#1C1C1E]">Library</h1>
       <p className="mt-2 text-[13px] text-[#3F362C]">{appConfig.translationNote}</p>
+      <div className="mt-3 flex gap-4 text-[15px]">
+        <Link href="/library/plans" className="text-[#7A4E12]">Reading plans</Link>
+        <Link href="/library/saved" className="text-[#7A4E12]">Saved</Link>
+      </div>
 
       {browsing && featured ? (
         <article className="mt-5 rounded-[22px] bg-[linear-gradient(165deg,#fffaf1_0%,#f3e2c4_100%)] p-5 shadow-[0_1px_0_rgba(90,60,20,0.06)]">
@@ -133,6 +140,13 @@ export function LibraryBrowser({ passages }: { passages: Passage[] }) {
             <p className="mt-3 text-[13px] text-[#3F362C]">
               {passage.tags.map((slug) => tagLabel(slug)).join(" · ")}
             </p>
+            <div className="mt-2 flex gap-3 text-[13px]">
+              <Link href={`/library/passage/${passage.id}`} className="text-[#7A4E12]">Open</Link>
+              <form action={toggleSavedPassage}>
+                <input type="hidden" name="passageId" value={passage.id} />
+                <button type="submit" className="text-[#7A4E12]">{savedIds.includes(passage.id) ? "Saved" : "Save"}</button>
+              </form>
+            </div>
           </article>
         ))}
         {shown.length === 0 ? <p className="text-[15px] text-[#3D3428]">No passage matches. Clear the search when you want the full shelf.</p> : null}

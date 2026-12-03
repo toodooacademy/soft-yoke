@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 
 async function requireAdmin() {
   const user = await requireUser();
-  if (!user.isAdmin) redirect("/");
+  if (!user.isAdmin && !user.isModerator) redirect("/");
   return user;
 }
 

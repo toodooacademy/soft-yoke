@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  isSeed        Boolean  @default(false)
   id            String   @id @default(cuid())
   email         String   @unique
   passwordHash  String
@@ -19,9 +20,14 @@ model User {
   region        String?
   timezone      String?
   shareRealName Boolean  @default(false)
-  isAdmin       Boolean  @default(false)
-  supportPoints Int      @default(0)
-  createdAt     DateTime @default(now())
+  isAdmin           Boolean  @default(false)
+  isModerator       Boolean  @default(false)
+  preferredLanguage String   @default("en")
+  remindVerse       Boolean  @default(false)
+  remindCircle      Boolean  @default(false)
+  remindHour        Int      @default(8)
+  supportPoints     Int      @default(0)
+  createdAt         DateTime @default(now())
 
   posts                   Post[]
   replies                 Reply[]
@@ -47,9 +53,15 @@ model User {
   pairsA                  AccountabilityPair[]  @relation("pairA")
   pairsB                  AccountabilityPair[]  @relation("pairB")
   groupsCreated           SupportGroup[]        @relation("groupCreator")
+  prayers                 Prayer[]
+  moodChecks              MoodCheck[]
+  readingProgress         ReadingProgress[]
+  journalEntries          JournalEntry[]
+  savedPassages           SavedPassage[]
 }
 
 model Tag {
+  isSeed        Boolean  @default(false)
   slug        String  @id
   label       String
   description String
@@ -60,19 +72,26 @@ model Tag {
 }
 
 model Post {
+  isSeed        Boolean  @default(false)
   id         String   @id @default(cuid())
   authorId   String
   author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   summary    String
   details    String?
   anonymous  Boolean  @default(true)
-  hidden     Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  tags       PostTag[]
-  replies    Reply[]
+  hidden        Boolean   @default(false)
+  prayerRequest Boolean   @default(false)
+  answered      Boolean   @default(false)
+  answeredNote  String?
+  answeredAt    DateTime?
+  createdAt     DateTime  @default(now())
+  tags          PostTag[]
+  replies       Reply[]
+  prayers       Prayer[]
 }
 
 model PostTag {
+  isSeed        Boolean  @default(false)
   postId  String
   tagSlug String
   post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
@@ -82,6 +101,7 @@ model PostTag {
 }
 
 model Reply {
+  isSeed        Boolean  @default(false)
   id            String         @id @default(cuid())
   postId        String
   post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
@@ -98,6 +118,7 @@ model Reply {
 }
 
 model Reaction {
+  isSeed        Boolean  @default(false)
   id         String   @id @default(cuid())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -110,6 +131,7 @@ model Reaction {
 }
 
 model Passage {
+  isSeed        Boolean  @default(false)
   id          String   @id @default(cuid())
   key         String   @unique
   reference   String
@@ -124,9 +146,11 @@ model Passage {
   replies     Reply[]
   messages    GroupMessage[]
   sessions    ListeningSession[]
+  savedBy     SavedPassage[]
 }
 
 model PassageTag {
+  isSeed        Boolean  @default(false)
   passageId String
   tagSlug   String
   passage   Passage @relation(fields: [passageId], references: [id], onDelete: Cascade)
@@ -136,6 +160,7 @@ model PassageTag {
 }
 
 model Follow {
+  isSeed        Boolean  @default(false)
   followerId  String
   followingId String
   createdAt   DateTime @default(now())
@@ -146,6 +171,7 @@ model Follow {
 }
 
 model Interaction {
+  isSeed        Boolean  @default(false)
   id         String   @id @default(cuid())
   fromUserId String
   toUserId   String
@@ -159,6 +185,7 @@ model Interaction {
 }
 
 model SupportSkill {
+  isSeed        Boolean  @default(false)
   userId  String
   tagSlug String
   score   Int    @default(0)
@@ -168,10 +195,12 @@ model SupportSkill {
 }
 
 model Appreciation {
+  isSeed        Boolean  @default(false)
   id         String   @id @default(cuid())
   fromUserId String
   toUserId   String
   replyId    String
+  note       String?
   createdAt  DateTime @default(now())
   fromUser   User     @relation("appreciator", fields: [fromUserId], references: [id], onDelete: Cascade)
   toUser     User     @relation("appreciated", fields: [toUserId], references: [id], onDelete: Cascade)
@@ -181,6 +210,7 @@ model Appreciation {
 }
 
 model Notification {
+  isSeed        Boolean  @default(false)
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -196,6 +226,7 @@ model Notification {
 }
 
 model Report {
+  isSeed        Boolean  @default(false)
   id         String   @id @default(cuid())
   reporterId String
   reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
@@ -208,6 +239,7 @@ model Report {
 }
 
 model ListeningSession {
+  isSeed        Boolean  @default(false)
   id            String    @id @default(cuid())
   title         String
   description   String?
@@ -226,6 +258,7 @@ model ListeningSession {
 }
 
 model SessionParticipant {
+  isSeed        Boolean  @default(false)
   sessionId String
   userId    String
   joinedAt  DateTime         @default(now())
@@ -237,6 +270,7 @@ model SessionParticipant {
 }
 
 model SessionMessage {
+  isSeed        Boolean  @default(false)
   id        String           @id @default(cuid())
   sessionId String
   userId    String
@@ -247,6 +281,7 @@ model SessionMessage {
 }
 
 model SessionInvite {
+  isSeed        Boolean  @default(false)
   id         String           @id @default(cuid())
   sessionId  String
   fromUserId String
@@ -261,6 +296,7 @@ model SessionInvite {
 }
 
 model SupportGroup {
+  isSeed        Boolean  @default(false)
   id          String   @id @default(cuid())
   name        String
   intention   String
@@ -276,9 +312,11 @@ model SupportGroup {
   messages    GroupMessage[]
   pairs       AccountabilityPair[]
   sessions    ListeningSession[]
+  plan        GroupPlan?
 }
 
 model GroupMember {
+  isSeed        Boolean  @default(false)
   groupId  String
   userId   String
   joinedAt DateTime     @default(now())
@@ -289,6 +327,7 @@ model GroupMember {
 }
 
 model Goal {
+  isSeed        Boolean  @default(false)
   id        String       @id @default(cuid())
   groupId   String
   userId    String
@@ -302,6 +341,7 @@ model Goal {
 }
 
 model CheckIn {
+  isSeed        Boolean  @default(false)
   id        String       @id @default(cuid())
   goalId    String
   groupId   String
@@ -320,6 +360,7 @@ model CheckIn {
 }
 
 model AccountabilityPair {
+  isSeed        Boolean  @default(false)
   id        String       @id @default(cuid())
   groupId   String
   userAId   String
@@ -334,6 +375,7 @@ model AccountabilityPair {
 }
 
 model GroupMessage {
+  isSeed        Boolean  @default(false)
   id          String       @id @default(cuid())
   groupId     String
   userId      String
@@ -345,4 +387,72 @@ model GroupMessage {
   group       SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   passage     Passage?     @relation(fields: [passageId], references: [id])
+}
+
+model Prayer {
+  isSeed    Boolean  @default(false)
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model MoodCheck {
+  isSeed    Boolean  @default(false)
+  id        String   @id @default(cuid())
+  userId    String
+  dayKey    String
+  mood      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKey])
+}
+
+model ReadingProgress {
+  isSeed      Boolean  @default(false)
+  id          String   @id @default(cuid())
+  userId      String
+  planSlug    String
+  dayNumber   Int
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, planSlug, dayNumber])
+}
+
+model GroupPlan {
+  isSeed    Boolean      @default(false)
+  id        String       @id @default(cuid())
+  groupId   String       @unique
+  planSlug  String
+  startedAt DateTime     @default(now())
+  group     SupportGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+}
+
+model JournalEntry {
+  isSeed       Boolean  @default(false)
+  id           String   @id @default(cuid())
+  userId       String
+  kind         String
+  body         String
+  sharedPostId String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedPassage {
+  isSeed    Boolean  @default(false)
+  id        String   @id @default(cuid())
+  userId    String
+  passageId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passage   Passage  @relation(fields: [passageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, passageId])
 }

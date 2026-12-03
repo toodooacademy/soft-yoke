@@ -6,6 +6,8 @@ import { identitySelect, presentUser } from "@/lib/identity";
 import { standingFor, isMutualAppreciation } from "@/lib/community";
 import { tagBySlug } from "@/config/tags";
 import { logout, updatePrivacy } from "@/actions/auth";
+import { updateLanguage } from "@/actions/features";
+import { languages } from "@/config/languages";
 import { toggleFollow } from "@/actions/social";
 import { inviteToSession } from "@/actions/sessions";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
@@ -79,11 +81,26 @@ export default async function ProfilePage({
           <p className="mt-3 text-[13px] text-[#8E8E93]">Private name {user.displayName}</p>
         ) : null}
         {self ? (
-          <div className="mt-3 flex gap-3 text-[15px]">
+          <>
+          <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[15px]">
+            <Link href="/journal" className="text-[#007AFF]">Journal</Link>
+            <Link href="/thanks" className="text-[#007AFF]">Thanks</Link>
+            <Link href="/reminders" className="text-[#007AFF]">Reminders</Link>
+            <Link href="/help" className="text-[#007AFF]">Need help now</Link>
             <Link href="/notifications" className="text-[#007AFF]">Notes</Link>
-            {user.isAdmin ? <Link href="/admin" className="text-[#007AFF]">Care</Link> : null}
+            {user.isAdmin || user.isModerator ? <Link href="/admin" className="text-[#007AFF]">Care</Link> : null}
             <form action={logout}><button type="submit" className="text-[#8E8E93]">Leave</button></form>
           </div>
+          <form action={updateLanguage} className="mt-4 flex items-center gap-2">
+            <label className="text-[13px] text-[#6C6C70]" htmlFor="language">Language</label>
+            <select id="language" name="language" defaultValue={user.preferredLanguage} className="h-10 rounded-[12px] bg-[#F2F2F7] px-2 text-[15px]">
+              {languages.map((language) => (
+                <option key={language.code} value={language.code}>{language.label}</option>
+              ))}
+            </select>
+            <button type="submit" className="text-[15px] text-[#007AFF]">Save</button>
+          </form>
+          </>
         ) : null}
         {!self && viewer ? (
           <form action={toggleFollow} className="mt-4">

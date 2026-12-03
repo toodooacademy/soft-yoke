@@ -53,6 +53,11 @@ export function ComposeForm({ alias }: { alias: string }) {
       </div>
       {care ? <CrisisNote /> : null}
       <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="prayer" value="1" className="mt-1" />
+        <span>Put this on the prayer wall. People can tap “I prayed” without leaving a reply.</span>
+      </label>
+      <a href="/help" className="text-[15px] text-[#007AFF]">Need help now</a>
+      <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="mt-1" />
         <span>
           Share as {alias}. Your private name and email stay hidden. People see a region, never a city. Using your name attaches it to your quiet profile.

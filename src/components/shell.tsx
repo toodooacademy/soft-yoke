@@ -12,7 +12,7 @@ const tabs = [
   { href: "/circles", label: "Circles", icon: Users, match: (path: string) => path.startsWith("/circles") },
   { href: "/sessions", label: "Listen", icon: BookOpen, match: (path: string) => path.startsWith("/sessions") },
   { href: "/library", label: "Library", icon: Library, match: (path: string) => path.startsWith("/library") },
-  { href: "/profile/me", label: "You", icon: null, match: (path: string) => path.startsWith("/profile") || path.startsWith("/notifications") || path.startsWith("/admin") },
+  { href: "/profile/me", label: "You", icon: null, match: (path: string) => ["/profile", "/notifications", "/admin", "/journal", "/thanks", "/reminders", "/help"].some((prefix) => path.startsWith(prefix)) },
 ];
 
 export function AppShell({

@@ -6,6 +6,7 @@ import { tags } from "../src/config/tags";
 import { placeByCountry } from "../src/config/places";
 import { deriveGraph, notifySupporters } from "../src/lib/community";
 import { currentPeriod, dayKey, previousPeriod } from "../src/lib/periods";
+import { gratitudePassages } from "./gratitude-passages";
 
 type PassageFile = {
   passages: Array<{
@@ -35,6 +36,12 @@ const people = [
   { key: "luca", displayName: "Luca", alias: "Patient Cedar", country: "Italy" },
   { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Australia" },
   { key: "noah", displayName: "Noah", alias: "Gentle Hill", country: "Brazil" },
+  { key: "leila", displayName: "Leila", alias: "Quiet Olive", country: "South Africa" },
+  { key: "mateo", displayName: "Mateo", alias: "Open Field", country: "Mexico" },
+  { key: "hana", displayName: "Hana", alias: "Still Shore", country: "Japan" },
+  { key: "felix", displayName: "Felix", alias: "Kind Lantern", country: "Germany" },
+  { key: "aisha", displayName: "Aisha", alias: "Soft Rain", country: "Philippines" },
+  { key: "isaac", displayName: "Isaac", alias: "Near Window", country: "New Zealand" },
 ];
 
 function hoursAgo(hours: number) {
@@ -42,6 +49,12 @@ function hoursAgo(hours: number) {
 }
 
 async function clearAll() {
+  await prisma.prayer.deleteMany();
+  await prisma.moodCheck.deleteMany();
+  await prisma.readingProgress.deleteMany();
+  await prisma.groupPlan.deleteMany();
+  await prisma.journalEntry.deleteMany();
+  await prisma.savedPassage.deleteMany();
   await prisma.sessionMessage.deleteMany();
   await prisma.sessionParticipant.deleteMany();
   await prisma.sessionInvite.deleteMany();
@@ -75,6 +88,7 @@ async function main() {
   }
 
   const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
+  file.passages.push(...gratitudePassages.map((passage) => ({ ...passage, verses: [...passage.verses], tags: [...passage.tags] })));
   for (const passage of file.passages) {
     await prisma.passage.create({
       data: {
@@ -144,6 +158,30 @@ async function main() {
     { key: "leaving", author: "priya", hours: 156, tags: ["family", "relationships"], summary: "My parents and I love each other and still cannot talk without someone leaving the room.", details: "No one is the villain. We are just loud with fear. I am trying to stay in the room for ten more minutes. That is my whole plan this week." },
     { key: "chest", author: "jonah", hours: 168, tags: ["anxiety"], summary: "My chest gets tight before ordinary things, like answering a message. I am tired of feeling behind my own life.", details: "I am safe. I am also exhausted by how large the small things have become. If you know this tightness, you do not have to fix mine. You can say you know it." },
     { key: "cup", author: "amara", hours: 190, tags: ["grief", "family"], summary: "I keep setting a cup out for my mother before I remember. The mornings in the house are very quiet.", details: "She died in the spring. People have been kind and also quick to move on. I am not moved on. I set the cup, I pour it out, and I sit down again. If you have lost someone, you can tell me their name or tell me nothing. Both are welcome." },
+    { key: "recipe", author: "leila", hours: 14, tags: ["grief"], summary: "I found her handwriting on a recipe card and sat on the floor with it.", details: "The card is stained and ordinary. I did not do anything useful with the afternoon. I am writing so the handwriting is not only mine to hold." },
+    { key: "bus", author: "mateo", hours: 18, tags: ["anxiety"], summary: "The bus was crowded and my hands would not unclench. I got off one stop early and walked.", details: "Nothing was wrong with the bus. My body decided otherwise. The walk was ten minutes. I am counting that as enough for today." },
+    { key: "proud", author: "hana", hours: 26, tags: ["family"], summary: "My father is proud of me in a way that does not leave room for the truth. I am practicing a smaller honesty.", details: "I love him. I also leave out the parts of my week that would worry him. Tonight the smaller honesty is: I am tired, and I do not have a plan that would impress him." },
+    { key: "ordinary-pain", author: "felix", hours: 36, tags: ["health"], summary: "The pain is ordinary now, which is its own sadness. I am not looking for a cure in the comments.", details: "I can still work a short day. I can still sit with a psalm. If you live in a body that asks for more than you planned, you can sit here without explaining the chart." },
+    { key: "nightshift", author: "aisha", hours: 42, tags: ["loneliness"], summary: "Night shift ended and the sun was up and I had no one to tell about the quiet hours.", details: "The ward was calm. I wanted one person to know I had made it to morning. If you are ending a shift somewhere else in the world, I am glad you are here." },
+    { key: "envelope", author: "isaac", hours: 48, tags: ["finances"], summary: "I paid the smaller bill and left the larger one on the table. I am still a person who tries.", details: "I am not asking for a plan. I wanted to say the sentence somewhere that will not shame me for it. Next week I will look at the large one again." },
+    { key: "could-not-sing", author: "leila", hours: 60, tags: ["faith-doubts"], summary: "I went to the service and could not sing. I stayed anyway. That felt like the most honest thing.", details: "I do not think I have left. I also could not make the words come out. Sitting in the back still counted, I hope." },
+    { key: "day12", author: "mateo", hours: 66, tags: ["addiction"], summary: "I told someone the truth before the evening got clever. Day 12. I am not making a speech about it.", details: "The evening is the hard part. I made tea and stayed in the kitchen where my phone was not the only voice. If you are on a small number of days, you do not have to report it. I am just here too." },
+    { key: "sister-called", author: "hana", hours: 9, tags: ["gratitude", "family"], summary: "A prayer I had stopped expecting was answered in a small way: my sister called first.", details: "We have been careful with each other for a year. She asked how I really was, and I answered. I want to thank God without turning it into a performance." },
+    { key: "better-scan", author: "felix", hours: 22, tags: ["gratitude", "health"], summary: "The scan was better than we braced for. I do not know how to hold good news without being afraid of it.", details: "I am grateful. I am also still tired from the bracing. Both can be in the same afternoon. If you have had news that was kinder than you rehearsed, I would like the company." },
+    { key: "plant", author: "aisha", hours: 80, tags: ["grief"], summary: "People say time will help. Today I only managed to water the plant she gave me.", details: "That was the task. The rest of the day can be quiet. I do not need a timeline. I need the plant to still be alive, and it is." },
+    { key: "the-email", author: "isaac", hours: 88, tags: ["anxiety", "work"], summary: "I wrote the email, then deleted it, then wrote it again. Sending it counted as the whole victory.", details: "It was a normal email. My chest did not treat it as normal. I sent it before lunch. I am going to leave it there and not reread it tonight." },
+    { key: "no-door", author: "leila", hours: 100, tags: ["family"], summary: "We ate together and nobody slammed a door. I am writing it down so I remember the ordinary peace.", details: "It was rice and a short conversation about the weather. I am not saying the house is mended. I am saying this meal was kind, and I noticed." },
+    { key: "uncle", author: "mateo", hours: 112, tags: ["health", "family"], summary: "I am caring for my uncle and I am tired in my bones. I love him. Both are true.", details: "The neighbors have been kind. I am still the one who knows the medicine times. If you care for someone and love them and are exhausted, you can say so here without choosing one feeling." },
+    { key: "other-lights", author: "hana", hours: 128, tags: ["loneliness"], summary: "I can see other apartments from my window. The lights are on and I still feel outside of all of them.", details: "This is not an emergency. It is a long evening. I made soup. If your window looks at other people’s lights too, you are welcome in this note." },
+    { key: "coffee", author: "felix", hours: 140, tags: ["finances", "gratitude"], summary: "A friend paid for coffee and did not make it a lesson. I am letting that kindness stand.", details: "I almost refused. I am glad I did not. Money is still tight. The coffee was still a gift, and I am saying thank you here as well as to him." },
+    { key: "quiet-afternoon", author: "aisha", hours: 160, tags: ["faith-doubts"], summary: "I asked God for a sign and got a quiet afternoon. I am trying not to call that nothing.", details: "No voice. No sudden fix. Just an hour that was not frantic. I am sitting with the possibility that quiet can be an answer of a kind. I am not sure yet." },
+    { key: "came-back", author: "isaac", hours: 176, tags: ["addiction"], summary: "I slipped last month and I came back. Welcome back was the sentence I needed, so I am saying it to myself here.", details: "I am not starting from shame. I am starting from today. If you have come back too, you do not owe the room a confession. You can just be here." },
+    { key: "my-name", author: "leila", hours: 200, tags: ["gratitude", "loneliness"], summary: "Someone at church remembered my name. It was a small thing and it carried me through Tuesday.", details: "I have been new there for months. She said it correctly and asked nothing else of me. I am thankful for a small mercy that did not need a speech." },
+    { key: "sofa", author: "mateo", hours: 220, tags: ["family", "gratitude"], summary: "My son asked if I was sad. I said yes, and he stayed on the sofa. I am grateful and a little undone.", details: "I did not turn it into a lesson for him. We sat. I want to remember that I told the truth to a child and the room stayed kind." },
+    { key: "moved-again", author: "hana", hours: 240, tags: ["health", "anxiety"], summary: "The appointment was moved again. I am packing a book and a psalm and not the worst story.", details: "Waiting is its own work. I am not asking anyone to guess the outcome. If you are in a waiting room this week, in any country, I am in one too." },
+    { key: "the-nod", author: "felix", hours: 260, tags: ["loneliness"], summary: "I have lived in this city a year. Today a neighbor nodded. I nodded back. That is the news.", details: "It is a small news item and it is mine. I am not lonely every hour. I am lonely enough that a nod mattered. Europe, evening, a staircase." },
+    { key: "this-week", author: "aisha", hours: 280, tags: ["finances", "gratitude"], summary: "We have enough for this week. I want to say that out loud before the worry talks over it.", details: "Next month is not solved. This week has rice and fare and the medicine. I am thanking God for a week that holds, and I am not pretending the worry has left." },
+    { key: "slept", author: "isaac", hours: 310, tags: ["gratitude", "anxiety"], summary: "I slept through the night. I am thanking God for a plain, unremarkable rest.", details: "No dream I need to interpret. Just sleep. After a month of waking at three, this feels like answered prayer in a very ordinary shape." },
   ];
 
   const postId = new Map<string, string>();
@@ -167,6 +205,8 @@ async function main() {
   };
 
   const psalm = await prisma.passage.findUnique({ where: { key: "Psalm 34:18" } });
+  const thanksVerse = await prisma.passage.findUnique({ where: { key: "Psalm 107:1" } });
+  const isaiah = await prisma.passage.findUnique({ where: { key: "Isaiah 41:10" } });
   const replies = [
     { key: "ruth-cup", post: "cup", author: "ruth", kind: "support", hours: 180, body: "I lost my father in March. I will not tell you it gets easy on a schedule. I still set his chair straight. I am with you in the morning quiet." },
     { key: "elena-cup", post: "cup", author: "elena", kind: "relatable", hours: 170, body: "I am going through a quieter kind of loss, a city without my people. Your cup made me cry in a good way. I am here." },
@@ -196,6 +236,27 @@ async function main() {
     { key: "amara-welcome", post: "welcome", author: "amara", kind: "quick", hours: 20, body: "I'm here with you" },
     { key: "luca-room", post: "room", author: "luca", kind: "support", hours: 40, body: "A quiet name is a mercy when family might be nearby. Your one honest sentence is enough for tonight." },
     { key: "david-praise", post: "praise", author: "david", kind: "relatable", hours: 10, body: "I am going through a version of this with work that never quite covers the month. Praise can land on a life you are not inside of. You are allowed to come back slowly." },
+    { key: "ruth-sister", post: "sister-called", author: "ruth", kind: "support", hours: 8, body: "A first call after a careful year is a tender mercy. I am glad you could answer her honestly." },
+    { key: "aisha-sister", post: "sister-called", author: "aisha", kind: "relatable", hours: 7, body: "I am going through a long quiet with my own family. Thank you for saying the prayer was small and still real." },
+    { key: "samuel-sister", post: "sister-called", author: "samuel", kind: "scripture", hours: 6, passage: "Psalm 107:1", body: `${thanksVerse?.reference} (KJV)\n${thanksVerse?.text}\n\nYou do not have to make it larger than it was.` },
+    { key: "mei-sister", post: "sister-called", author: "mei", kind: "quick", hours: 5, body: "Praying for you" },
+    { key: "leila-sister", post: "sister-called", author: "leila", kind: "support", hours: 4, body: "I am in another country and I still felt the relief in your sentence. Thank you for writing it down." },
+    { key: "david-envelope", post: "envelope", author: "david", kind: "relatable", hours: 40, body: "I am going through this too. The smaller bill is still a real payment. I will not call the larger one a verdict." },
+    { key: "ruth-envelope", post: "envelope", author: "ruth", kind: "support", hours: 36, body: "Trying counts. I am not going to hand you a budget. I am glad you said the sentence out loud." },
+    { key: "mei-envelope", post: "envelope", author: "mei", kind: "scripture", hours: 30, passage: "Philippians 4:19", body: "Philippians 4:19 has sat with me when the month is thin. It does not pretend the envelope is gone." },
+    { key: "amara-envelope", post: "envelope", author: "amara", kind: "quick", hours: 24, body: "I'm here with you" },
+    { key: "luca-day12", post: "day12", author: "luca", kind: "support", hours: 60, body: "Day 12 is a whole day. Telling the truth before the evening got clever is the kind of courage I trust." },
+    { key: "hannah-day12", post: "day12", author: "hannah", kind: "relatable", hours: 50, body: "I am going through the loud part of the evening too, on another coastline. Tea in the kitchen is a good place." },
+    { key: "samuel-day12", post: "day12", author: "samuel", kind: "scripture", hours: 44, passage: "Isaiah 41:10", body: `${isaiah?.reference} (KJV)\n${isaiah?.text}\n\nNo speech required.` },
+    { key: "jonah-day12", post: "day12", author: "jonah", kind: "quick", hours: 40, body: "You're not alone" },
+    { key: "mei-day12b", post: "day12", author: "mei", kind: "support", hours: 36, body: "I am glad you stayed in the kitchen. From far away, that still counts as company." },
+    { key: "amara-pain", post: "ordinary-pain", author: "amara", kind: "support", hours: 30, body: "Ordinary pain is still pain. I will not offer a cure. I can sit with the psalm you already have." },
+    { key: "ruth-pain", post: "ordinary-pain", author: "ruth", kind: "scripture", hours: 28, passage: "Psalm 30:2", body: "Psalm 30:2 has been a place I stand when the body is the whole story. You do not owe the comments a chart." },
+    { key: "hana-pain", post: "ordinary-pain", author: "hana", kind: "quick", hours: 20, body: "I'm here with you" },
+    { key: "felix-slept", post: "slept", author: "felix", kind: "support", hours: 280, body: "An ordinary night of sleep is a mercy. I am glad you named it without dressing it up." },
+    { key: "leila-scan", post: "better-scan", author: "leila", kind: "relatable", hours: 18, body: "I am going through the strange fear that arrives with better news. Grateful and braced can share an afternoon." },
+    { key: "noah-plant", post: "plant", author: "noah", kind: "support", hours: 70, body: "Watering the plant is a complete day. I will not talk to you about timelines." },
+    { key: "priya-nod", post: "the-nod", author: "priya", kind: "relatable", hours: 200, body: "I am going through a new city too. A nod on a staircase is real news. I am glad you nodded back." },
   ];
 
   const replyId = new Map<string, string>();
@@ -249,6 +310,37 @@ async function main() {
     ["noah", "post", "radio", "🤗"],
     ["luca", "post", "day46", "💪"],
     ["mei", "post", "day46", "❤️"],
+    ["ruth", "post", "sister-called", "🙏"],
+    ["aisha", "post", "sister-called", "❤️"],
+    ["samuel", "post", "sister-called", "🙏"],
+    ["mei", "post", "sister-called", "🤗"],
+    ["leila", "post", "sister-called", "❤️"],
+    ["kevin", "post", "sister-called", "🙏"],
+    ["david", "post", "envelope", "🙏"],
+    ["amara", "post", "envelope", "🤗"],
+    ["mei", "post", "envelope", "❤️"],
+    ["luca", "post", "day12", "💪"],
+    ["hannah", "post", "day12", "🙏"],
+    ["samuel", "post", "day12", "❤️"],
+    ["jonah", "post", "day12", "🤗"],
+    ["amara", "post", "ordinary-pain", "🤗"],
+    ["ruth", "post", "ordinary-pain", "🙏"],
+    ["hana", "post", "ordinary-pain", "❤️"],
+    ["felix", "post", "slept", "🙏"],
+    ["isaac", "post", "slept", "❤️"],
+    ["leila", "post", "better-scan", "🙏"],
+    ["noah", "post", "plant", "🤗"],
+    ["elena", "post", "the-nod", "❤️"],
+    ["priya", "post", "the-nod", "🤗"],
+    ["mateo", "post", "bus", "💪"],
+    ["jonah", "post", "bus", "🙏"],
+    ["aisha", "post", "nightshift", "❤️"],
+    ["hana", "post", "other-lights", "🤗"],
+    ["felix", "post", "coffee", "🙏"],
+    ["ruth", "reply", "ruth-sister", "❤️"],
+    ["hana", "reply", "samuel-sister", "🙏"],
+    ["luca", "reply", "luca-day12", "💪"],
+    ["mateo", "reply", "samuel-day12", "🙏"],
   ];
   for (const [who, targetType, target, emoji] of reactionInput) {
     await prisma.reaction.create({
@@ -558,6 +650,102 @@ async function main() {
       href: "/admin",
     },
   });
+
+  await prisma.user.update({ where: { id: uid("ruth") }, data: { isModerator: true } });
+  await prisma.user.update({
+    where: { id: uid("amara") },
+    data: { remindVerse: true, remindCircle: true, remindHour: 8, preferredLanguage: "en" },
+  });
+  await prisma.user.update({ where: { id: uid("hana") }, data: { preferredLanguage: "es" } });
+
+  for (const key of ["tests", "closed", "sister-called", "envelope", "day12", "ordinary-pain", "slept"]) {
+    await prisma.post.update({ where: { id: post(key) }, data: { prayerRequest: true } });
+  }
+  await prisma.post.update({
+    where: { id: post("sister-called") },
+    data: {
+      answered: true,
+      answeredNote: "She called, and we talked for twenty minutes. I am letting that be enough.",
+      answeredAt: hoursAgo(2),
+    },
+  });
+  for (const [who, key] of [
+    ["ruth", "tests"],
+    ["amara", "tests"],
+    ["jonah", "closed"],
+    ["kevin", "closed"],
+    ["mei", "closed"],
+    ["samuel", "sister-called"],
+    ["leila", "sister-called"],
+    ["david", "envelope"],
+    ["amara", "envelope"],
+    ["luca", "day12"],
+    ["mei", "day12"],
+    ["ruth", "ordinary-pain"],
+    ["felix", "slept"],
+    ["isaac", "slept"],
+  ] as const) {
+    await prisma.prayer.create({ data: { postId: post(key), userId: uid(who) } });
+  }
+
+  await prisma.moodCheck.create({ data: { userId: uid("amara"), dayKey: dayKey(0), mood: "grateful" } });
+  await prisma.moodCheck.create({ data: { userId: uid("jonah"), dayKey: dayKey(0), mood: "anxious" } });
+  await prisma.moodCheck.create({ data: { userId: uid("leila"), dayKey: dayKey(-1), mood: "heavy" } });
+
+  for (const dayNumber of [1, 2, 3]) {
+    await prisma.readingProgress.create({ data: { userId: uid("amara"), planSlug: "grief", dayNumber } });
+  }
+  await prisma.readingProgress.create({ data: { userId: uid("luca"), planSlug: "hope", dayNumber: 1 } });
+  await prisma.groupPlan.create({ data: { groupId: morning.id, planSlug: "hope" } });
+
+  const privatePrayer = await prisma.journalEntry.create({
+    data: {
+      userId: uid("amara"),
+      kind: "prayer",
+      body: "Keep me near the people who do not ask me to be finished.\nAnd thank you for the soup.",
+    },
+  });
+  await prisma.journalEntry.create({
+    data: {
+      userId: uid("jonah"),
+      kind: "note",
+      body: "The bus was too much. The walk after was enough. I do not need to explain that to anyone but this page.",
+    },
+  });
+  const sharedLine = await prisma.post.create({
+    data: {
+      authorId: uid("amara"),
+      summary: "Keep me near the people who do not ask me to be finished.",
+      anonymous: true,
+      createdAt: hoursAgo(3),
+      tags: { create: [{ tagSlug: "faith-doubts" }] },
+    },
+  });
+  await prisma.journalEntry.update({
+    where: { id: privatePrayer.id },
+    data: { sharedPostId: sharedLine.id },
+  });
+
+  for (const key of ["Psalm 23:1-4", "Psalm 34:18", "Psalm 107:1"]) {
+    await prisma.savedPassage.create({ data: { userId: uid("amara"), passageId: pid(key) } });
+  }
+  await prisma.savedPassage.create({ data: { userId: uid("hana"), passageId: pid("Isaiah 41:10") } });
+
+  await prisma.appreciation.update({
+    where: { fromUserId_replyId: { fromUserId: uid("amara"), replyId: rid("ruth-cup") } },
+    data: { note: "The chair you still straighten helped me keep setting the cup. Thank you for not giving me a schedule." },
+  });
+
+  const tables = [
+    "User", "Tag", "Post", "PostTag", "Reply", "Reaction", "Passage", "PassageTag", "Follow",
+    "Interaction", "SupportSkill", "Appreciation", "Notification", "Report",
+    "ListeningSession", "SessionParticipant", "SessionMessage", "SessionInvite",
+    "SupportGroup", "GroupMember", "Goal", "CheckIn", "AccountabilityPair", "GroupMessage",
+    "Prayer", "MoodCheck", "ReadingProgress", "GroupPlan", "JournalEntry", "SavedPassage",
+  ];
+  for (const table of tables) {
+    await prisma.$executeRawUnsafe(`UPDATE "${table}" SET "isSeed" = 1`);
+  }
 
   const counts = await prisma.passageTag.groupBy({ by: ["tagSlug"], _count: true });
   const short = counts.filter((row) => row._count < 10);

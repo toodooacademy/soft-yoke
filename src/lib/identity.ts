@@ -9,6 +9,11 @@ export const identitySelect = {
   timezone: true,
   shareRealName: true,
   isAdmin: true,
+  isModerator: true,
+  preferredLanguage: true,
+  remindVerse: true,
+  remindCircle: true,
+  remindHour: true,
   supportPoints: true,
   email: true,
 } as const;

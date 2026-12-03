@@ -53,12 +53,33 @@ Passages are King James Version, which is in the public domain. There are at lea
 ## Useful commands
 
 ```bash
-npm run dev      # the app, on port 4721
-npm run setup    # database and demo data
+npm run dev        # the app, on port 4721
+npm run setup      # database and demo data
+npm run seed:clear # remove example people and their activity
 npm run lint
 ```
 
+Every example person, note, reply, circle, and listening room is marked `isSeed`. `npm run seed:clear` deletes those records so a real launch does not keep the sample community. It leaves the King James library and the situation labels in place. Run it before you invite real people. `npm run setup` builds the example room again.
+
 Demo sign-in buttons are on only while `DEMO_LOGIN=true` in `.env`. Turn that off if you ever put this on a public server. Change `AUTH_SECRET` at the same time.
+
+## A public demo on Render
+
+`render.yaml` is a free web service. Render needs the code on GitHub, GitLab, or Bitbucket. This project’s day-to-day remote is not one of those, so connect a GitHub repo first, then open:
+
+`https://dashboard.render.com/blueprint/new?repo=https://github.com/YOUR_NAME/soft-yoke`
+
+Build command: `npm install --include=dev && npx prisma generate && npm run build`
+
+Start command: `npm run start:demo`
+
+Environment:
+
+- `DATABASE_URL` = `file:./dev.db`
+- `DEMO_LOGIN` = `true`
+- `AUTH_SECRET` = a long random string
+
+The free disk is temporary. Each time the service starts, `start:demo` loads the example data again. That is right for a demo and wrong for a real community. Before a real launch, change the start command to `npm start`, run `npm run seed:clear` once, and turn `DEMO_LOGIN` off. Demo password for every example person: `demo1234`.
 
 ## A later version
 

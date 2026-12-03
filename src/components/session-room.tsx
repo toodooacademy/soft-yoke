@@ -45,6 +45,8 @@ export function SessionRoom({
   const [voiceOn, setVoiceOn] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [volume, setVolume] = useState(0.35);
+  const [sleepMin, setSleepMin] = useState<number | null>(null);
+  const [resting, setResting] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const spoken = useRef("");
 
@@ -52,6 +54,19 @@ export function SessionRoom({
     const timer = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!sleepMin) return;
+    const id = window.setTimeout(() => {
+      window.speechSynthesis?.cancel();
+      audioRef.current?.pause();
+      setVoiceOn(false);
+      setMusicOn(false);
+      setResting(true);
+      setSleepMin(null);
+    }, sleepMin * 60 * 1000);
+    return () => window.clearTimeout(id);
+  }, [sleepMin]);
 
   useEffect(() => {
     let stop = false;
@@ -185,7 +200,14 @@ export function SessionRoom({
         {musicOn ? (
           <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-24" />
         ) : null}
+        {[15, 30, 45].map((minutes) => (
+          <button key={minutes} type="button" onClick={() => { setResting(false); setSleepMin(minutes); }} className={`h-9 rounded-full px-3 text-[15px] ${sleepMin === minutes ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
+            Sleep {minutes}m
+          </button>
+        ))}
       </div>
+      {resting ? <p className="mt-2 text-[13px] text-[#34C759]">The reading has rested.</p> : null}
+      {sleepMin ? <p className="mt-2 text-[13px] text-[#8E8E93]">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}
         </div>
       </div>
       <audio ref={audioRef} src="/audio/still.wav" loop preload="none" />

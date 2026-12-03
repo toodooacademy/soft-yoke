@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { appConfig } from "@/config/app";
 import { presentUser } from "@/lib/identity";
 import { bumpInteraction, bumpSkill, createNotification, refreshPoints, tagsForPost } from "@/lib/community";
+import { blockedLanguage } from "@/lib/safety";
 
 const kinds = new Set(["relatable", "support", "scripture", "quick"]);
 
@@ -21,6 +22,7 @@ export async function createReply(input: {
   const kind = kinds.has(input.kind) ? input.kind : "support";
   const body = input.body.trim().slice(0, appConfig.replyMaxChars);
   if (body.length < 2) return { ok: false as const, error: "A few words are enough, when you are ready." };
+  if (blockedLanguage(body)) return { ok: false as const, error: "That wording wasn’t kept. Unkind words aren’t part of this room." };
   const post = await prisma.post.findUnique({
     where: { id: input.postId },
     include: { author: true },

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export default async function AdminPage() {
   const viewer = await getCurrentUser();
   if (!viewer) redirect("/login");
-  if (!viewer.isAdmin) redirect("/");
+  if (!viewer.isAdmin && !viewer.isModerator) redirect("/");
   const reports = await prisma.report.findMany({
     orderBy: { createdAt: "desc" },
     include: { reporter: true },
@@ -26,7 +26,9 @@ export default async function AdminPage() {
   return (
     <div>
       <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Care</h1>
-      <p className="mt-2 text-[15px] text-[#8E8E93]">Reports. Private names stay here.</p>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">
+        {viewer.isAdmin ? "Caretaker queue. Private names stay on this page." : "Volunteer queue. You see quiet names, not private ones."}
+      </p>
       <ul className="mt-5 grid gap-3">
         {rows.length === 0 ? <li className="text-muted-foreground">No reports. The room is calm.</li> : null}
         {rows.map(({ report, title, author, hidden }) => (
@@ -34,9 +36,9 @@ export default async function AdminPage() {
             <p className="text-sm text-muted-foreground">{report.status} · {ago(report.createdAt)} · {report.reason}</p>
             <p className="mt-2">{title}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Writer: {author?.displayName ?? "unknown"} · quiet name {author?.alias} · {author?.region ?? "region unknown"}
+              Writer: {viewer.isAdmin ? `${author?.displayName ?? "unknown"} · ` : ""}quiet name {author?.alias} · {author?.region ?? "region unknown"}
               <br />
-              Reported by {report.reporter.displayName} ({report.reporter.alias})
+              Reported by {viewer.isAdmin ? `${report.reporter.displayName} (` : ""}{report.reporter.alias}{viewer.isAdmin ? ")" : ""}
               {report.note ? ` · ${report.note}` : ""}
               {hidden ? " · already hidden" : ""}
             </p>

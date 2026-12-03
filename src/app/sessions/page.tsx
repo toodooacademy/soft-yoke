@@ -25,6 +25,10 @@ export default async function SessionsPage() {
     <div>
       <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Listen</h1>
       <p className="mt-2 text-[15px] text-[#8E8E93]">Shared readings. Same line for everyone.</p>
+      <Link href="/sessions/read" className="ios-card mt-4 block p-4">
+        <p className="text-[17px] font-semibold">Read aloud</p>
+        <p className="mt-1 text-[14px] text-[#6C6C70]">Today’s passage, a browser voice, soft music, and a sleep timer.</p>
+      </Link>
       {invites.length > 0 ? (
         <section className="mt-5 grid gap-2">
           {invites.map((invite) => {

@@ -7,13 +7,13 @@ import { reactions } from "@/config/tags";
 import { ago } from "@/lib/format";
 import { needsCare } from "@/lib/crisis";
 import { suggestPassages } from "@/lib/passages";
-import { appreciateReply } from "@/actions/replies";
+import { markAnswered, prayForPost, sendThanks } from "@/actions/features";
+import { TranslateText } from "@/components/translate-text";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
 import { ReplyDesk } from "@/components/reply-desk";
 import { CrisisNote } from "@/components/crisis-note";
-import { Button } from "@/components/ui/button";
 
 const kindLabel: Record<string, string> = {
   relatable: "I'm going through this too",
@@ -48,7 +48,11 @@ export default async function PostPage({
       },
     },
   });
-  if (!post || (post.hidden && !viewer?.isAdmin)) notFound();
+  if (!post || (post.hidden && !viewer?.isAdmin && !viewer?.isModerator)) notFound();
+  const prayerCount = post.prayerRequest ? await prisma.prayer.count({ where: { postId: post.id } }) : 0;
+  const prayed = viewer && post.prayerRequest
+    ? await prisma.prayer.findUnique({ where: { postId_userId: { postId: post.id, userId: viewer.id } } })
+    : null;
   const reactionRows = await prisma.reaction.findMany({
     where: {
       OR: [
@@ -87,6 +91,27 @@ export default async function PostPage({
         </div>
         <p className="mt-3 text-[15px] leading-[1.35]">{post.summary}</p>
         {post.details ? <p className="mt-3 text-[15px] leading-[1.35] whitespace-pre-wrap text-[#1C1C1E]">{post.details}</p> : null}
+        <TranslateText text={`${post.summary}${post.details ? `\n\n${post.details}` : ""}`} preferred={viewer?.preferredLanguage ?? "en"} />
+        {post.prayerRequest ? (
+          <div className="mt-3 rounded-[12px] bg-[#F2F2F7] p-3">
+            <p className="text-[13px] text-[#6C6C70]">{prayerCount === 0 ? "No one has prayed yet." : prayerCount === 1 ? "1 person prayed." : `${prayerCount} people prayed.`}</p>
+            {post.answered ? <p className="mt-2 text-[15px] text-[#34C759]">Answered. {post.answeredNote}</p> : null}
+            {viewer && !prayed ? (
+              <form action={prayForPost} className="mt-2">
+                <input type="hidden" name="postId" value={post.id} />
+                <button type="submit" className="text-[15px] text-[#007AFF]">I prayed for you</button>
+              </form>
+            ) : null}
+            {prayed ? <p className="mt-2 text-[13px] text-[#34C759]">You prayed.</p> : null}
+            {viewer?.id === post.authorId && !post.answered ? (
+              <form action={markAnswered} className="mt-3 grid gap-2">
+                <input name="note" required maxLength={280} placeholder="A short update" className="h-11 rounded-[12px] bg-white px-3" />
+                <input type="hidden" name="postId" value={post.id} />
+                <button type="submit" className="h-10 w-fit rounded-full bg-[#34C759] px-4 text-white">Mark answered</button>
+              </form>
+            ) : null}
+          </div>
+        ) : null}
         <div className="mt-3 flex flex-wrap gap-1">
           {post.tags.map((tag) => (
             <span key={tag.tagSlug} className="rounded-[8px] bg-[#F2F2F7] px-1.5 py-0.5 text-[11px] text-[#6C6C70]">{tag.tag.label}</span>
@@ -123,6 +148,7 @@ export default async function PostPage({
                 <p className="text-[11px] text-[#8E8E93]">{kindLabel[reply.kind] ?? "Reply"}</p>
               </div>
               <p className="mt-2 text-[15px] leading-[1.35] whitespace-pre-wrap">{reply.body}</p>
+              <TranslateText text={reply.body} preferred={viewer?.preferredLanguage ?? "en"} />
               {reply.passage ? <p className="mt-1 text-[13px] text-[#007AFF]">{reply.passage.reference}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {viewer ? (
@@ -130,11 +156,12 @@ export default async function PostPage({
                 ) : null}
                 {viewer?.id === post.authorId && viewer.id !== reply.authorId ? (
                   thanked ? (
-                    <span className="text-[13px] text-[#34C759]">This helped</span>
+                    <span className="text-[13px] text-[#34C759]">Sent quietly</span>
                   ) : (
-                    <form action={appreciateReply}>
+                    <form action={sendThanks} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="replyId" value={reply.id} />
-                      <Button type="submit" variant="secondary" className="h-9 rounded-full">This helped</Button>
+                      <input name="note" maxLength={280} placeholder="A quiet thanks" className="h-9 rounded-full bg-[#F2F2F7] px-3 text-[13px]" />
+                      <button type="submit" className="h-9 rounded-full bg-[#F2F2F7] px-3 text-[13px]">Send</button>
                     </form>
                   )
                 ) : null}
