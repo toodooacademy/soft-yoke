@@ -38,9 +38,11 @@ export function AppShell({
       {ownBar ? null : (
         <header className={`${library ? "library-frost" : "frost"} sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]`}>
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-4">
-            <Link href="/" className="flex items-center">
-              <BrandWordmark height={34} />
-            </Link>
+            {path === "/login" ? null : (
+              <Link href="/" className="flex h-full items-center">
+                <BrandWordmark height={30} />
+              </Link>
+            )}
             <Link
               href={signedIn ? "/compose" : "/login"}
               aria-label="New note"
