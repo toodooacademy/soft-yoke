@@ -39,7 +39,10 @@ export async function circleMessages(groupId: string, viewer: IdentityUser | nul
     where: { groupId },
     orderBy: { createdAt: "asc" },
     take: 80,
-    include: { user: { select: identitySelect } },
+    include: {
+      user: { select: identitySelect },
+      passage: { select: { text: true, plainText: true, plainNote: true, reference: true } },
+    },
   });
   const aboutIds = [...new Set(messages.map((message) => message.aboutUserId).filter(Boolean))] as string[];
   const aboutUsers = aboutIds.length
@@ -55,5 +58,13 @@ export async function circleMessages(groupId: string, viewer: IdentityUser | nul
     createdAt: message.createdAt.toISOString(),
     identity: presentUser(message.user, { forceAlias: true, viewerRegion: viewer?.region }),
     aboutName: message.aboutUserId ? aboutName.get(message.aboutUserId) ?? null : null,
+    passage: message.passage
+      ? {
+          reference: message.passage.reference,
+          text: message.passage.text,
+          plainText: message.passage.plainText,
+          plainNote: message.passage.plainNote,
+        }
+      : null,
   }));
 }

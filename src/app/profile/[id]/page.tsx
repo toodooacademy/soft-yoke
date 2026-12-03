@@ -16,6 +16,8 @@ import { clampRadius } from "@/lib/nearby";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Hero, HScroll, PageKicker, PictureCard, SectionTitle } from "@/components/magazine";
+import { PlainWordsSetting } from "@/components/plain-words";
+
 export default async function ProfilePage({
   params,
   searchParams,
@@ -76,7 +78,7 @@ export default async function ProfilePage({
 
   return (
     <div className="grid gap-6">
-      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby." />
+      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby. Settings for language, plain words, and privacy are below." />
       <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} />
       {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
       {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
@@ -127,6 +129,9 @@ export default async function ProfilePage({
             </select>
             <button type="submit" className="text-[15px] text-[#007AFF]">Save</button>
           </form>
+          <div className="mt-4">
+            <PlainWordsSetting tone="ios" />
+          </div>
           </>
         ) : null}
         {!self && viewer ? (

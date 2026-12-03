@@ -154,6 +154,8 @@ model Passage {
   verseStart  Int
   verseEnd    Int
   text        String
+  plainText   String   @default("")
+  plainNote   String   @default("")
   versesJson  String
   translation String   @default("KJV")
   tags        PassageTag[]

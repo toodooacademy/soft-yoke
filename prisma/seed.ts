@@ -18,11 +18,43 @@ type PassageFile = {
     verseStart: number;
     verseEnd: number;
     text: string;
+    plain: string;
+    plainNote?: string;
     verses: { verse: number; text: string }[];
     translation: string;
     tags: string[];
   }>;
 };
+
+function wordCount(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function assertPlainWords(passages: PassageFile["passages"]) {
+  if (passages.length !== 166) {
+    throw new Error(`Expected 166 passages, found ${passages.length}`);
+  }
+  const seen = new Set<string>();
+  const missing: string[] = [];
+  const uneven: string[] = [];
+  for (const passage of passages) {
+    if (seen.has(passage.key)) throw new Error(`Duplicate passage key ${passage.key}`);
+    seen.add(passage.key);
+    if (!passage.plain?.trim()) {
+      missing.push(passage.key);
+      continue;
+    }
+    const source = wordCount(passage.text);
+    const plain = wordCount(passage.plain);
+    const min = source <= 8 ? Math.max(1, source - 4) : Math.round(source * 0.6);
+    const max = source <= 8 ? source + 14 : Math.round(source * 1.55);
+    if (plain < min || plain > max) uneven.push(`${passage.key} (${source} -> ${plain})`);
+  }
+  if (missing.length) throw new Error(`Passages missing plain words: ${missing.join(", ")}`);
+  if (uneven.length) {
+    throw new Error(`Plain words are not about the same length as the King James text: ${uneven.join(", ")}`);
+  }
+}
 
 const people = [
   { key: "kevin", displayName: "Kevin", alias: "Kept Light", country: "Nigeria", admin: true },
@@ -84,14 +116,24 @@ async function clearAll() {
 }
 
 async function main() {
+  const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
+  const passages: PassageFile["passages"] = [
+    ...file.passages,
+    ...gratitudePassages.map((passage) => ({
+      ...passage,
+      verses: [...passage.verses],
+      tags: [...passage.tags],
+      plainNote: "plainNote" in passage ? passage.plainNote : undefined,
+    })),
+  ];
+  assertPlainWords(passages);
+
   await clearAll();
   for (const tag of tags) {
     await prisma.tag.create({ data: { ...tag } });
   }
 
-  const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
-  file.passages.push(...gratitudePassages.map((passage) => ({ ...passage, verses: [...passage.verses], tags: [...passage.tags] })));
-  for (const passage of file.passages) {
+  for (const passage of passages) {
     await prisma.passage.create({
       data: {
         key: passage.key,
@@ -101,6 +143,8 @@ async function main() {
         verseStart: passage.verseStart,
         verseEnd: passage.verseEnd,
         text: passage.text,
+        plainText: passage.plain,
+        plainNote: passage.plainNote ?? "",
         versesJson: JSON.stringify(passage.verses),
         translation: passage.translation,
         tags: { create: passage.tags.map((tagSlug) => ({ tagSlug })) },
@@ -823,7 +867,7 @@ async function main() {
   if (short.length) {
     throw new Error(`Passage tags under 10: ${JSON.stringify(short)}`);
   }
-  console.log("Seeded Easy Yoke");
+  console.log(`Seeded Easy Yoke with plain words for ${passages.length} passages`);
   console.log("Demo password: demo1234");
   console.log("Evening room", evening.id);
   console.log("Morning light", morning.id, "reading", circleReading.id);

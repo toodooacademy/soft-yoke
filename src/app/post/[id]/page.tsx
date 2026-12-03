@@ -14,6 +14,7 @@ import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
 import { ReplyDesk } from "@/components/reply-desk";
+import { PlainWords } from "@/components/plain-words";
 import { CrisisNote } from "@/components/crisis-note";
 import { intentLabel } from "@/config/intents";
 import { viewerSeesNearby } from "@/lib/feed";
@@ -68,7 +69,14 @@ export default async function PostPage({
   const care = needsCare(tagSlugs, `${post.summary}\n${post.details ?? ""}`);
   const library = await prisma.passage.findMany({ include: { tags: true } });
   const passages = suggestPassages(
-    library.map((passage) => ({ id: passage.id, reference: passage.reference, text: passage.text, tags: passage.tags.map((tag) => tag.tagSlug) })),
+    library.map((passage) => ({
+      id: passage.id,
+      reference: passage.reference,
+      text: passage.text,
+      plain: passage.plainText,
+      plainNote: passage.plainNote,
+      tags: passage.tags.map((tag) => tag.tagSlug),
+    })),
     tagSlugs,
     `${post.summary}\n${post.details ?? ""}`,
   );
@@ -163,6 +171,9 @@ export default async function PostPage({
                 <p className="text-[11px] text-[#8E8E93]">{kindLabel[reply.kind] ?? "Reply"}</p>
               </div>
               <p className="mt-2 text-[15px] leading-[1.35] whitespace-pre-wrap">{reply.body}</p>
+              {reply.passage?.plainText ? (
+                <PlainWords plain={reply.passage.plainText} note={reply.passage.plainNote} reference={reply.passage.reference} tone="ios" />
+              ) : null}
               <TranslateText text={reply.body} preferred={viewer?.preferredLanguage ?? "en"} />
               {reply.passage ? <p className="mt-1 text-[13px] text-[#007AFF]">{reply.passage.reference}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
