@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { GentleAvatar } from "@/components/identity";
 import { appConfig } from "@/config/app";
 import { Hero, HScroll, PageKicker, SectionTitle } from "@/components/magazine";
+import { PeopleDrift } from "@/components/people-drift";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const query = await searchParams;
@@ -24,6 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="grid gap-6">
       <PageKicker info={`Example people use the password demo1234. One tap signs you in as that quiet name. ${appConfig.tagline} Matthew 11:30, KJV.`} />
       <Hero src="/art/8-signin-hero-no-text.png" kicker="MATTHEW 11:30" title="Sign in" verse={appConfig.tagline} />
+      <PeopleDrift />
       {ordered.length > 0 ? (
         <section className="grid gap-3">
           <SectionTitle>Example</SectionTitle>
