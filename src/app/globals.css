@@ -7,6 +7,8 @@
 @import "@fontsource/inter-tight/latin-500.css";
 @import "@fontsource/inter-tight/latin-600.css";
 @import "@fontsource/inter-tight/latin-700.css";
+@import "@fontsource/literata/latin-400.css";
+@import "@fontsource/literata/latin-600.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -127,4 +129,20 @@
 
 .encourage {
   color: #34c759;
+}
+
+.library-room {
+  background:
+    radial-gradient(720px 320px at 0% -8%, rgba(214, 168, 92, 0.34), transparent 58%),
+    radial-gradient(560px 280px at 100% 8%, rgba(232, 196, 154, 0.4), transparent 52%),
+    #f4efe4;
+}
+
+.library-frost {
+  background: rgba(244, 239, 228, 0.84);
+  backdrop-filter: saturate(160%) blur(20px);
+}
+
+.library-quote {
+  font-family: "Literata", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
 }

@@ -29,12 +29,13 @@ export function AppShell({
 }) {
   const path = usePathname();
   const ownBar = /^\/sessions\/[^/]+$/.test(path) || /^\/circles\/(?!new$)[^/]+$/.test(path);
+  const library = path.startsWith("/library");
   const youHref = signedIn ? profileHref ?? "/profile/me" : "/login";
 
   return (
-    <div className="min-h-dvh bg-[#F2F2F7] text-[#1C1C1E]">
+    <div className={library ? "library-room min-h-dvh text-[#1C1C1E]" : "min-h-dvh bg-[#F2F2F7] text-[#1C1C1E]"}>
       {ownBar ? null : (
-        <header className="frost sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]">
+        <header className={`${library ? "library-frost" : "frost"} sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]`}>
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-4">
             <Link href="/" className="text-[17px] font-semibold tracking-[-0.02em]">
               {appConfig.name}
@@ -50,7 +51,7 @@ export function AppShell({
         </header>
       )}
       <main className={`mx-auto w-full max-w-[480px] px-4 pb-28 ${ownBar ? "pt-0" : "pt-3"}`}>{children}</main>
-      <nav className="frost fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(60,60,67,0.12)]">
+      <nav className={`${library ? "library-frost" : "frost"} fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(60,60,67,0.12)]`}>
         <div className="mx-auto grid h-[62px] w-full max-w-[480px] grid-cols-5 px-1 pb-1">
           {tabs.map((tab) => {
             const href = tab.label === "You" ? youHref : tab.href;
