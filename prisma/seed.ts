@@ -106,7 +106,7 @@ async function main() {
     if (!place) throw new Error(person.country);
     const user = await prisma.user.create({
       data: {
-        email: `${person.key}@carrytogether.app`,
+        email: `${person.key}@softyoke.app`,
         passwordHash,
         displayName: person.displayName,
         alias: person.alias,
@@ -564,7 +564,7 @@ async function main() {
   if (short.length) {
     throw new Error(`Passage tags under 10: ${JSON.stringify(short)}`);
   }
-  console.log("Seeded Carry Together");
+  console.log("Seeded Soft Yoke");
   console.log("Demo password: demo1234");
   console.log("Evening room", evening.id);
   console.log("Morning light", morning.id, "reading", circleReading.id);

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GentleAvatar } from "@/components/identity";
+import { appConfig } from "@/config/app";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const query = await searchParams;
   const demos = process.env.DEMO_LOGIN === "true"
     ? await prisma.user.findMany({
-        where: { email: { endsWith: "@carrytogether.app" } },
+        where: { email: { endsWith: `@${appConfig.emailDomain}` } },
         orderBy: { displayName: "asc" },
       })
     : [];
@@ -22,7 +23,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
         <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Sign in</h1>
-        <p className="mt-2 text-[15px] text-[#8E8E93]">Demo password demo1234.</p>
+        <p className="mt-3 text-[17px] leading-snug text-[#1C1C1E]">{appConfig.tagline}</p>
+        <p className="mt-1 text-[13px] text-[#8E8E93]">Matthew 11:30 · KJV</p>
+        <p className="mt-3 text-[15px] text-[#8E8E93]">Demo password demo1234.</p>
       </div>
       {ordered.length > 0 ? (
         <section>

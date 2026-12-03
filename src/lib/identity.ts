@@ -85,6 +85,6 @@ export function presentUser(
     far,
     there: partOfDay(user.timezone),
     avatarSeed: user.avatarSeed || user.alias,
-    example: Boolean(user.email?.endsWith("@carrytogether.app")),
+    example: Boolean(user.email?.endsWith("@softyoke.app")),
   };
 }

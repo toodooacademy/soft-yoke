@@ -1,4 +1,4 @@
-# Carry Together
+# Soft Yoke
 
 A small, global, faith-based peer support community. People write short notes, reply with kindness or a passage, sit in anonymous circles, and listen to a shared Bible reading.
 
