@@ -14,6 +14,7 @@ import { startCircleReading } from "@/actions/sessions";
 import { GentleAvatar, PlaceLine } from "@/components/identity";
 import { CircleChat } from "@/components/circle-chat";
 import { Button } from "@/components/ui/button";
+import { QuietToast } from "@/components/quiet-toast";
 import { Input } from "@/components/ui/input";
 
 export default async function CirclePage({
@@ -84,7 +85,7 @@ export default async function CirclePage({
         <Link href="/circles" className="text-[17px] text-[#007AFF]">‹ Circles</Link>
         <span className="text-[15px] text-[#8E8E93]">Anonymous</span>
       </div>
-      {query.welcome ? <p className="encourage mb-3 text-[15px] font-medium">Welcome back. Today counts.</p> : null}
+      <QuietToast message={query.welcome ? "Welcome back. Today counts." : null} />
       {query.noted ? <p className="mb-3 text-[13px] text-[#8E8E93]">Already checked in.</p> : null}
       {query.error === "full" ? <p className="mb-3 text-[13px] text-[#8E8E93]">This circle is full.</p> : null}
       <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">ACCOUNTABILITY · {group.cadence.toUpperCase()}</p>
@@ -172,7 +173,7 @@ export default async function CirclePage({
             <article key={goal.id} className="border-t border-[rgba(60,60,67,0.12)] px-4 py-3">
               <p className="text-[12px] text-[#8E8E93]">{who.name}{who.far ? " · far away" : ""}</p>
               <h3 className="text-[17px] font-semibold" style={{ fontWeight: 650 }}>{goal.title}</h3>
-              <p className={`text-[13px] ${streak.tone === "welcome" || streak.tone === "steady" ? "encourage" : "text-[#8E8E93]"}`}>{streak.label}</p>
+              <p className="text-[15px] text-[#6E6E73]">{streak.label}</p>
               {latest ? (
                 <p className="mt-1 text-[13px] text-[#8E8E93]">{latest.note}</p>
               ) : (

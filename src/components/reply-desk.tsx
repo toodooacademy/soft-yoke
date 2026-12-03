@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { PassageLite } from "@/lib/passages";
 import { formatPassageQuote } from "@/lib/format";
+import { quietToast } from "@/components/quiet-toast";
 
 export function ReplyDesk({
   postId,
@@ -53,7 +54,7 @@ export function ReplyDesk({
       }
       setBody("");
       setPassageId(null);
-      setMessage("Your words are with them.");
+      quietToast("Your words are with them.");
       router.refresh();
     });
   }
@@ -83,7 +84,7 @@ export function ReplyDesk({
           <Button type="button" className="h-11 rounded-[12px] bg-[#007AFF] px-5" disabled={pending} onClick={() => submit(body, kind, passageId)}>
             {pending ? "Sending" : "Send"}
           </Button>
-          {message ? <p className="text-[13px] text-[#34C759]">{message}</p> : null}
+          {message ? <p className="text-[15px] text-[#6E6E73]">{message}</p> : null}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {quickReplies.map((phrase) => (

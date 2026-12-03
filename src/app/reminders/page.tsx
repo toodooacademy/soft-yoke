@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { dailyVerseKey } from "@/lib/daily";
 import { updateReminders } from "@/actions/features";
 import { ReminderPreview } from "@/components/reminder-preview";
+import { QuietToast } from "@/components/quiet-toast";
 
 export default async function RemindersPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const viewer = await getCurrentUser();
@@ -19,7 +20,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
     <div>
       <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Reminders</h1>
       <p className="mt-2 text-[15px] text-[#6C6C70]">A quiet nudge, if you want one. Nothing is lost if you miss it. There is no streak to protect.</p>
-      {query.saved ? <p className="mt-3 text-[15px] text-[#34C759]">Saved. You can change this whenever you like.</p> : null}
+      <QuietToast message={query.saved ? "Saved" : null} />
       <ReminderPreview
         reference={passage?.reference ?? "Psalm 23:1"}
         text={passage?.text ?? "The LORD is my shepherd; I shall not want."}

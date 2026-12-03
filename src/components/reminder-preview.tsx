@@ -1,7 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 export function ReminderPreview({
   reference,
   text,
@@ -11,17 +7,6 @@ export function ReminderPreview({
   text: string;
   circle: string | null;
 }) {
-  const [note, setNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    const key = `soft-yoke-reminded-${new Date().toDateString()}`;
-    if (sessionStorage.getItem(key)) return;
-    if (hour < 6 || hour > 21) return;
-    sessionStorage.setItem(key, "1");
-    setNote("A quiet reminder is here if you want it. Nothing is waiting on you.");
-  }, []);
-
   return (
     <div>
       <p className="mt-4 text-[12px] font-semibold tracking-[0.06em] text-[#8E8E93]">WIDGET PREVIEW</p>
@@ -32,11 +17,10 @@ export function ReminderPreview({
         </div>
         <p className="mt-3 text-[12px] font-semibold text-[#007AFF]">{reference}</p>
         <p className="mt-1 text-[15px] leading-[1.35]">{text}</p>
-        <p className="mt-3 text-[13px] text-[#6C6C70]">
-          {circle ? `${circle}: a check-in is open if you want it.` : "No circle check-in is waiting."}
+        <p className="mt-3 text-[15px] text-[#6E6E73]">
+          {circle ? `${circle}: a check-in is open if you want it. Nothing is waiting on you.` : "No circle check-in is waiting. Nothing is waiting on you."}
         </p>
       </article>
-      {note ? <p className="mt-3 text-[15px] text-[#34C759]">{note}</p> : null}
     </div>
   );
 }

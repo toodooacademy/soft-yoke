@@ -59,7 +59,7 @@ export function AudioReader({
       <p className="text-[13px] font-semibold text-[#007AFF]">{reference}</p>
       <p className="mt-3 text-[20px] leading-[1.45]">{lines[index]?.text}</p>
       <p className="mt-2 text-[13px] text-[#8E8E93]">Line {index + 1} of {lines.length}. The reading uses your browser’s voice.</p>
-      {resting ? <p className="mt-3 text-[15px] text-[#34C759]">The reading has rested. You can begin again whenever you like.</p> : null}
+      {resting ? <p className="mt-3 text-[15px] text-[#6E6E73]">The reading has rested. You can begin again whenever you like.</p> : null}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => { setResting(false); setVoiceOn((value) => !value); }} className={`h-9 rounded-full px-4 text-[15px] ${voiceOn ? "bg-[#007AFF] text-white" : "bg-white shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
           {voiceOn ? "Voice on" : "Voice off"}

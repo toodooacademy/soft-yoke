@@ -209,7 +209,7 @@ export function SessionRoom({
           Off
         </button>
       </div>
-      {resting ? <p className="mt-2 text-[13px] text-[#34C759]">The reading has rested.</p> : null}
+      {resting ? <p className="mt-2 text-[15px] text-[#6E6E73]">The reading has rested.</p> : null}
       {sleepMin ? <p className="mt-2 text-[13px] text-[#8E8E93]">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}
         </div>
       </div>

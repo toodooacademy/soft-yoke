@@ -127,8 +127,14 @@
   backdrop-filter: saturate(180%) blur(20px);
 }
 
-.encourage {
-  color: #34c759;
+[data-sonner-toaster] [data-sonner-toast] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1c1c1e !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08) !important;
+  backdrop-filter: saturate(180%) blur(20px);
+  font-size: 15px !important;
 }
 
 .library-room {

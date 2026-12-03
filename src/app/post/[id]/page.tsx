@@ -95,19 +95,24 @@ export default async function PostPage({
         {post.prayerRequest ? (
           <div className="mt-3 rounded-[12px] bg-[#F2F2F7] p-3">
             <p className="text-[13px] text-[#6C6C70]">{prayerCount === 0 ? "No one has prayed yet." : prayerCount === 1 ? "1 person prayed." : `${prayerCount} people prayed.`}</p>
-            {post.answered ? <p className="mt-2 text-[15px] text-[#34C759]">Answered. {post.answeredNote}</p> : null}
+            {post.answered ? (
+              <p className="mt-2 flex items-start gap-2 text-[15px] text-[#6E6E73]">
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#34C759]" aria-hidden />
+                <span>Answered. {post.answeredNote}</span>
+              </p>
+            ) : null}
             {viewer && !prayed ? (
               <form action={prayForPost} className="mt-2">
                 <input type="hidden" name="postId" value={post.id} />
                 <button type="submit" className="text-[15px] text-[#007AFF]">I prayed for you</button>
               </form>
             ) : null}
-            {prayed ? <p className="mt-2 text-[13px] text-[#34C759]">You prayed.</p> : null}
+            {prayed ? <p className="mt-2 text-[15px] text-[#6E6E73]">You prayed.</p> : null}
             {viewer?.id === post.authorId && !post.answered ? (
               <form action={markAnswered} className="mt-3 grid gap-2">
                 <input name="note" required maxLength={280} placeholder="A short update" className="h-11 rounded-[12px] bg-white px-3" />
                 <input type="hidden" name="postId" value={post.id} />
-                <button type="submit" className="h-10 w-fit rounded-full bg-[#34C759] px-4 text-white">Mark answered</button>
+                <button type="submit" className="h-10 w-fit rounded-full bg-[#007AFF] px-4 text-white">Mark answered</button>
               </form>
             ) : null}
           </div>
@@ -156,7 +161,7 @@ export default async function PostPage({
                 ) : null}
                 {viewer?.id === post.authorId && viewer.id !== reply.authorId ? (
                   thanked ? (
-                    <span className="text-[13px] text-[#34C759]">Sent quietly</span>
+                    <span className="text-[15px] text-[#6E6E73]">Sent quietly</span>
                   ) : (
                     <form action={sendThanks} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="replyId" value={reply.id} />
