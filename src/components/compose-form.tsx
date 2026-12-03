@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CrisisNote } from "@/components/crisis-note";
 
-export function ComposeForm({ alias }: { alias: string }) {
+export function ComposeForm({ alias, canShareNearby }: { alias: string; canShareNearby: boolean }) {
   const [summary, setSummary] = useState("");
   const [details, setDetails] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(true);
+  const [shareNearby, setShareNearby] = useState(canShareNearby);
   const care = useMemo(() => needsCare(chosen, `${summary}\n${details}`), [chosen, summary, details]);
 
   function toggle(slug: string) {
@@ -24,6 +25,7 @@ export function ComposeForm({ alias }: { alias: string }) {
   return (
     <form action={createPost} className="paper grid gap-5 rounded-3xl p-5">
       <input type="hidden" name="anonymous" value={anonymous ? "1" : "0"} />
+      <input type="hidden" name="nearby" value={shareNearby ? "1" : "0"} />
       {chosen.map((slug) => (
         <input key={slug} type="hidden" name="tags" value={slug} />
       ))}
@@ -57,6 +59,12 @@ export function ComposeForm({ alias }: { alias: string }) {
         <span>Put this on the prayer wall. People can tap “I prayed” without leaving a reply.</span>
       </label>
       <a href="/help" className="text-[15px] text-[#007AFF]">Need help now</a>
+      {canShareNearby ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={shareNearby} onChange={(event) => setShareNearby(event.target.checked)} className="mt-1" />
+          <span>Count this note as nearby. People only see the word Nearby, never where you are.</span>
+        </label>
+      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="mt-1" />
         <span>Share as {alias}.</span>

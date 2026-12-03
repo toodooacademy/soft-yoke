@@ -27,6 +27,11 @@ model User {
   remindCircle      Boolean  @default(false)
   remindHour        Int      @default(8)
   supportPoints     Int      @default(0)
+  // Opt-in coarse area only. areaCell is a geohash of precision 5, never a raw coordinate.
+  locationEnabled   Boolean  @default(false)
+  areaCell          String?
+  nearbyRadiusMiles Int      @default(10)
+  locationPromptDismissed Boolean @default(false)
   createdAt         DateTime @default(now())
 
   posts                   Post[]
@@ -84,10 +89,16 @@ model Post {
   answered      Boolean   @default(false)
   answeredNote  String?
   answeredAt    DateTime?
+  // Set only when the author chose to count this note as nearby. Coarse cell, never a raw coordinate.
+  shareNearby   Boolean   @default(false)
+  areaCell      String?
   createdAt     DateTime  @default(now())
   tags          PostTag[]
   replies       Reply[]
   prayers       Prayer[]
+
+  @@index([createdAt])
+  @@index([areaCell])
 }
 
 model PostTag {

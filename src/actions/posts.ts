@@ -8,6 +8,7 @@ import { appConfig } from "@/config/app";
 import { tags as tagList } from "@/config/tags";
 import { notifySupporters } from "@/lib/community";
 import { blockedLanguage } from "@/lib/safety";
+import { coarsenGeohash } from "@/lib/geohash";
 
 export async function createPost(formData: FormData) {
   const user = await requireUser();
@@ -22,6 +23,12 @@ export async function createPost(formData: FormData) {
   }
   if (details.length > appConfig.detailsMaxChars) redirect("/compose?error=details");
   if (blockedLanguage(`${summary}\n${details}`)) redirect("/compose?error=blocked");
+  const area = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { locationEnabled: true, areaCell: true },
+  });
+  const coarse = area?.locationEnabled ? coarsenGeohash(area.areaCell ?? "") : null;
+  const shareNearby = formData.get("nearby") === "1" && Boolean(coarse);
   const post = await prisma.post.create({
     data: {
       authorId: user.id,
@@ -29,6 +36,8 @@ export async function createPost(formData: FormData) {
       details: details || null,
       anonymous,
       prayerRequest: formData.get("prayer") === "1",
+      shareNearby,
+      areaCell: shareNearby ? coarse : null,
       tags: { create: tagSlugs.map((tagSlug) => ({ tagSlug })) },
     },
   });

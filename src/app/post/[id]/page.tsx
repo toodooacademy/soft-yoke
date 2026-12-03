@@ -15,6 +15,7 @@ import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
 import { ReplyDesk } from "@/components/reply-desk";
 import { CrisisNote } from "@/components/crisis-note";
+import { viewerSeesNearby } from "@/lib/feed";
 
 const kindLabel: Record<string, string> = {
   relatable: "I'm going through this too",
@@ -71,6 +72,7 @@ export default async function PostPage({
     `${post.summary}\n${post.details ?? ""}`,
   );
   const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
+  const nearby = await viewerSeesNearby(viewer ? { id: viewer.id, region: viewer.region } : null, post);
   const postReactions = reactionRows.filter((reaction) => reaction.targetType === "post");
   const counts = Object.fromEntries(reactions.map((emoji) => [emoji, postReactions.filter((reaction) => reaction.emoji === emoji).length]));
 
@@ -87,7 +89,8 @@ export default async function PostPage({
               {identity.name}
               {identity.example ? <ExampleBadge /> : null}
             </h1>
-            <PlaceLine identity={identity} compact />
+            <PlaceLine identity={nearby ? { ...identity, far: false } : identity} compact />
+            {nearby ? <p className="text-[12px] font-semibold tracking-wide text-[#6B4E2E]">Nearby</p> : null}
             <p className="text-[12px] text-[#8E8E93]">{ago(post.createdAt)}</p>
           </div>
         </div>

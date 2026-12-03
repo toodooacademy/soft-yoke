@@ -11,6 +11,8 @@ import { languages } from "@/config/languages";
 import { toggleFollow } from "@/actions/social";
 import { inviteToSession } from "@/actions/sessions";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
+import { LocationSettings } from "@/components/location-controls";
+import { clampRadius } from "@/lib/nearby";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Hero, HScroll, PageKicker, PictureCard, SectionTitle } from "@/components/magazine";
@@ -29,7 +31,17 @@ export default async function ProfilePage({
     redirect(`/profile/${viewer.id}`);
   }
   const viewer = await getCurrentUser();
-  const user = await prisma.user.findUnique({ where: { id }, select: { ...identitySelect, email: true, createdAt: true } });
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      ...identitySelect,
+      email: true,
+      createdAt: true,
+      locationEnabled: true,
+      areaCell: true,
+      nearbyRadiusMiles: true,
+    },
+  });
   if (!user) notFound();
   const self = viewer?.id === user.id;
   const adminView = Boolean(viewer?.isAdmin);
@@ -64,7 +76,7 @@ export default async function ProfilePage({
 
   return (
     <div className="grid gap-6">
-      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Settings for language and privacy are below." />
+      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby." />
       <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} />
       {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
       {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
@@ -126,6 +138,15 @@ export default async function ProfilePage({
           </form>
         ) : null}
       </section>
+
+      {self ? (
+        <LocationSettings
+          enabled={user.locationEnabled}
+          hasArea={Boolean(user.areaCell)}
+          radius={clampRadius(user.nearbyRadiusMiles)}
+          notice={query.error === "place" || query.error === "area" ? query.error : null}
+        />
+      ) : null}
 
       {mutual && viewer ? (
         <section className="ios-card p-4">
