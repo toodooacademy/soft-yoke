@@ -7,6 +7,7 @@ import { tags, reactions } from "@/config/tags";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { Hero, HScroll, InfoButton, PictureCard, SectionTitle } from "@/components/magazine";
+import { PeopleDrift } from "@/components/people-drift";
 import { artStrip } from "@/components/magazine-art";
 import { dailyVerseKey } from "@/lib/daily";
 import { feelingById, feelings } from "@/config/feelings";
@@ -86,6 +87,7 @@ export default async function FeedPage({
       ) : (
         <Hero src="/art/1-feed-header.png" kicker={hello.toUpperCase()} verse={verseLine} />
       )}
+      {!wall ? <PeopleDrift compact /> : null}
       {!wall ? (
         <div className="flex flex-wrap gap-2">
           {feelings.map((item) => (
