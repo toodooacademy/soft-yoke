@@ -37,7 +37,8 @@ export function AppShell({
       {ownBar ? null : (
         <header className={`${library ? "library-frost" : "frost"} sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]`}>
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-4">
-            <Link href="/" className="text-[17px] font-semibold tracking-[-0.02em]">
+            <Link href="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.02em]">
+              <img src="/brand/icon-1024-rounded.svg" alt="" width={28} height={28} className="size-7" loading="lazy" />
               {appConfig.name}
             </Link>
             <Link

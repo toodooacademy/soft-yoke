@@ -16,6 +16,13 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const snapshot = await sessionSnapshot(id, viewer);
   if (!snapshot) notFound();
   const verses = JSON.parse(session.passage.versesJson) as VerseLine[];
+  const title = session.title.toLowerCase();
+  const reference = session.passage.reference.toLowerCase();
+  const backdrop = title.includes("morning")
+    ? "/art/3-listening-morning.png"
+    : title.includes("evening") || /\bpsalms? 23\b/.test(reference)
+      ? "/art/2-listening-evening.png"
+      : null;
   const isMember = session.group ? session.group.members.some((member) => member.userId === viewer?.id) : true;
   const canBegin = Boolean(
     viewer && (session.startsAt.getTime() <= Date.now() || viewer.id === session.hostId || (session.groupId && isMember)),
@@ -32,6 +39,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       initialMessages={snapshot.messages}
       initialPeople={snapshot.people}
       viewerId={viewer?.id ?? null}
+      backdrop={backdrop}
     />
   );
 }

@@ -51,6 +51,7 @@ export default async function FeedPage({
       <h1 className="font-display text-[34px] leading-[1.02] font-bold tracking-[-0.045em] whitespace-pre-line">
         {`${hello},\n${who}.`}
       </h1>
+      <img src="/art/1-feed-header.png" alt="" width={1600} height={900} className="mt-4 h-auto w-full rounded-[18px]" loading="lazy" />
       <div className="mt-4 grid grid-cols-5 gap-2">
         {iconTags.map((item) => {
           const Icon = item.icon;
@@ -77,7 +78,12 @@ export default async function FeedPage({
         ))}
       </div>
       <section className="ios-card mt-4 overflow-hidden">
-        {posts.length === 0 ? <p className="px-4 py-6 text-[15px] text-[#8E8E93]">No notes here.</p> : null}
+        {posts.length === 0 ? (
+          <div className="px-4 py-8 text-center">
+            <img src="/art/6-empty-no-posts.png" alt="" width={640} height={480} className="mx-auto h-auto w-44" loading="lazy" />
+            <p className="mt-3 text-[15px] text-[#8E8E93]">No notes here.</p>
+          </div>
+        ) : null}
         {posts.map((post, index) => {
           const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
           const mineReactions = reactionRows.filter((reaction) => reaction.targetId === post.id);

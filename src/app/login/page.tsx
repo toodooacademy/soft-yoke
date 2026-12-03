@@ -21,10 +21,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   });
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
+      <div className="relative overflow-hidden rounded-[18px]">
+        <img src="/art/8-signin-hero-no-text.png" alt="" width={1024} height={1280} className="block h-auto w-full" loading="lazy" />
+        <div className="absolute inset-x-0 bottom-0 flex h-[30%] flex-col items-center justify-center px-6 text-center">
+          <p className="text-[17px] leading-snug text-[#1C1C1E]">{appConfig.tagline}</p>
+          <p className="mt-1 text-[13px] text-[#6C6C70]">Matthew 11:30 · KJV</p>
+        </div>
+      </div>
       <div>
         <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Sign in</h1>
-        <p className="mt-3 text-[17px] leading-snug text-[#1C1C1E]">{appConfig.tagline}</p>
-        <p className="mt-1 text-[13px] text-[#8E8E93]">Matthew 11:30 · KJV</p>
         <p className="mt-3 text-[15px] text-[#8E8E93]">Demo password demo1234.</p>
       </div>
       {ordered.length > 0 ? (

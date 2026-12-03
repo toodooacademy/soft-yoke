@@ -64,6 +64,7 @@ export function LibraryBrowser({ passages }: { passages: Passage[] }) {
 
   return (
     <div>
+      <img src="/art/5-library-header.png" alt="" width={1600} height={900} className="mb-4 h-auto w-full rounded-[18px]" loading="lazy" />
       <p className="text-[11px] font-semibold tracking-[0.08em] text-[#7A4E12]">KING JAMES</p>
       <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em] text-[#1C1C1E]">Library</h1>
       <p className="mt-2 text-[13px] text-[#3F362C]">{appConfig.translationNote}</p>

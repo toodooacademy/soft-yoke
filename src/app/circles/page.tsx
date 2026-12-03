@@ -34,6 +34,7 @@ export default async function CirclesPage() {
           <Link href="/login" className="text-primary">Enter to join a circle</Link>
         )}
       </div>
+      <img src="/art/4-circles-header.png" alt="" width={1600} height={900} className="mt-4 h-auto w-full rounded-[18px]" loading="lazy" />
 
       {viewer && suggestions.length > 0 ? (
         <section className="mt-6">
@@ -56,6 +57,12 @@ export default async function CirclesPage() {
 
       <section className="mt-8 grid gap-3">
         <h2 className="font-heading text-2xl">{viewer ? "Your circles and others" : "Circles"}</h2>
+        {groups.length === 0 ? (
+          <div className="py-6 text-center">
+            <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-52" loading="lazy" />
+            <p className="mt-3 text-[15px] text-[#8E8E93]">No circle yet.</p>
+          </div>
+        ) : null}
         {groups.map((group) => {
           const member = viewer ? group.members.some((item) => item.userId === viewer.id) : false;
           return (
@@ -86,7 +93,12 @@ export default async function CirclesPage() {
           );
         })}
       </section>
-      {mine.length === 0 && viewer ? <p className="mt-4 text-sm text-muted-foreground">You can join one when you are ready. Nothing expires.</p> : null}
+      {mine.length === 0 && viewer ? (
+        <div className="mt-4 text-center">
+          <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-44" loading="lazy" />
+          <p className="mt-3 text-sm text-muted-foreground">You can join one when you are ready. Nothing expires.</p>
+        </div>
+      ) : null}
     </div>
   );
 }

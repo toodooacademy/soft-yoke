@@ -21,6 +21,7 @@ export function SessionRoom({
   initialMessages,
   initialPeople,
   viewerId,
+  backdrop,
 }: {
   sessionId: string;
   title: string;
@@ -32,6 +33,7 @@ export function SessionRoom({
   initialMessages: ChatMessage[];
   initialPeople: Person[];
   viewerId: string | null;
+  backdrop: string | null;
 }) {
   const schedule = useMemo(() => verseSchedule(verses), [verses]);
   const [started, setStarted] = useState(liveStartedAt);
@@ -125,6 +127,14 @@ export function SessionRoom({
         <Link href="/sessions" className="text-[17px] text-[#007AFF]">‹ Listen</Link>
         <span className="text-[15px] text-[#8E8E93]">{started ? "Live" : "Soon"}</span>
       </div>
+      <div className="relative overflow-hidden rounded-[18px]">
+        {backdrop ? (
+          <>
+            <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+            <div className="absolute inset-0 bg-white/68" />
+          </>
+        ) : null}
+        <div className="relative px-1 py-2">
       <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">SHARED READING</p>
       <h1 className="font-display mt-1 text-[28px] leading-none font-bold tracking-[-0.03em]">{title}</h1>
       {reading?.current ? (
@@ -175,6 +185,8 @@ export function SessionRoom({
         {musicOn ? (
           <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-24" />
         ) : null}
+      </div>
+        </div>
       </div>
       <audio ref={audioRef} src="/audio/still.wav" loop preload="none" />
       {started && canBegin ? (

@@ -169,7 +169,12 @@ export default async function ProfilePage({
       <section className="ios-card p-4">
         <h2 className="text-[17px] font-semibold">Circles</h2>
         <ul className="mt-2 grid gap-2">
-          {circles.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet.</li> : null}
+          {circles.length === 0 ? (
+            <li className="py-2 text-center">
+              <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-40" loading="lazy" />
+              <p className="mt-2 text-[13px] text-[#8E8E93]">None yet.</p>
+            </li>
+          ) : null}
           {circles.map((membership) => (
             <li key={membership.groupId}>
               <Link href={`/circles/${membership.groupId}`} className="hover:text-primary">
