@@ -32,6 +32,8 @@ model User {
   areaCell          String?
   nearbyRadiusMiles Int      @default(10)
   locationPromptDismissed Boolean @default(false)
+  feedNear          Boolean  @default(true)
+  feedWorld         Boolean  @default(true)
   createdAt         DateTime @default(now())
 
   posts                   Post[]
@@ -92,6 +94,7 @@ model Post {
   // Set only when the author chose to count this note as nearby. Coarse cell, never a raw coordinate.
   shareNearby   Boolean   @default(false)
   areaCell      String?
+  intent        String    @default("share")
   createdAt     DateTime  @default(now())
   tags          PostTag[]
   replies       Reply[]

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { tags } from "@/config/tags";
+import { noteIntents, type NoteIntent } from "@/config/intents";
 import { appConfig } from "@/config/app";
 import { needsCare } from "@/lib/crisis";
 import { createPost } from "@/actions/posts";
@@ -16,6 +17,7 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
   const [chosen, setChosen] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(true);
   const [shareNearby, setShareNearby] = useState(canShareNearby);
+  const [intent, setIntent] = useState<NoteIntent>("share");
   const care = useMemo(() => needsCare(chosen, `${summary}\n${details}`), [chosen, summary, details]);
 
   function toggle(slug: string) {
@@ -26,9 +28,26 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
     <form action={createPost} className="paper grid gap-5 rounded-3xl p-5">
       <input type="hidden" name="anonymous" value={anonymous ? "1" : "0"} />
       <input type="hidden" name="nearby" value={shareNearby ? "1" : "0"} />
+      <input type="hidden" name="intent" value={intent} />
       {chosen.map((slug) => (
         <input key={slug} type="hidden" name="tags" value={slug} />
       ))}
+      <fieldset>
+        <legend className="text-sm font-medium">What is this note for?</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {noteIntents.map((item) => {
+            const on = intent === item.id;
+            return (
+              <label key={item.id} className={`cursor-pointer rounded-full px-3 py-1.5 text-sm ${on ? "bg-[#1C1C1E] text-white" : "bg-[#F4EFE4] text-[#1C1C1E]"}`}>
+                <input type="radio" name="intent-choice" value={item.id} checked={on} onChange={() => setIntent(item.id)} className="sr-only" />
+                {item.label}
+              </label>
+            );
+          })}
+        </div>
+        {intent === "prayer" ? <p className="mt-2 text-[13px] leading-snug text-[#6E6E73]">This also sits on the prayer wall. People can tap “I prayed” without leaving a reply.</p> : null}
+        {intent === "journal" ? <p className="mt-2 text-[13px] leading-snug text-[#6E6E73]">Journaling here is still shared. People can read it in the feed under your quiet name. A private page stays in Journal.</p> : null}
+      </fieldset>
       <div>
         <Label htmlFor="summary">A short note</Label>
         <Textarea id="summary" name="summary" required maxLength={appConfig.summaryMaxChars} value={summary} onChange={(event) => setSummary(event.target.value)} className="mt-2 min-h-28 bg-card" placeholder="What are you carrying today?" />
@@ -54,10 +73,6 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
         </div>
       </div>
       {care ? <CrisisNote /> : null}
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="prayer" value="1" className="mt-1" />
-        <span>Put this on the prayer wall. People can tap “I prayed” without leaving a reply.</span>
-      </label>
       <a href="/help" className="text-[15px] text-[#007AFF]">Need help now</a>
       {canShareNearby ? (
         <label className="flex items-start gap-2 text-sm">

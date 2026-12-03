@@ -7,9 +7,12 @@ export type FeedPost = {
   authorId: string;
   prayerRequest: boolean;
   answered: boolean;
+  intent: string;
   replyCount: number;
   prayerCount: number;
+  prayed: boolean;
   nearby: boolean;
+  passages: { id: string; reference: string }[];
   identity: Identity;
   counts: Record<string, number>;
   mine: string | null;

@@ -9,6 +9,7 @@ import { tags as tagList } from "@/config/tags";
 import { notifySupporters } from "@/lib/community";
 import { blockedLanguage } from "@/lib/safety";
 import { coarsenGeohash } from "@/lib/geohash";
+import { intentById } from "@/config/intents";
 
 export async function createPost(formData: FormData) {
   const user = await requireUser();
@@ -23,6 +24,8 @@ export async function createPost(formData: FormData) {
   }
   if (details.length > appConfig.detailsMaxChars) redirect("/compose?error=details");
   if (blockedLanguage(`${summary}\n${details}`)) redirect("/compose?error=blocked");
+  const intent = intentById(String(formData.get("intent") ?? ""));
+  if (!intent) redirect("/compose?error=intent");
   const area = await prisma.user.findUnique({
     where: { id: user.id },
     select: { locationEnabled: true, areaCell: true },
@@ -35,7 +38,8 @@ export async function createPost(formData: FormData) {
       summary,
       details: details || null,
       anonymous,
-      prayerRequest: formData.get("prayer") === "1",
+      intent: intent.id,
+      prayerRequest: intent.id === "prayer",
       shareNearby,
       areaCell: shareNearby ? coarse : null,
       tags: { create: tagSlugs.map((tagSlug) => ({ tagSlug })) },

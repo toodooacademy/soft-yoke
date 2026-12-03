@@ -27,15 +27,16 @@ type PassageFile = {
 const people = [
   { key: "kevin", displayName: "Kevin", alias: "Kept Light", country: "Nigeria", admin: true },
   { key: "amara", displayName: "Amara", alias: "Quiet Harbor", country: "Ghana" },
-  { key: "jonah", displayName: "Jonah", alias: "Still Water", country: "Canada" },
-  { key: "priya", displayName: "Priya", alias: "Kind Willow", country: "India" },
+  // Nearby with Amara, so their public region matches hers and is not "from far away".
+  { key: "jonah", displayName: "Jonah", alias: "Still Water", country: "Ghana" },
+  { key: "priya", displayName: "Priya", alias: "Kind Willow", country: "Ghana" },
   { key: "elena", displayName: "Elena", alias: "Open Window", country: "Spain" },
-  { key: "samuel", displayName: "Samuel", alias: "Steady Ember", country: "United States" },
-  { key: "mei", displayName: "Mei", alias: "Soft Lantern", country: "Singapore" },
+  { key: "samuel", displayName: "Samuel", alias: "Steady Ember", country: "Ghana" },
+  { key: "mei", displayName: "Mei", alias: "Soft Lantern", country: "Ghana" },
   { key: "david", displayName: "David", alias: "Little River", country: "Kenya" },
   { key: "ruth", displayName: "Ruth", alias: "Warm Hearth", country: "United Kingdom" },
   { key: "luca", displayName: "Luca", alias: "Patient Cedar", country: "Italy" },
-  { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Australia" },
+  { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Ghana" },
   { key: "noah", displayName: "Noah", alias: "Gentle Hill", country: "Brazil" },
   { key: "leila", displayName: "Leila", alias: "Quiet Olive", country: "South Africa" },
   { key: "mateo", displayName: "Mateo", alias: "Open Field", country: "Mexico" },
@@ -196,7 +197,7 @@ async function main() {
     { key: "parking-lot", author: "hannah", hours: 2.6, tags: ["family"], cell: "segundo", summary: "I called my sister from a parking lot. I did not have a speech, and she stayed on the line.", details: "We did not fix the family. She stayed. I want to remember the staying more than the problem." },
     { key: "car-prayer", author: "samuel", hours: 3.2, tags: ["faith-doubts"], cell: "hawthorne", summary: "I sat in the car after work and prayed before I went inside. It was a short, tired prayer.", details: "I do not have a speech. I had a minute with the engine off. If your prayers have been small and parked somewhere ordinary, you can put them here." },
     { key: "the-door", author: "mei", hours: 3.8, tags: ["gratitude"], cell: "carson", summary: "A stranger held the door and did not need my story. I am writing that small mercy down.", details: "I almost walked past it. I am letting it count. Thank you is the whole note." },
-    { key: "outside", author: "jonah", hours: 5, tags: ["anxiety"], summary: "I went outside for ten minutes. That is the whole story, and I wanted to tell someone.", details: "I did not fix the day. I just stood on the step until my hands warmed up. If you have done a small thing like that, I would like to know I am not the only one." },
+    { key: "outside", author: "jonah", hours: 0.4, tags: ["anxiety"], summary: "I went outside for ten minutes. That is the whole story, and I wanted to tell someone.", details: "I did not fix the day. I just stood on the step until my hands warmed up. If you have done a small thing like that, I would like to know I am not the only one." },
     { key: "soup", author: "amara", hours: 8, tags: ["grief"], cell: "torrance", summary: "A neighbor brought soup and did not ask me to be cheerful. I cried in the kitchen, and it helped.", details: "She did not say that my mother would want me to be strong. She put the pot down and stayed while the kettle boiled. I am writing it here so I remember that quiet company counts." },
     { key: "praise", author: "mei", hours: 20, tags: ["work"], summary: "Someone praised my output today and I felt very little. I think I have been away from my own life.", details: "The work is finished and I am not in it. I do not need advice about productivity. I would like to hear if anyone else has come back to themselves slowly." },
     { key: "despair", author: "noah", hours: 30, tags: ["despair", "loneliness"], cell: "saopaulo", summary: "I need to say this somewhere safe. I have been thinking about self-harm, and those thoughts scare me. I am still here tonight.", details: "I am not asking anyone to rescue me. I wanted the words outside of my own head. I have a friend I can call, and I am going to. If you pray, you can pray. Please do not tell me to look on the bright side." },
@@ -239,14 +240,27 @@ async function main() {
   ];
 
   const postId = new Map<string, string>();
-  for (const post of postInput) {
+  const intentCycle = ["hope", "hear", "prayer", "share", "journal"] as const;
+  const nearbyIntents: Record<string, (typeof intentCycle)[number]> = {
+    strand: "hear",
+    "wide-sky": "journal",
+    "warm-evening": "hope",
+    "parking-lot": "hear",
+    "car-prayer": "prayer",
+    "the-door": "share",
+    soup: "journal",
+  };
+  for (const [index, post] of postInput.entries()) {
     if (post.cell && !areaCells[post.cell]) throw new Error(`Missing cell ${post.cell}`);
+    const intent = nearbyIntents[post.key] ?? intentCycle[index % intentCycle.length];
     const created = await prisma.post.create({
       data: {
         authorId: uid(post.author),
         summary: post.summary,
         details: post.details,
         anonymous: true,
+        intent,
+        prayerRequest: intent === "prayer",
         shareNearby: Boolean(post.cell),
         areaCell: post.cell ? areaCells[post.cell] : null,
         createdAt: hoursAgo(post.hours),
@@ -716,7 +730,7 @@ async function main() {
   await prisma.user.update({ where: { id: uid("hana") }, data: { preferredLanguage: "es" } });
 
   for (const key of ["tests", "closed", "sister-called", "envelope", "day12", "ordinary-pain", "slept"]) {
-    await prisma.post.update({ where: { id: post(key) }, data: { prayerRequest: true } });
+    await prisma.post.update({ where: { id: post(key) }, data: { prayerRequest: true, intent: "prayer" } });
   }
   await prisma.post.update({
     where: { id: post("sister-called") },

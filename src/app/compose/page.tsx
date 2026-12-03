@@ -19,7 +19,8 @@ export default async function ComposePage({ searchParams }: { searchParams: Prom
       <PageKicker info={`You are writing as ${viewer.alias}. A quiet name hides your private name and email. People see a region, never a city. Unkind wording is not posted.`} />
       <Hero src="/art/1-feed-header.png" kicker={viewer.alias.toUpperCase()} title="A note" />
       {query.error === "blocked" ? <p className="mt-3 text-[15px] text-[#6C6C70]">That note wasn’t posted. Unkind words aren’t part of this room.</p> : null}
-      {query.error && query.error !== "blocked" ? <p className="mt-3 text-sm text-destructive">Please keep the short note within a few sentences.</p> : null}
+      {query.error === "intent" ? <p className="mt-3 text-[15px] text-[#6C6C70]">Choose what this note is for.</p> : null}
+      {query.error && query.error !== "blocked" && query.error !== "intent" ? <p className="mt-3 text-sm text-destructive">Please keep the short note within a few sentences.</p> : null}
       <div className="mt-5">
         <ComposeForm alias={viewer.alias} canShareNearby={canShareNearby} />
       </div>

@@ -15,6 +15,7 @@ import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
 import { ReplyDesk } from "@/components/reply-desk";
 import { CrisisNote } from "@/components/crisis-note";
+import { intentLabel } from "@/config/intents";
 import { viewerSeesNearby } from "@/lib/feed";
 
 const kindLabel: Record<string, string> = {
@@ -89,8 +90,12 @@ export default async function PostPage({
               {identity.name}
               {identity.example ? <ExampleBadge /> : null}
             </h1>
-            <PlaceLine identity={nearby ? { ...identity, far: false } : identity} compact />
-            {nearby ? <p className="text-[12px] font-semibold tracking-wide text-[#6B4E2E]">Nearby</p> : null}
+            {nearby ? (
+              <p className="text-[12px] font-semibold tracking-wide text-[#6B4E2E]">Nearby</p>
+            ) : (
+              <PlaceLine identity={identity} compact />
+            )}
+            <p className="text-[12px] tracking-wide text-[#6B4E2E]">{intentLabel(post.intent)}</p>
             <p className="text-[12px] text-[#8E8E93]">{ago(post.createdAt)}</p>
           </div>
         </div>

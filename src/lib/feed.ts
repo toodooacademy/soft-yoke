@@ -3,8 +3,10 @@ import { tags as tagList, reactions } from "@/config/tags";
 import { prisma } from "@/lib/db";
 import { identitySelect, presentUser } from "@/lib/identity";
 import { coarsenGeohash } from "@/lib/geohash";
-import type { FeedPage, FeedPost } from "@/lib/feed-types";
+import type { FeedPost } from "@/lib/feed-types";
 import { candidateCells, clampRadius, nearbySectionVisible, withinRadius } from "@/lib/nearby";
+import { intentById } from "@/config/intents";
+import { suggestPassages } from "@/lib/passages";
 
 export const FEED_PAGE_SIZE = 8;
 
@@ -13,6 +15,7 @@ type ViewerRef = { id: string; region: string | null } | null;
 type FeedQuery = {
   viewer: ViewerRef;
   tag?: string;
+  intent?: string;
   wall: boolean;
   needs: boolean;
   cursor?: string | null;
@@ -20,6 +23,7 @@ type FeedQuery = {
 
 const postInclude = {
   author: { select: identitySelect },
+  tags: { select: { tagSlug: true } },
   _count: { select: { replies: true } },
 } as const;
 
@@ -45,19 +49,30 @@ export function cleanTag(tag: string | undefined) {
   return tagList.some((item) => item.slug === tag) ? tag : undefined;
 }
 
+export function cleanIntent(intent: string | undefined) {
+  if (!intent) return undefined;
+  return intentById(intent)?.id;
+}
+
 async function pageIds(options: {
   needs: boolean;
   wall: boolean;
   tag?: string;
+  intent?: string;
   excludeIds: string[];
+  onlyIds?: string[];
   cursorId: string | null;
   take: number;
 }) {
   const tag = options.tag ?? "";
+  const intent = options.intent ?? "";
   const wall = options.wall ? 1 : 0;
   const cursorId = options.cursorId ?? "";
   const excludeSql = options.excludeIds.length
     ? Prisma.sql`AND p.id NOT IN (${Prisma.join(options.excludeIds)})`
+    : Prisma.empty;
+  const onlySql = options.onlyIds?.length
+    ? Prisma.sql`AND p.id IN (${Prisma.join(options.onlyIds)})`
     : Prisma.empty;
   const order = options.needs
     ? Prisma.sql`(SELECT COUNT(*) FROM Reply r WHERE r.postId = p.id) ASC, p.createdAt DESC, p.id DESC`
@@ -72,7 +87,9 @@ async function pageIds(options: {
         AND (${tag} = '' OR EXISTS (
           SELECT 1 FROM PostTag pt WHERE pt.postId = p.id AND pt.tagSlug = ${tag}
         ))
+        AND (${intent} = '' OR p.intent = ${intent})
         ${excludeSql}
+        ${onlySql}
     )
     SELECT id FROM ranked
     WHERE rn > COALESCE((SELECT rn FROM ranked AS older WHERE older.id = ${cursorId}), 0)
@@ -82,25 +99,47 @@ async function pageIds(options: {
   return rows.map((row) => row.id);
 }
 
-async function decorate(rows: PostRow[], viewer: ViewerRef, nearby: boolean): Promise<FeedPost[]> {
+async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<string>): Promise<FeedPost[]> {
   if (!rows.length) return [];
   const ids = rows.map((row) => row.id);
-  const [reactionRows, prayerRows] = await Promise.all([
+  const [reactionRows, prayerRows, minePrayers, library] = await Promise.all([
     prisma.reaction.findMany({ where: { targetType: "post", targetId: { in: ids } } }),
     prisma.prayer.groupBy({
       by: ["postId"],
       where: { postId: { in: ids } },
       _count: true,
     }),
+    viewer
+      ? prisma.prayer.findMany({ where: { userId: viewer.id, postId: { in: ids } }, select: { postId: true } })
+      : Promise.resolve([]),
+    prisma.passage.findMany({ include: { tags: true } }),
   ]);
   const prayerCounts = new Map(prayerRows.map((row) => [row.postId, row._count]));
+  const prayedIds = new Set(minePrayers.map((row) => row.postId));
+  const passages = library.map((passage) => ({
+    id: passage.id,
+    reference: passage.reference,
+    text: passage.text,
+    tags: passage.tags.map((tag) => tag.tagSlug),
+  }));
   return rows.map((post) => {
     const mineReactions = reactionRows.filter((reaction) => reaction.targetId === post.id);
     const counts = Object.fromEntries(
       reactions.map((emoji) => [emoji, mineReactions.filter((reaction) => reaction.emoji === emoji).length]),
     );
+    const nearby = nearbyIds.has(post.id);
     const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
-    if (nearby) identity.far = false;
+    if (nearby) {
+      identity.far = false;
+      identity.flag = "";
+      identity.region = "";
+    }
+    const suggested = suggestPassages(
+      passages,
+      post.tags.map((tag) => tag.tagSlug),
+      post.summary,
+      2,
+    );
     return {
       id: post.id,
       summary: post.summary,
@@ -110,7 +149,10 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearby: boolean): Pr
       answered: post.answered,
       replyCount: post._count.replies,
       prayerCount: prayerCounts.get(post.id) ?? 0,
+      prayed: prayedIds.has(post.id),
+      intent: post.intent,
       nearby,
+      passages: suggested.map((passage) => ({ id: passage.id, reference: passage.reference })),
       identity,
       counts,
       mine: mineReactions.find((reaction) => reaction.userId === viewer?.id)?.emoji ?? null,
@@ -156,6 +198,7 @@ export async function nearbyPostsFor(query: FeedQuery) {
       areaCell: { in: cells },
       author: { locationEnabled: true },
       ...(query.wall ? { prayerRequest: true } : {}),
+      ...(query.intent ? { intent: query.intent } : {}),
       ...(query.tag ? { tags: { some: { tagSlug: query.tag } } } : {}),
     },
     include: postInclude,
@@ -168,35 +211,60 @@ export async function nearbyPostsFor(query: FeedQuery) {
     if (time !== 0) return time;
     return a.id < b.id ? 1 : -1;
   });
-  return decorate(near, query.viewer, true);
+  return decorate(near, query.viewer, new Set(near.map((post) => post.id)));
 }
 
-export async function loadWorldwidePage(query: FeedQuery): Promise<FeedPage> {
+async function feedToggles(viewerId: string | undefined) {
+  if (!viewerId) return { nearOn: true, worldOn: true };
+  const prefs = await prisma.user.findUnique({
+    where: { id: viewerId },
+    select: { feedNear: true, feedWorld: true },
+  });
+  let nearOn = prefs?.feedNear ?? true;
+  let worldOn = prefs?.feedWorld ?? true;
+  if (!nearOn && !worldOn) {
+    nearOn = true;
+    worldOn = true;
+  }
+  return { nearOn, worldOn };
+}
+
+export async function loadFeedPage(query: FeedQuery) {
+  const { nearOn, worldOn } = await feedToggles(query.viewer?.id);
   const nearby = await nearbyPostsFor(query);
-  const excludeIds = nearby.map((post) => post.id);
+  const nearbyIds = nearby.map((post) => post.id);
+  const nearQuiet = nearOn && !worldOn && nearbyIds.length === 0;
+  if (nearQuiet) {
+    return { posts: [], nextCursor: null, nearQuiet, nearOn, worldOn };
+  }
   const ids = await pageIds({
     needs: query.needs,
     wall: query.wall,
     tag: query.tag,
-    excludeIds,
+    intent: query.intent,
+    excludeIds: worldOn && !nearOn ? nearbyIds : [],
+    onlyIds: nearOn && !worldOn ? nearbyIds : undefined,
     cursorId: decodeCursor(query.cursor),
     take: FEED_PAGE_SIZE + 1,
   });
   const more = ids.length > FEED_PAGE_SIZE;
   const page = ids.slice(0, FEED_PAGE_SIZE);
-  const posts = await decorate(await rowsInOrder(page), query.viewer, false);
+  const posts = await decorate(await rowsInOrder(page), query.viewer, new Set(nearbyIds));
   const last = page[page.length - 1];
-  return { posts, nextCursor: more && last ? encodeCursor(last) : null };
+  return {
+    posts,
+    nextCursor: more && last ? encodeCursor(last) : null,
+    nearQuiet: false,
+    nearOn,
+    worldOn,
+  };
 }
 
 export async function loadHomeFeed(query: FeedQuery) {
   const area = query.viewer ? await viewerArea(query.viewer.id) : null;
-  const nearby = await nearbyPostsFor(query);
-  const page = await loadWorldwidePage(query);
+  const page = await loadFeedPage(query);
   return {
-    nearby,
-    posts: page.posts,
-    nextCursor: page.nextCursor,
+    ...page,
     showPrompt: Boolean(query.viewer && area && !area.areaCell && !area.locationPromptDismissed),
   };
 }
