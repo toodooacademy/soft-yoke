@@ -3,15 +3,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, House, Library, Plus, User, Users } from "lucide-react";
+import { BookOpen, House, Library, Plus, Users } from "lucide-react";
 import { appConfig } from "@/config/app";
+import { PersonGlyph } from "@/components/identity";
 
 const tabs = [
   { href: "/", label: "Feed", icon: House, match: (path: string) => path === "/" || path.startsWith("/post") || path.startsWith("/compose") },
   { href: "/circles", label: "Circles", icon: Users, match: (path: string) => path.startsWith("/circles") },
   { href: "/sessions", label: "Listen", icon: BookOpen, match: (path: string) => path.startsWith("/sessions") },
   { href: "/library", label: "Library", icon: Library, match: (path: string) => path.startsWith("/library") },
-  { href: "/profile/me", label: "You", icon: User, match: (path: string) => path.startsWith("/profile") || path.startsWith("/notifications") || path.startsWith("/admin") },
+  { href: "/profile/me", label: "You", icon: null, match: (path: string) => path.startsWith("/profile") || path.startsWith("/notifications") || path.startsWith("/admin") },
 ];
 
 export function AppShell({
@@ -60,7 +61,11 @@ export function AppShell({
             const Icon = tab.icon;
             return (
               <Link key={tab.label} href={href} className="relative flex flex-col items-center justify-center gap-0.5">
-                <Icon size={22} strokeWidth={1.75} color={active ? "#007AFF" : "#8E8E93"} />
+                {Icon ? (
+                  <Icon size={22} strokeWidth={1.75} color={active ? "#007AFF" : "#8E8E93"} />
+                ) : (
+                  <PersonGlyph size={25} color={active ? "#007AFF" : "#8E8E93"} />
+                )}
                 <span className="text-[10px] leading-none" style={{ color: active ? "#007AFF" : "#8E8E93" }}>
                   {tab.label}
                 </span>

@@ -1,24 +1,24 @@
 import type { ReactNode } from "react";
 import type { Identity } from "@/lib/identity";
 
-const named: Record<string, [string, string]> = {
-  "still water": ["#7BA3C9", "#4E6F8F"],
-  "quiet harbor": ["#E0B56A", "#C0843A"],
-  "soft lantern": ["#C9A0B4", "#8E5E74"],
-  "patient cedar": ["#8FBF9A", "#4F7A5C"],
-  "warm hearth": ["#D9B48A", "#A0724A"],
-  "clear morning": ["#8FB8C9", "#4A7384"],
-  "kept light": ["#A9B87A", "#6A7548"],
+const named: Record<string, { bg: string; figure: string }> = {
+  "still water": { bg: "#E3EEF8", figure: "#2F5578" },
+  "quiet harbor": { bg: "#F8EBD4", figure: "#8A5318" },
+  "soft lantern": { bg: "#F6E4EE", figure: "#7A3E5C" },
+  "patient cedar": { bg: "#E3F3E8", figure: "#2F6A45" },
+  "warm hearth": { bg: "#F6E6D4", figure: "#7A4E28" },
+  "clear morning": { bg: "#E2F2F6", figure: "#2A6274" },
+  "kept light": { bg: "#EEF3DC", figure: "#4E5E32" },
 };
 
-const fallback: Array<[string, string]> = [
-  ["#7BA3C9", "#4E6F8F"],
-  ["#E0B56A", "#C0843A"],
-  ["#C9A0B4", "#8E5E74"],
-  ["#8FBF9A", "#4F7A5C"],
-  ["#D9B48A", "#A0724A"],
-  ["#8FB8C9", "#4A7384"],
-  ["#A9B87A", "#6A7548"],
+const fallback: Array<{ bg: string; figure: string }> = [
+  { bg: "#E3EEF8", figure: "#2F5578" },
+  { bg: "#F8EBD4", figure: "#8A5318" },
+  { bg: "#F6E4EE", figure: "#7A3E5C" },
+  { bg: "#E3F3E8", figure: "#2F6A45" },
+  { bg: "#F6E6D4", figure: "#7A4E28" },
+  { bg: "#E2F2F6", figure: "#2A6274" },
+  { bg: "#EEF3DC", figure: "#4E5E32" },
 ];
 
 function hash(seed: string) {
@@ -27,13 +27,16 @@ function hash(seed: string) {
   return value;
 }
 
-export function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+export function PersonGlyph({ size = 25, color = "currentColor" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="7.15" r="4.05" fill={color} />
+      <path
+        fill={color}
+        d="M3.9 20.7c.5-4.35 3.55-6.55 8.1-6.55s7.6 2.2 8.1 6.55c.12.78-.5 1.4-1.22 1.4H5.12c-.72 0-1.34-.62-1.22-1.4z"
+      />
+    </svg>
+  );
 }
 
 export function GentleAvatar({
@@ -48,20 +51,19 @@ export function GentleAvatar({
   ring?: boolean;
 }) {
   const label = name || seed;
-  const pair = named[label.toLowerCase()] ?? fallback[hash(label) % fallback.length];
+  const tone = named[label.toLowerCase()] ?? fallback[hash(label) % fallback.length];
   return (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-full font-semibold text-white"
+      className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full"
       style={{
         width: size,
         height: size,
-        fontSize: Math.max(10, Math.round(size * 0.34)),
-        backgroundImage: `linear-gradient(160deg, ${pair[0]}, ${pair[1]})`,
+        background: tone.bg,
         boxShadow: ring ? "0 0 0 2px #F2F2F7" : undefined,
       }}
     >
-      {initials(label)}
+      <PersonGlyph size={Math.round(size * 0.78)} color={tone.figure} />
     </span>
   );
 }
