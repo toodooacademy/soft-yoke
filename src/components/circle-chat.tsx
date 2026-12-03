@@ -6,6 +6,7 @@ import { sendCircleMessage } from "@/actions/circles";
 import { Button } from "@/components/ui/button";
 import type { Identity } from "@/lib/identity";
 import type { PassageLite } from "@/lib/passages";
+import { PlainWords } from "@/components/plain-words";
 
 type Message = {
   id: string;
@@ -14,6 +15,7 @@ type Message = {
   createdAt: string;
   identity: Identity;
   aboutName?: string | null;
+  passage?: { reference: string; text: string; plainText: string; plainNote: string } | null;
 };
 
 export function CircleChat({
@@ -85,6 +87,14 @@ export function CircleChat({
               {message.aboutName ? ` · for ${message.aboutName}` : ""}
             </p>
             <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap">{message.body}</p>
+            {message.passage?.plainText ? (
+              <div className="mt-2">
+                {message.passage.text && !message.body.includes(message.passage.text) ? (
+                  <p className="library-quote text-[15px] leading-relaxed">{message.passage.text}</p>
+                ) : null}
+                <PlainWords plain={message.passage.plainText} note={message.passage.plainNote} reference={message.passage.reference} tone="ios" />
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -103,10 +113,14 @@ export function CircleChat({
         {about ? <p className="text-sm text-muted-foreground">Kind words can be for {about.name}. They will see a gentle note, not a demand.</p> : null}
         <div className="grid gap-2">
           {passages.slice(0, 3).map((passage) => (
-            <button key={passage.id} type="button" disabled={pending} onClick={() => send("passage", "A passage, if it helps.", passage.id)} className="rounded-2xl bg-card px-3 py-2 text-left text-sm">
-              <span className="text-primary">{passage.reference}</span>
-              <span className="mt-1 block text-muted-foreground">Offer this passage</span>
-            </button>
+            <div key={passage.id} className="rounded-2xl bg-card px-3 py-2 text-left text-sm">
+              <p className="text-primary">{passage.reference}</p>
+              <p className="library-quote mt-1 text-[15px] leading-relaxed">{passage.text}</p>
+              <PlainWords plain={passage.plain} note={passage.plainNote} reference={passage.reference} tone="ios" />
+              <button type="button" disabled={pending} onClick={() => send("passage", "A passage, if it helps.", passage.id)} className="mt-1 text-primary">
+                Offer this passage
+              </button>
+            </div>
           ))}
         </div>
         {note ? <p className="text-sm text-primary">{note}</p> : null}

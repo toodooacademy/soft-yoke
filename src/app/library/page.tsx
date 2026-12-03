@@ -13,6 +13,8 @@ export default async function LibraryPage() {
         id: passage.id,
         reference: passage.reference,
         text: passage.text,
+        plain: passage.plainText,
+        plainNote: passage.plainNote,
         tags: passage.tags.map((tag) => tag.tagSlug),
       }))}
     />

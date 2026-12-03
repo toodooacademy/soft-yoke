@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { planBySlug } from "@/config/plans";
 import { completePlanDay } from "@/actions/features";
 import { Hero, PageKicker } from "@/components/magazine";
+import { PlainWords } from "@/components/plain-words";
 
 export default async function PlanPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -33,6 +34,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
               <p className="text-[12px] font-semibold text-[#7A4E12]">DAY {number}</p>
               <p className="mt-1 text-[15px] font-semibold">{passage?.reference ?? day.reference}</p>
               <p className="library-quote mt-2 text-[17px] leading-[1.45]">{passage?.text ?? "This passage will appear when the library has it."}</p>
+              {passage?.plainText ? <PlainWords plain={passage.plainText} note={passage.plainNote} reference={passage.reference} /> : null}
               {viewer ? (
                 <form action={completePlanDay} className="mt-3">
                   <input type="hidden" name="plan" value={plan.slug} />

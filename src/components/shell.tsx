@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, House, Library, Plus, Users } from "lucide-react";
-import { appConfig } from "@/config/app";
+import { BrandWordmark } from "@/components/brand-wordmark";
 import { PersonGlyph } from "@/components/identity";
 
 const tabs = [
@@ -38,9 +38,8 @@ export function AppShell({
       {ownBar ? null : (
         <header className={`${library ? "library-frost" : "frost"} sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]`}>
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-4">
-            <Link href="/" className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.08em]">
-              <img src="/brand/icon-1024-rounded.svg" alt="" width={22} height={22} className="size-[22px]" loading="lazy" />
-              {appConfig.name.toUpperCase()}
+            <Link href="/" className="flex items-center">
+              <BrandWordmark height={34} />
             </Link>
             <Link
               href={signedIn ? "/compose" : "/login"}

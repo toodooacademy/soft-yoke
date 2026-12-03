@@ -7,6 +7,7 @@ import { placeByCountry } from "../src/config/places";
 import { deriveGraph, notifySupporters } from "../src/lib/community";
 import { currentPeriod, dayKey, previousPeriod } from "../src/lib/periods";
 import { gratitudePassages } from "./gratitude-passages";
+import { CELL_PRECISION, encodeGeohash } from "../src/lib/geohash";
 
 type PassageFile = {
   passages: Array<{
@@ -17,24 +18,57 @@ type PassageFile = {
     verseStart: number;
     verseEnd: number;
     text: string;
+    plain: string;
+    plainNote?: string;
     verses: { verse: number; text: string }[];
     translation: string;
     tags: string[];
   }>;
 };
 
+function wordCount(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function assertPlainWords(passages: PassageFile["passages"]) {
+  if (passages.length !== 166) {
+    throw new Error(`Expected 166 passages, found ${passages.length}`);
+  }
+  const seen = new Set<string>();
+  const missing: string[] = [];
+  const uneven: string[] = [];
+  for (const passage of passages) {
+    if (seen.has(passage.key)) throw new Error(`Duplicate passage key ${passage.key}`);
+    seen.add(passage.key);
+    if (!passage.plain?.trim()) {
+      missing.push(passage.key);
+      continue;
+    }
+    const source = wordCount(passage.text);
+    const plain = wordCount(passage.plain);
+    const min = source <= 8 ? Math.max(1, source - 4) : Math.round(source * 0.6);
+    const max = source <= 8 ? source + 14 : Math.round(source * 1.55);
+    if (plain < min || plain > max) uneven.push(`${passage.key} (${source} -> ${plain})`);
+  }
+  if (missing.length) throw new Error(`Passages missing plain words: ${missing.join(", ")}`);
+  if (uneven.length) {
+    throw new Error(`Plain words are not about the same length as the King James text: ${uneven.join(", ")}`);
+  }
+}
+
 const people = [
   { key: "kevin", displayName: "Kevin", alias: "Kept Light", country: "Nigeria", admin: true },
   { key: "amara", displayName: "Amara", alias: "Quiet Harbor", country: "Ghana" },
-  { key: "jonah", displayName: "Jonah", alias: "Still Water", country: "Canada" },
-  { key: "priya", displayName: "Priya", alias: "Kind Willow", country: "India" },
+  // Nearby with Amara, so their public region matches hers and is not "from far away".
+  { key: "jonah", displayName: "Jonah", alias: "Still Water", country: "Ghana" },
+  { key: "priya", displayName: "Priya", alias: "Kind Willow", country: "Ghana" },
   { key: "elena", displayName: "Elena", alias: "Open Window", country: "Spain" },
-  { key: "samuel", displayName: "Samuel", alias: "Steady Ember", country: "United States" },
-  { key: "mei", displayName: "Mei", alias: "Soft Lantern", country: "Singapore" },
+  { key: "samuel", displayName: "Samuel", alias: "Steady Ember", country: "Ghana" },
+  { key: "mei", displayName: "Mei", alias: "Soft Lantern", country: "Ghana" },
   { key: "david", displayName: "David", alias: "Little River", country: "Kenya" },
   { key: "ruth", displayName: "Ruth", alias: "Warm Hearth", country: "United Kingdom" },
   { key: "luca", displayName: "Luca", alias: "Patient Cedar", country: "Italy" },
-  { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Australia" },
+  { key: "hannah", displayName: "Hannah", alias: "Clear Morning", country: "Ghana" },
   { key: "noah", displayName: "Noah", alias: "Gentle Hill", country: "Brazil" },
   { key: "leila", displayName: "Leila", alias: "Quiet Olive", country: "South Africa" },
   { key: "mateo", displayName: "Mateo", alias: "Open Field", country: "Mexico" },
@@ -82,14 +116,24 @@ async function clearAll() {
 }
 
 async function main() {
+  const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
+  const passages: PassageFile["passages"] = [
+    ...file.passages,
+    ...gratitudePassages.map((passage) => ({
+      ...passage,
+      verses: [...passage.verses],
+      tags: [...passage.tags],
+      plainNote: "plainNote" in passage ? passage.plainNote : undefined,
+    })),
+  ];
+  assertPlainWords(passages);
+
   await clearAll();
   for (const tag of tags) {
     await prisma.tag.create({ data: { ...tag } });
   }
 
-  const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
-  file.passages.push(...gratitudePassages.map((passage) => ({ ...passage, verses: [...passage.verses], tags: [...passage.tags] })));
-  for (const passage of file.passages) {
+  for (const passage of passages) {
     await prisma.passage.create({
       data: {
         key: passage.key,
@@ -99,6 +143,8 @@ async function main() {
         verseStart: passage.verseStart,
         verseEnd: passage.verseEnd,
         text: passage.text,
+        plainText: passage.plain,
+        plainNote: passage.plainNote ?? "",
         versesJson: JSON.stringify(passage.verses),
         translation: passage.translation,
         tags: { create: passage.tags.map((tagSlug) => ({ tagSlug })) },
@@ -141,24 +187,77 @@ async function main() {
     return id;
   };
 
-  const postInput = [
-    { key: "outside", author: "jonah", hours: 5, tags: ["anxiety"], summary: "I went outside for ten minutes. That is the whole story, and I wanted to tell someone.", details: "I did not fix the day. I just stood on the step until my hands warmed up. If you have done a small thing like that, I would like to know I am not the only one." },
-    { key: "soup", author: "amara", hours: 8, tags: ["grief"], summary: "A neighbor brought soup and did not ask me to be cheerful. I cried in the kitchen, and it helped.", details: "She did not say that my mother would want me to be strong. She put the pot down and stayed while the kettle boiled. I am writing it here so I remember that quiet company counts." },
+  const areaCells: Record<string, string> = {
+    torrance: encodeGeohash(33.8358, -118.3406, CELL_PRECISION),
+    redondo: encodeGeohash(33.8492, -118.3884, CELL_PRECISION),
+    gardena: encodeGeohash(33.8884, -118.3089, CELL_PRECISION),
+    hawthorne: encodeGeohash(33.9164, -118.3526, CELL_PRECISION),
+    carson: encodeGeohash(33.8314, -118.282, CELL_PRECISION),
+    segundo: encodeGeohash(33.9192, -118.4165, CELL_PRECISION),
+    madrid: encodeGeohash(40.4168, -3.7038, CELL_PRECISION),
+    nairobi: encodeGeohash(-1.2921, 36.8219, CELL_PRECISION),
+    tokyo: encodeGeohash(35.6762, 139.6503, CELL_PRECISION),
+    saopaulo: encodeGeohash(-23.5558, -46.6396, CELL_PRECISION),
+    london: encodeGeohash(51.5074, -0.1278, CELL_PRECISION),
+    johannesburg: encodeGeohash(-26.2041, 28.0473, CELL_PRECISION),
+    accra: encodeGeohash(5.6037, -0.187, CELL_PRECISION),
+  };
+  const personArea: Record<string, string> = {
+    amara: areaCells.torrance,
+    jonah: areaCells.redondo,
+    priya: areaCells.gardena,
+    samuel: areaCells.hawthorne,
+    mei: areaCells.carson,
+    hannah: areaCells.segundo,
+    elena: areaCells.madrid,
+    david: areaCells.nairobi,
+    hana: areaCells.tokyo,
+    noah: areaCells.saopaulo,
+    ruth: areaCells.london,
+    leila: areaCells.johannesburg,
+    kevin: areaCells.accra,
+  };
+  for (const [key, areaCell] of Object.entries(personArea)) {
+    await prisma.user.update({
+      where: { id: uid(key) },
+      data: { areaCell, locationEnabled: true, nearbyRadiusMiles: 10 },
+    });
+  }
+
+  type SeedPost = {
+    key: string;
+    author: string;
+    hours: number;
+    tags: string[];
+    summary: string;
+    details: string;
+    cell?: string;
+  };
+
+  const postInput: SeedPost[] = [
+    { key: "strand", author: "jonah", hours: 1, tags: ["anxiety"], cell: "redondo", summary: "I walked until my hands loosened. Ten minutes, then I came back inside.", details: "Nothing was solved. The air was enough for a little while. If a short walk is the whole of your courage today, I am counting that with you." },
+    { key: "wide-sky", author: "amara", hours: 1.4, tags: ["loneliness"], cell: "torrance", summary: "I wanted a note that could sit near other people without saying where I am.", details: "The sky is wide and the day was ordinary. If you are carrying something quietly, you can set it down here. I do not need the name of your street. I am glad you are here." },
+    { key: "warm-evening", author: "priya", hours: 2, tags: ["loneliness", "family"], cell: "gardena", summary: "The evening is warm and I still miss the people who know my voice. Both can be true.", details: "I am not asking anyone to name the place. I wanted company that does not need the map. If you are far from your family tonight, I am sitting with that too." },
+    { key: "parking-lot", author: "hannah", hours: 2.6, tags: ["family"], cell: "segundo", summary: "I called my sister from a parking lot. I did not have a speech, and she stayed on the line.", details: "We did not fix the family. She stayed. I want to remember the staying more than the problem." },
+    { key: "car-prayer", author: "samuel", hours: 3.2, tags: ["faith-doubts"], cell: "hawthorne", summary: "I sat in the car after work and prayed before I went inside. It was a short, tired prayer.", details: "I do not have a speech. I had a minute with the engine off. If your prayers have been small and parked somewhere ordinary, you can put them here." },
+    { key: "the-door", author: "mei", hours: 3.8, tags: ["gratitude"], cell: "carson", summary: "A stranger held the door and did not need my story. I am writing that small mercy down.", details: "I almost walked past it. I am letting it count. Thank you is the whole note." },
+    { key: "outside", author: "jonah", hours: 0.4, tags: ["anxiety"], summary: "I went outside for ten minutes. That is the whole story, and I wanted to tell someone.", details: "I did not fix the day. I just stood on the step until my hands warmed up. If you have done a small thing like that, I would like to know I am not the only one." },
+    { key: "soup", author: "amara", hours: 8, tags: ["grief"], cell: "torrance", summary: "A neighbor brought soup and did not ask me to be cheerful. I cried in the kitchen, and it helped.", details: "She did not say that my mother would want me to be strong. She put the pot down and stayed while the kettle boiled. I am writing it here so I remember that quiet company counts." },
     { key: "praise", author: "mei", hours: 20, tags: ["work"], summary: "Someone praised my output today and I felt very little. I think I have been away from my own life.", details: "The work is finished and I am not in it. I do not need advice about productivity. I would like to hear if anyone else has come back to themselves slowly." },
-    { key: "despair", author: "noah", hours: 30, tags: ["despair", "loneliness"], summary: "I need to say this somewhere safe. I have been thinking about self-harm, and those thoughts scare me. I am still here tonight.", details: "I am not asking anyone to rescue me. I wanted the words outside of my own head. I have a friend I can call, and I am going to. If you pray, you can pray. Please do not tell me to look on the bright side." },
-    { key: "welcome", author: "kevin", hours: 40, tags: ["loneliness"], summary: "If you are new, you can sit with a reading even if you do not feel ready to write. Nothing here is in a hurry.", details: "This room is for people in many time zones. You may use a quiet name. You may leave when you need to. A caretaker reads reports, and the rest of us simply sit with one another." },
+    { key: "despair", author: "noah", hours: 30, tags: ["despair", "loneliness"], cell: "saopaulo", summary: "I need to say this somewhere safe. I have been thinking about self-harm, and those thoughts scare me. I am still here tonight.", details: "I am not asking anyone to rescue me. I wanted the words outside of my own head. I have a friend I can call, and I am going to. If you pray, you can pray. Please do not tell me to look on the bright side." },
+    { key: "welcome", author: "kevin", hours: 40, tags: ["loneliness"], cell: "accra", summary: "If you are new, you can sit with a reading even if you do not feel ready to write. Nothing here is in a hurry.", details: "This room is for people in many time zones. You may use a quiet name. You may leave when you need to. A caretaker reads reports, and the rest of us simply sit with one another." },
     { key: "room", author: "priya", hours: 50, tags: ["family"], summary: "I am writing under my quiet name because people who know my family may be here. I need them, and I need a little room.", details: "Love is not the problem. The talking is. I am practicing one honest sentence a day. Tonight the sentence is: I am tired of being the peacemaker." },
     { key: "day46", author: "luca", hours: 54, tags: ["addiction", "loneliness"], summary: "Day 46. I am glad, and I am also uneasy about how quiet the evenings are.", details: "The craving is not shouting today. The quiet is. If you are counting days too, you do not have to tell me the number. It helps to know the evening is shared." },
     { key: "table", author: "hannah", hours: 72, tags: ["relationships", "grief"], summary: "We were kind to each other, and it still ended. I do not know what to do with the empty side of the table.", details: "I keep cooking for two and putting the second plate back. I am not ready for a lesson about closure. I am ready for someone to say they have stood in a kitchen like this." },
-    { key: "bills", author: "david", hours: 96, tags: ["finances", "faith-doubts"], summary: "The month runs out before the bills do. I feel small asking God about money.", details: "I am working. It is still not enough this month. I do not want a speech about bootstraps. I want to know I am not faithless for being afraid of the envelope." },
-    { key: "tests", author: "ruth", hours: 110, tags: ["health", "anxiety"], summary: "The tests are not finished, and my mind finishes them in the worst way. I would like company while I wait.", details: "Results come next week. I can still make tea. I can still hear a psalm. If you have waited on news about a body, you can sit here without explaining the chart." },
+    { key: "bills", author: "david", hours: 96, tags: ["finances", "faith-doubts"], cell: "nairobi", summary: "The month runs out before the bills do. I feel small asking God about money.", details: "I am working. It is still not enough this month. I do not want a speech about bootstraps. I want to know I am not faithless for being afraid of the envelope." },
+    { key: "tests", author: "ruth", hours: 110, tags: ["health", "anxiety"], cell: "london", summary: "The tests are not finished, and my mind finishes them in the worst way. I would like company while I wait.", details: "Results come next week. I can still make tea. I can still hear a psalm. If you have waited on news about a body, you can sit here without explaining the chart." },
     { key: "closed", author: "samuel", hours: 120, tags: ["faith-doubts"], summary: "I still sit down to pray, and some days it feels like I am speaking into a closed room.", details: "I have not told my church. I am not leaving. I am just honest that the silence has been long. If your prayers have sounded like this, I would like the company." },
     { key: "finished", author: "mei", hours: 130, tags: ["work", "anxiety"], summary: "I do the work well, and I cannot remember the last evening I was actually finished.", details: "The list grows back overnight. I am looking for a way to stop that does not feel like failure. A verse about rest would be welcome. A lecture would not." },
-    { key: "radio", author: "elena", hours: 144, tags: ["loneliness"], summary: "I moved for work and I eat dinner with the radio on so the room does not feel empty.", details: "The city is beautiful and I do not know anyone in it yet. If you live far from your people, I am somewhere in Europe with a bowl and a radio. You can be far away and still be here." },
+    { key: "radio", author: "elena", hours: 144, tags: ["loneliness"], cell: "madrid", summary: "I moved for work and I eat dinner with the radio on so the room does not feel empty.", details: "The city is beautiful and I do not know anyone in it yet. If you live far from your people, I am somewhere in Europe with a bowl and a radio. You can be far away and still be here." },
     { key: "leaving", author: "priya", hours: 156, tags: ["family", "relationships"], summary: "My parents and I love each other and still cannot talk without someone leaving the room.", details: "No one is the villain. We are just loud with fear. I am trying to stay in the room for ten more minutes. That is my whole plan this week." },
     { key: "chest", author: "jonah", hours: 168, tags: ["anxiety"], summary: "My chest gets tight before ordinary things, like answering a message. I am tired of feeling behind my own life.", details: "I am safe. I am also exhausted by how large the small things have become. If you know this tightness, you do not have to fix mine. You can say you know it." },
     { key: "cup", author: "amara", hours: 190, tags: ["grief", "family"], summary: "I keep setting a cup out for my mother before I remember. The mornings in the house are very quiet.", details: "She died in the spring. People have been kind and also quick to move on. I am not moved on. I set the cup, I pour it out, and I sit down again. If you have lost someone, you can tell me their name or tell me nothing. Both are welcome." },
-    { key: "recipe", author: "leila", hours: 14, tags: ["grief"], summary: "I found her handwriting on a recipe card and sat on the floor with it.", details: "The card is stained and ordinary. I did not do anything useful with the afternoon. I am writing so the handwriting is not only mine to hold." },
+    { key: "recipe", author: "leila", hours: 14, tags: ["grief"], cell: "johannesburg", summary: "I found her handwriting on a recipe card and sat on the floor with it.", details: "The card is stained and ordinary. I did not do anything useful with the afternoon. I am writing so the handwriting is not only mine to hold." },
     { key: "bus", author: "mateo", hours: 18, tags: ["anxiety"], summary: "The bus was crowded and my hands would not unclench. I got off one stop early and walked.", details: "Nothing was wrong with the bus. My body decided otherwise. The walk was ten minutes. I am counting that as enough for today." },
     { key: "proud", author: "hana", hours: 26, tags: ["family"], summary: "My father is proud of me in a way that does not leave room for the truth. I am practicing a smaller honesty.", details: "I love him. I also leave out the parts of my week that would worry him. Tonight the smaller honesty is: I am tired, and I do not have a plan that would impress him." },
     { key: "ordinary-pain", author: "felix", hours: 36, tags: ["health"], summary: "The pain is ordinary now, which is its own sadness. I am not looking for a cure in the comments.", details: "I can still work a short day. I can still sit with a psalm. If you live in a body that asks for more than you planned, you can sit here without explaining the chart." },
@@ -172,7 +271,7 @@ async function main() {
     { key: "the-email", author: "isaac", hours: 88, tags: ["anxiety", "work"], summary: "I wrote the email, then deleted it, then wrote it again. Sending it counted as the whole victory.", details: "It was a normal email. My chest did not treat it as normal. I sent it before lunch. I am going to leave it there and not reread it tonight." },
     { key: "no-door", author: "leila", hours: 100, tags: ["family"], summary: "We ate together and nobody slammed a door. I am writing it down so I remember the ordinary peace.", details: "It was rice and a short conversation about the weather. I am not saying the house is mended. I am saying this meal was kind, and I noticed." },
     { key: "uncle", author: "mateo", hours: 112, tags: ["health", "family"], summary: "I am caring for my uncle and I am tired in my bones. I love him. Both are true.", details: "The neighbors have been kind. I am still the one who knows the medicine times. If you care for someone and love them and are exhausted, you can say so here without choosing one feeling." },
-    { key: "other-lights", author: "hana", hours: 128, tags: ["loneliness"], summary: "I can see other apartments from my window. The lights are on and I still feel outside of all of them.", details: "This is not an emergency. It is a long evening. I made soup. If your window looks at other people’s lights too, you are welcome in this note." },
+    { key: "other-lights", author: "hana", hours: 128, tags: ["loneliness"], cell: "tokyo", summary: "I can see other apartments from my window. The lights are on and I still feel outside of all of them.", details: "This is not an emergency. It is a long evening. I made soup. If your window looks at other people’s lights too, you are welcome in this note." },
     { key: "coffee", author: "felix", hours: 140, tags: ["finances", "gratitude"], summary: "A friend paid for coffee and did not make it a lesson. I am letting that kindness stand.", details: "I almost refused. I am glad I did not. Money is still tight. The coffee was still a gift, and I am saying thank you here as well as to him." },
     { key: "quiet-afternoon", author: "aisha", hours: 160, tags: ["faith-doubts"], summary: "I asked God for a sign and got a quiet afternoon. I am trying not to call that nothing.", details: "No voice. No sudden fix. Just an hour that was not frantic. I am sitting with the possibility that quiet can be an answer of a kind. I am not sure yet." },
     { key: "came-back", author: "isaac", hours: 176, tags: ["addiction"], summary: "I slipped last month and I came back. Welcome back was the sentence I needed, so I am saying it to myself here.", details: "I am not starting from shame. I am starting from today. If you have come back too, you do not owe the room a confession. You can just be here." },
@@ -185,13 +284,29 @@ async function main() {
   ];
 
   const postId = new Map<string, string>();
-  for (const post of postInput) {
+  const intentCycle = ["hope", "hear", "prayer", "share", "journal"] as const;
+  const nearbyIntents: Record<string, (typeof intentCycle)[number]> = {
+    strand: "hear",
+    "wide-sky": "journal",
+    "warm-evening": "hope",
+    "parking-lot": "hear",
+    "car-prayer": "prayer",
+    "the-door": "share",
+    soup: "journal",
+  };
+  for (const [index, post] of postInput.entries()) {
+    if (post.cell && !areaCells[post.cell]) throw new Error(`Missing cell ${post.cell}`);
+    const intent = nearbyIntents[post.key] ?? intentCycle[index % intentCycle.length];
     const created = await prisma.post.create({
       data: {
         authorId: uid(post.author),
         summary: post.summary,
         details: post.details,
         anonymous: true,
+        intent,
+        prayerRequest: intent === "prayer",
+        shareNearby: Boolean(post.cell),
+        areaCell: post.cell ? areaCells[post.cell] : null,
         createdAt: hoursAgo(post.hours),
         tags: { create: post.tags.map((tagSlug) => ({ tagSlug })) },
       },
@@ -659,7 +774,7 @@ async function main() {
   await prisma.user.update({ where: { id: uid("hana") }, data: { preferredLanguage: "es" } });
 
   for (const key of ["tests", "closed", "sister-called", "envelope", "day12", "ordinary-pain", "slept"]) {
-    await prisma.post.update({ where: { id: post(key) }, data: { prayerRequest: true } });
+    await prisma.post.update({ where: { id: post(key) }, data: { prayerRequest: true, intent: "prayer" } });
   }
   await prisma.post.update({
     where: { id: post("sister-called") },
@@ -752,7 +867,7 @@ async function main() {
   if (short.length) {
     throw new Error(`Passage tags under 10: ${JSON.stringify(short)}`);
   }
-  console.log("Seeded Soft Yoke");
+  console.log(`Seeded Easy Yoke with plain words for ${passages.length} passages`);
   console.log("Demo password: demo1234");
   console.log("Evening room", evening.id);
   console.log("Morning light", morning.id, "reading", circleReading.id);

@@ -2,6 +2,8 @@ export type PassageLite = {
   id: string;
   reference: string;
   text: string;
+  plain: string;
+  plainNote: string;
   tags: string[];
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { appConfig } from "@/config/app";
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const words = text.split(/\s+/);
@@ -44,7 +45,7 @@ export function VerseCard({ reference, text }: { reference: string; text: string
     ctx.fillText(reference, 80, 1180);
     ctx.fillStyle = "#6C6C70";
     ctx.font = "28px Inter, sans-serif";
-    ctx.fillText("Soft Yoke", 80, 1240);
+    ctx.fillText(appConfig.name, 80, 1240);
     setUrl(canvas.toDataURL("image/png"));
   }
 

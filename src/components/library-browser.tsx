@@ -21,6 +21,7 @@ import { tags } from "@/config/tags";
 import { appConfig } from "@/config/app";
 import { toggleSavedPassage } from "@/actions/features";
 import { Hero, HScroll, InfoButton, PictureCard, SectionTitle } from "@/components/magazine";
+import { PlainWords, PlainWordsSetting } from "@/components/plain-words";
 import { readingPlans } from "@/config/plans";
 
 const topicIcons: Record<string, LucideIcon> = {
@@ -38,7 +39,7 @@ const topicIcons: Record<string, LucideIcon> = {
   gratitude: Heart,
 };
 
-type Passage = { id: string; reference: string; text: string; tags: string[] };
+type Passage = { id: string; reference: string; text: string; plain: string; plainNote: string; tags: string[] };
 
 function dayIndex(length: number) {
   const now = new Date();
@@ -61,7 +62,7 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
     return passages.filter((passage) => {
       if (tag && !passage.tags.includes(tag)) return false;
       if (!needle) return true;
-      return passage.reference.toLowerCase().includes(needle) || passage.text.toLowerCase().includes(needle);
+      return passage.reference.toLowerCase().includes(needle) || passage.text.toLowerCase().includes(needle) || passage.plain.toLowerCase().includes(needle);
     });
   }, [passages, query, tag]);
   const browsing = query.trim() === "" && tag === null;
@@ -70,12 +71,22 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
   const planArt = ["/art/5-library-header.png", "/art/3-listening-morning.png", "/art/2-listening-evening.png", "/art/1-feed-header.png", "/art/4-circles-header.png"];
   return (
     <div className="grid gap-6">
-      <div className="flex justify-end"><InfoButton text={`${appConfig.translationNote} Search, topics, and saving stay here. Plans are five short days.`} /></div>
+      <div className="flex justify-end"><InfoButton text={`${appConfig.translationNote} Search, topics, and saving stay here. Plans are five short days. In plain words is a simple reading beside the King James text. It is not scripture.`} /></div>
       {browsing && featured ? (
         <Hero src="/art/5-library-header.png" kicker="KING JAMES" verse={featured.text.split(/(?<=\.)\s/)[0]} href={`/library/passage/${featured.id}`} />
       ) : (
         <Hero src="/art/5-library-header.png" kicker="KING JAMES" title="Library" />
       )}
+      {browsing && featured ? (
+        <article className="rounded-[18px] border border-[#EADCC4] bg-[#FFFBF5] p-4 shadow-[0_1px_0_rgba(90,60,20,0.05)]">
+          <p className="text-[13px] font-semibold text-[#7A4E12]">{featured.reference}</p>
+          <p className="library-quote mt-2 text-[18px] leading-[1.5] text-[#1C1C1E]">{featured.text}</p>
+          <PlainWords plain={featured.plain} note={featured.plainNote} reference={featured.reference} />
+          <div className="mt-2">
+            <Link href={`/library/passage/${featured.id}`} className="text-[13px] text-[#7A4E12]">Open</Link>
+          </div>
+        </article>
+      ) : null}
       <section className="grid gap-3">
         <SectionTitle>Plans</SectionTitle>
         <HScroll>
@@ -123,12 +134,14 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
         })}
       </div>
 
+      <PlainWordsSetting />
       <SectionTitle>Passages</SectionTitle>
       <div className="grid gap-4">
         {list.map((passage) => (
           <article key={passage.id} className="rounded-[18px] border border-[#EADCC4] bg-[#FFFBF5] p-4 shadow-[0_1px_0_rgba(90,60,20,0.05)]">
             <p className="text-[13px] font-semibold text-[#7A4E12]">{passage.reference}</p>
             <p className="library-quote mt-2 text-[18px] leading-[1.5] text-[#1C1C1E]">{passage.text}</p>
+            <PlainWords plain={passage.plain} note={passage.plainNote} reference={passage.reference} />
             <p className="mt-3 text-[13px] text-[#3F362C]">
               {passage.tags.map((slug) => tagLabel(slug)).join(" · ")}
             </p>
