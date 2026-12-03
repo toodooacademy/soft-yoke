@@ -143,7 +143,12 @@ export default async function PostPage({
         {care ? <div className="mt-4"><CrisisNote /></div> : null}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           {viewer ? (
-            <ReactionBar targetType="post" targetId={post.id} counts={counts} mine={postReactions.find((reaction) => reaction.userId === viewer.id)?.emoji ?? null} />
+            <ReactionBar
+              targetType="post"
+              targetId={post.id}
+              counts={counts}
+              mine={reactions.filter((emoji) => postReactions.some((reaction) => reaction.userId === viewer.id && reaction.emoji === emoji))}
+            />
           ) : (
             <Link href="/login" className="text-[13px] text-[#007AFF]">Sign in</Link>
           )}
@@ -178,7 +183,13 @@ export default async function PostPage({
               {reply.passage ? <p className="mt-1 text-[13px] text-[#007AFF]">{reply.passage.reference}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {viewer ? (
-                  <ReactionBar targetType="reply" targetId={reply.id} counts={replyCounts} mine={replyReactions.find((reaction) => reaction.userId === viewer.id)?.emoji ?? null} compact />
+                  <ReactionBar
+                    targetType="reply"
+                    targetId={reply.id}
+                    counts={replyCounts}
+                    mine={reactions.filter((emoji) => replyReactions.some((reaction) => reaction.userId === viewer.id && reaction.emoji === emoji))}
+                    compact
+                  />
                 ) : null}
                 {viewer?.id === post.authorId && viewer.id !== reply.authorId ? (
                   thanked ? (

@@ -157,7 +157,9 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
       passages: suggested.map((passage) => ({ id: passage.id, reference: passage.reference })),
       identity,
       counts,
-      mine: mineReactions.find((reaction) => reaction.userId === viewer?.id)?.emoji ?? null,
+      mine: reactions.filter((emoji) =>
+        mineReactions.some((reaction) => reaction.userId === viewer?.id && reaction.emoji === emoji),
+      ),
     };
   });
 }
