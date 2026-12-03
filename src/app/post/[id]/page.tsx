@@ -91,7 +91,7 @@ export default async function PostPage({
         </div>
         <p className="mt-3 text-[15px] leading-[1.35]">{post.summary}</p>
         {post.details ? <p className="mt-3 text-[15px] leading-[1.35] whitespace-pre-wrap text-[#1C1C1E]">{post.details}</p> : null}
-        <TranslateText text={`${post.summary}${post.details ? `\n\n${post.details}` : ""}`} preferred={viewer?.preferredLanguage ?? "en"} />
+        <TranslateText text={`${post.summary}${post.details ? `\n\n${post.details}` : ""}${post.answered && post.answeredNote ? `\n\nAnswered. ${post.answeredNote}` : ""}`} preferred={viewer?.preferredLanguage ?? "en"} />
         {post.prayerRequest ? (
           <div className="mt-3 rounded-[12px] bg-[#F2F2F7] p-3">
             <p className="text-[13px] text-[#6C6C70]">{prayerCount === 0 ? "No one has prayed yet." : prayerCount === 1 ? "1 person prayed." : `${prayerCount} people prayed.`}</p>

@@ -75,8 +75,8 @@ export default async function FeedPage({
       <h1 className="font-display text-[34px] leading-[1.02] font-bold tracking-[-0.045em] whitespace-pre-line">
         {`${hello},\n${who}.`}
       </h1>
-      <img src="/art/1-feed-header.png" alt="" width={1600} height={900} className="mt-4 h-auto w-full rounded-[18px]" loading="lazy" />
-      {verse ? (
+      {wall ? null : <img src="/art/1-feed-header.png" alt="" width={1600} height={900} className="mt-4 h-auto w-full rounded-[18px]" loading="lazy" />}
+      {!wall && verse ? (
         <section className="ios-card mt-4 p-4">
           <p className="text-[12px] font-semibold tracking-[0.04em] text-[#8E8E93]">TODAY</p>
           <p className="mt-1 text-[13px] font-semibold text-[#007AFF]">{verse.reference}</p>

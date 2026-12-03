@@ -37,7 +37,7 @@ export function SessionRoom({
 }) {
   const schedule = useMemo(() => verseSchedule(verses), [verses]);
   const [started, setStarted] = useState(liveStartedAt);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState<number | null>(null);
   const [skew, setSkew] = useState(0);
   const [messages, setMessages] = useState(initialMessages);
   const [people, setPeople] = useState(initialPeople);
@@ -92,7 +92,7 @@ export function SessionRoom({
   }, [sessionId]);
 
   const reading = useMemo(() => {
-    if (!started) return null;
+    if (!started || now == null) return null;
     const elapsed = now + skew - new Date(started).getTime();
     if (elapsed < 0) return null;
     return verseAt(schedule.items, schedule.total, elapsed);
@@ -118,7 +118,7 @@ export function SessionRoom({
     else audio.pause();
   }, [musicOn, volume]);
 
-  const hereNow = people.filter((person) => Date.now() + skew - new Date(person.lastSeen).getTime() < 25000);
+  const hereNow = now == null ? [] : people.filter((person) => now + skew - new Date(person.lastSeen).getTime() < 25000);
   const others = people.filter((person) => !hereNow.some((item) => item.userId === person.userId));
 
   async function send() {
@@ -188,23 +188,26 @@ export function SessionRoom({
           }}
           className={`h-9 rounded-full px-4 text-[15px] font-medium ${voiceOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
         >
-          Voice on
+          {voiceOn ? "Voice on" : "Voice off"}
         </button>
         <button
           type="button"
           onClick={() => setMusicOn((value) => !value)}
           className={`h-9 rounded-full px-4 text-[15px] font-medium ${musicOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
         >
-          Music on
+          {musicOn ? "Music on" : "Music off"}
         </button>
         {musicOn ? (
           <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-24" />
         ) : null}
-        {[15, 30, 45].map((minutes) => (
+        {[15, 30, 45, 60].map((minutes) => (
           <button key={minutes} type="button" onClick={() => { setResting(false); setSleepMin(minutes); }} className={`h-9 rounded-full px-3 text-[15px] ${sleepMin === minutes ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
             Sleep {minutes}m
           </button>
         ))}
+        <button type="button" onClick={() => setSleepMin(null)} className="h-9 rounded-full bg-white px-3 text-[15px] text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]">
+          Off
+        </button>
       </div>
       {resting ? <p className="mt-2 text-[13px] text-[#34C759]">The reading has rested.</p> : null}
       {sleepMin ? <p className="mt-2 text-[13px] text-[#8E8E93]">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}

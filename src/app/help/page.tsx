@@ -20,7 +20,10 @@ export default async function HelpPage() {
           <p className="text-[13px] text-[#8E8E93]">{mine.note}</p>
         </section>
       ) : (
-        <p className="mt-4 text-[15px] text-[#6C6C70]">A line matched to your country is listed below when we have one.</p>
+        <p className="mt-4 text-[15px] text-[#6C6C70]">
+          {viewer?.country ? `There isn’t a number on this short list for ${viewer.country}.` : "There isn’t a matched number for this profile."}{" "}
+          <a className="text-[#007AFF]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help. A few other countries are listed below.
+        </p>
       )}
       <a href={appConfig.crisisUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">
         Find a helpline
