@@ -15,10 +15,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   };
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="font-heading text-4xl">Join from anywhere</h1>
-      <p className="mt-2 text-muted-foreground">
-        You will receive a gentle public name and an abstract portrait. Your email and private name stay off the feed, the circles, and the listening rooms.
-      </p>
+      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Join</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">A quiet name. No city.</p>
       {query.error ? <p className="mt-3 text-sm text-destructive">{message[query.error] ?? "Something needs another look."}</p> : null}
       <div className="mt-5">
         <SignupForm aliases={aliases.length ? aliases : ["Quiet Harbor"]} />

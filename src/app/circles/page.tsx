@@ -23,14 +23,12 @@ export default async function CirclesPage() {
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-4xl">Anonymous circles</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">
-            Small groups of about 5 to 12 people, around a shared struggle. Real names stay hidden. Help is welcome from any country.
-          </p>
+          <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Circles</h1>
+          <p className="mt-2 text-[15px] text-[#8E8E93]">Anonymous. About 5–12 people.</p>
         </div>
         {viewer ? (
-          <Link href="/circles/new" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm text-primary-foreground">
-            Begin a circle
+          <Link href="/circles/new" className="inline-flex h-9 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">
+            New
           </Link>
         ) : (
           <Link href="/login" className="text-primary">Enter to join a circle</Link>

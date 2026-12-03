@@ -1,100 +1,75 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BookOpen, House, Library, Plus, User, Users } from "lucide-react";
 import { appConfig } from "@/config/app";
-import { logout } from "@/actions/auth";
-import { GentleAvatar } from "@/components/identity";
-import type { Identity } from "@/lib/identity";
 
-const links = [
-  { href: "/", label: "Feed" },
-  { href: "/circles", label: "Circles" },
-  { href: "/sessions", label: "Listen" },
-  { href: "/library", label: "Library" },
+const tabs = [
+  { href: "/", label: "Feed", icon: House, match: (path: string) => path === "/" || path.startsWith("/post") || path.startsWith("/compose") },
+  { href: "/circles", label: "Circles", icon: Users, match: (path: string) => path.startsWith("/circles") },
+  { href: "/sessions", label: "Listen", icon: BookOpen, match: (path: string) => path.startsWith("/sessions") },
+  { href: "/library", label: "Library", icon: Library, match: (path: string) => path.startsWith("/library") },
+  { href: "/profile/me", label: "You", icon: User, match: (path: string) => path.startsWith("/profile") || path.startsWith("/notifications") || path.startsWith("/admin") },
 ];
 
 export function AppShell({
-  identity,
   profileHref,
   unread,
-  isAdmin,
+  signedIn,
   children,
 }: {
-  identity: Identity | null;
+  identityName?: string | null;
   profileHref?: string;
   unread: number;
+  signedIn: boolean;
   isAdmin?: boolean;
   children: ReactNode;
 }) {
+  const path = usePathname();
+  const ownBar = /^\/sessions\/[^/]+$/.test(path) || /^\/circles\/(?!new$)[^/]+$/.test(path);
+  const youHref = signedIn ? profileHref ?? "/profile/me" : "/login";
+
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-full bg-primary text-sm text-primary-foreground">♡</span>
-            <span className="font-heading text-lg whitespace-nowrap text-foreground sm:text-xl">{appConfig.name}</span>
-          </Link>
-          <nav className="ml-4 hidden items-center gap-1 md:flex">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
-            {identity ? (
-              <>
-                <Link href="/notifications" className="relative rounded-full px-3 py-1.5 text-sm hover:bg-secondary" aria-label="Notifications">
-                  Notes
-                  {unread > 0 ? (
-                    <span className="ml-1 inline-flex min-w-5 justify-center rounded-full bg-accent px-1.5 text-xs text-accent-foreground">
-                      {unread}
-                    </span>
-                  ) : null}
-                </Link>
-                {isAdmin ? (
-                  <Link href="/admin" className="hidden rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:bg-secondary sm:inline">
-                    Care
-                  </Link>
-                ) : null}
-                <Link href={profileHref ?? "/profile/me"} className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-secondary">
-                  <GentleAvatar seed={identity.avatarSeed} size={32} />
-                  <span className="hidden max-w-32 truncate text-sm sm:inline">{identity.name}</span>
-                </Link>
-                <form action={logout}>
-                  <button className="rounded-full px-2 py-1 text-sm text-muted-foreground hover:text-foreground" type="submit">
-                    Leave
-                  </button>
-                </form>
-              </>
-            ) : (
-              <Link href="/login" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
-                Enter
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 md:pb-16">{children}</main>
-      <footer className="mx-auto hidden max-w-5xl px-4 pb-10 text-sm text-muted-foreground md:block">
-        <p>
-          {appConfig.name} is peer support, not a clinic or a crisis service. If you are in danger, please use local emergency help. A worldwide directory lives at{" "}
-          <a className="underline" href={appConfig.crisisUrl} target="_blank" rel="noreferrer">
-            findahelpline.com
-          </a>
-          .
-        </p>
-        <p className="mt-2">You can add this to your phone’s home screen. It is a quiet app, not a race.</p>
-      </footer>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2 text-center text-xs">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="rounded-2xl px-1 py-2 text-muted-foreground">
-              {link.label}
+    <div className="min-h-dvh bg-[#F2F2F7] text-[#1C1C1E]">
+      {ownBar ? null : (
+        <header className="frost sticky top-0 z-40 border-b border-[rgba(60,60,67,0.12)]">
+          <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-4">
+            <Link href="/" className="text-[17px] font-semibold tracking-[-0.02em]">
+              {appConfig.name}
             </Link>
-          ))}
-          <Link href={identity ? profileHref ?? "/profile/me" : "/login"} className="rounded-2xl px-1 py-2 text-muted-foreground">
-            You
-          </Link>
+            <Link
+              href={signedIn ? "/compose" : "/login"}
+              aria-label="New note"
+              className="ml-auto grid size-8 place-items-center rounded-full bg-[#007AFF] text-white"
+            >
+              <Plus size={18} strokeWidth={2.4} />
+            </Link>
+          </div>
+        </header>
+      )}
+      <main className={`mx-auto w-full max-w-[480px] px-4 pb-28 ${ownBar ? "pt-0" : "pt-3"}`}>{children}</main>
+      <nav className="frost fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(60,60,67,0.12)]">
+        <div className="mx-auto grid h-[62px] w-full max-w-[480px] grid-cols-5 px-1 pb-1">
+          {tabs.map((tab) => {
+            const href = tab.label === "You" ? youHref : tab.href;
+            const active = tab.match(path);
+            const Icon = tab.icon;
+            return (
+              <Link key={tab.label} href={href} className="relative flex flex-col items-center justify-center gap-0.5">
+                <Icon size={22} strokeWidth={1.75} color={active ? "#007AFF" : "#8E8E93"} />
+                <span className="text-[10px] leading-none" style={{ color: active ? "#007AFF" : "#8E8E93" }}>
+                  {tab.label}
+                </span>
+                {tab.label === "You" && unread > 0 ? (
+                  <span className="absolute top-1.5 right-[calc(50%-16px)] min-w-4 rounded-full bg-[#007AFF] px-1 text-center text-[9px] font-semibold text-white">
+                    {unread}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>

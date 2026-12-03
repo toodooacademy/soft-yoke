@@ -25,10 +25,8 @@ export default async function AdminPage() {
   );
   return (
     <div>
-      <h1 className="font-heading text-4xl">Caretaker desk</h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">
-        Reports from the community. You can see private names here so you can care for people. Everyone else still sees quiet names.
-      </p>
+      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Care</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">Reports. Private names stay here.</p>
       <ul className="mt-5 grid gap-3">
         {rows.length === 0 ? <li className="text-muted-foreground">No reports. The room is calm.</li> : null}
         {rows.map(({ report, title, author, hidden }) => (

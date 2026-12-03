@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { verseAt, verseSchedule, type VerseLine } from "@/lib/reading";
-import { GentleAvatar } from "@/components/identity";
+import { ExampleBadge, GentleAvatar } from "@/components/identity";
 import type { Identity } from "@/lib/identity";
 import { beginReading } from "@/actions/sessions";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,6 @@ type Person = { userId: string; lastSeen: string; identity: Identity };
 export function SessionRoom({
   sessionId,
   title,
-  description,
   reference,
   verses,
   liveStartedAt,
@@ -115,131 +115,116 @@ export function SessionRoom({
     });
   }
 
+  const verseIndex = reading?.current ? schedule.items.findIndex((item) => item.verse === reading.current?.verse) : -1;
+  const verseLabel = reading?.current ? `${reference.replace(/:\d.*$/, "")}:${reading.current.verse} · KJV` : `${reference} · KJV`;
+  const room = [...hereNow, ...others];
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="paper rounded-3xl p-5 sm:p-8">
-        <p className="text-xs tracking-[0.16em] text-primary uppercase">{reference} · KJV</p>
-        <h1 className="mt-2 font-heading text-4xl">{title}</h1>
-        {description ? <p className="mt-2 max-w-xl text-muted-foreground">{description}</p> : null}
-        {reading?.current ? (
-          <div className="mt-8">
-            <p className="font-heading text-2xl leading-snug sm:text-3xl">{reading.current.text}</p>
-            <p className="mt-3 text-sm text-muted-foreground">Verse {reading.current.verse}</p>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary">
-              <div className="h-full bg-primary/80" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">Everyone in the room is on this same line. When it ends, the reading begins again, softly.</p>
+    <div>
+      <div className="frost sticky top-0 z-30 -mx-4 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-4">
+        <Link href="/sessions" className="text-[17px] text-[#007AFF]">‹ Listen</Link>
+        <span className="text-[15px] text-[#8E8E93]">{started ? "Live" : "Soon"}</span>
+      </div>
+      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">SHARED READING</p>
+      <h1 className="font-display mt-1 text-[28px] leading-none font-bold tracking-[-0.03em]">{title}</h1>
+      {reading?.current ? (
+        <>
+          <p className="font-display mt-4 text-[26px] leading-[1.22] tracking-[-0.03em]" style={{ fontWeight: 560 }}>{reading.current.text}</p>
+          <p className="mt-2 text-[13px] text-[#8E8E93]">{verseLabel}</p>
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
+            <div className="h-full bg-[#007AFF]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
           </div>
-        ) : (
-          <div className="mt-8 rounded-2xl bg-secondary/70 p-4">
-            <p>The reading has not begun. When it does, every device follows the same line.</p>
-            {canBegin ? (
-              <Button className="mt-3 h-11 rounded-full" onClick={() => beginReading(sessionId).then(() => setStarted(new Date().toISOString()))}>
-                Begin the reading for everyone here
-              </Button>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">It will open at the appointed time. You can sit here until then.</p>
-            )}
-          </div>
-        )}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant={voiceOn ? "default" : "secondary"}
-            className="h-11 rounded-full"
-            onClick={() => {
-              const next = !voiceOn;
-              setVoiceOn(next);
-              if (!window.speechSynthesis) return;
-              window.speechSynthesis.cancel();
-              if (next && reading?.current) {
-                const utterance = new SpeechSynthesisUtterance(reading.current.text);
-                utterance.rate = 0.9;
-                window.speechSynthesis.speak(utterance);
-                spoken.current = `${reading.loop}:${reading.current.verse}`;
-              }
-            }}
-          >
-            {voiceOn ? "Voice on" : "Turn on the reading voice"}
-          </Button>
-          <Button type="button" variant={musicOn ? "default" : "secondary"} className="h-11 rounded-full" onClick={() => setMusicOn((value) => !value)}>
-            {musicOn ? "Music on" : "Soft music"}
-          </Button>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Volume
-            <input type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Music volume" />
-          </label>
-          {musicOn ? (
-            <button type="button" className="text-sm underline-offset-4 hover:underline" onClick={() => setMusicOn(false)}>
-              Mute
-            </button>
+          <p className="mt-1.5 text-[12px] text-[#8E8E93]">Verse {verseIndex + 1} of {schedule.items.length}</p>
+        </>
+      ) : (
+        <div className="mt-4">
+          <p className="text-[15px] text-[#6C6C70]">Waiting to begin.</p>
+          {canBegin ? (
+            <Button className="mt-3 h-11 rounded-[12px] bg-[#007AFF]" onClick={() => beginReading(sessionId).then(() => setStarted(new Date().toISOString()))}>
+              Begin
+            </Button>
           ) : null}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">The voice is your device’s, so the words can stay with the room. The tone was made for this place and stays on your device.</p>
-        <audio ref={audioRef} src="/audio/still.wav" loop preload="none" />
-        {started && canBegin ? (
-          <button type="button" className="mt-4 text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => beginReading(sessionId)}>
-            Listen through it again, together
-          </button>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            const next = !voiceOn;
+            setVoiceOn(next);
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            if (next && reading?.current) {
+              const utterance = new SpeechSynthesisUtterance(reading.current.text);
+              utterance.rate = 0.9;
+              window.speechSynthesis.speak(utterance);
+              spoken.current = `${reading.loop}:${reading.current.verse}`;
+            }
+          }}
+          className={`h-9 rounded-full px-4 text-[15px] font-medium ${voiceOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
+        >
+          Voice on
+        </button>
+        <button
+          type="button"
+          onClick={() => setMusicOn((value) => !value)}
+          className={`h-9 rounded-full px-4 text-[15px] font-medium ${musicOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
+        >
+          Music on
+        </button>
+        {musicOn ? (
+          <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-24" />
         ) : null}
+      </div>
+      <audio ref={audioRef} src="/audio/still.wav" loop preload="none" />
+      {started && canBegin ? (
+        <button type="button" className="mt-3 text-[13px] text-[#007AFF]" onClick={() => beginReading(sessionId)}>
+          Listen again
+        </button>
+      ) : null}
+      <section className="ios-card mt-5 p-3">
+        <h2 className="px-1 text-[15px] font-semibold">In this room</h2>
+        <ul className="mt-1">
+          {room.map((person) => (
+            <li key={person.userId} className="flex items-center gap-2 border-t border-[rgba(60,60,67,0.12)] py-2 first:border-t-0">
+              <GentleAvatar seed={person.identity.avatarSeed} name={person.identity.name} size={28} />
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-[15px] font-medium">{person.identity.name}</span>
+                {person.identity.example ? <ExampleBadge /> : null}
+              </span>
+              <span className="ml-auto shrink-0 text-[12px] text-[#8E8E93]">
+                {person.userId === viewerId ? "you" : person.identity.far ? `${person.identity.flag} far away` : person.identity.flag}
+              </span>
+            </li>
+          ))}
+          {room.length === 0 ? <li className="py-2 text-[13px] text-[#8E8E93]">No one yet.</li> : null}
+        </ul>
       </section>
-      <aside className="grid gap-4">
-        <section className="paper rounded-3xl p-4">
-          <h2 className="font-heading text-xl">In the room</h2>
-          <ul className="mt-3 grid gap-3">
-            {hereNow.map((person) => (
-              <li key={person.userId}>
-                <span className="flex items-center gap-2 text-sm">
-                  <GentleAvatar seed={person.identity.avatarSeed} size={32} />
-                  <span>
-                    <span className="block">{person.identity.name}{person.userId === viewerId ? " · you" : ""}</span>
-                    <span className="text-muted-foreground">{person.identity.flag} {person.identity.region}{person.identity.far ? " · from far away" : ""}</span>
-                  </span>
-                </span>
-              </li>
-            ))}
-            {hereNow.length === 0 ? <li className="text-sm text-muted-foreground">The room is quiet just now.</li> : null}
-          </ul>
-          {others.length > 0 ? (
-            <>
-              <h3 className="mt-4 text-sm text-muted-foreground">Also sitting with this reading</h3>
-              <ul className="mt-2 grid gap-2">
-                {others.map((person) => (
-                  <li key={person.userId} className="text-sm">
-                    {person.identity.name} · {person.identity.flag} {person.identity.region}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </section>
-        <section className="paper rounded-3xl p-4">
-          <h2 className="font-heading text-xl">A quiet chat</h2>
-          <ul className="mt-3 grid max-h-80 gap-3 overflow-y-auto">
-            {messages.map((message) => (
-              <li key={message.id}>
-                <p className="text-sm font-medium">{message.identity.name}</p>
-                <p className="text-sm leading-relaxed">{message.body}</p>
-              </li>
-            ))}
-            {messages.length === 0 ? <li className="text-sm text-muted-foreground">No one has spoken. Silence is welcome.</li> : null}
-          </ul>
-          {viewerId ? (
-            <form
-              className="mt-3 flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void send();
-              }}
-            >
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} placeholder="A short word, if you want one" className="h-11 min-w-0 flex-1 rounded-full border border-input bg-card px-3 text-sm" />
-              <Button type="submit" className="h-11 rounded-full">Send</Button>
-            </form>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">Enter to sit in the chat. You can still follow the reading.</p>
-          )}
-        </section>
-      </aside>
+      <section className="ios-card mt-3 p-3">
+        <h2 className="px-1 text-[15px] font-semibold">Chat</h2>
+        <ul className="mt-2 grid max-h-64 gap-2 overflow-y-auto">
+          {messages.map((message) => (
+            <li key={message.id}>
+              <p className="text-[13px] font-semibold">{message.identity.name}</p>
+              <p className="text-[15px] leading-[1.35]">{message.body}</p>
+            </li>
+          ))}
+        </ul>
+        {viewerId ? (
+          <form
+            className="mt-3 flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send();
+            }}
+          >
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} placeholder="A short word" className="h-10 min-w-0 flex-1 rounded-[12px] bg-[#F2F2F7] px-3 text-[15px]" />
+            <Button type="submit" className="h-10 rounded-[12px] bg-[#007AFF]">Send</Button>
+          </form>
+        ) : (
+          <p className="mt-2 text-[13px] text-[#8E8E93]">Sign in to chat.</p>
+        )}
+      </section>
     </div>
   );
 }

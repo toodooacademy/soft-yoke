@@ -23,10 +23,8 @@ export default async function SessionsPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-4xl">Listen together</h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">
-        Scheduled and open rooms where people follow the same line of a passage. A soft tone is optional. The voice, if you want it, is on your device.
-      </p>
+      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Listen</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">Shared readings. Same line for everyone.</p>
       {invites.length > 0 ? (
         <section className="mt-5 grid gap-2">
           {invites.map((invite) => {

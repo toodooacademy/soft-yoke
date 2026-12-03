@@ -10,6 +10,7 @@ export const identitySelect = {
   shareRealName: true,
   isAdmin: true,
   supportPoints: true,
+  email: true,
 } as const;
 
 export type IdentityUser = {
@@ -22,6 +23,7 @@ export type IdentityUser = {
   region: string | null;
   timezone: string | null;
   shareRealName: boolean;
+  email?: string | null;
 };
 
 export type Identity = {
@@ -33,6 +35,7 @@ export type Identity = {
   far: boolean;
   there: string | null;
   avatarSeed: string;
+  example: boolean;
 };
 
 export function flagEmoji(code: string | null | undefined) {
@@ -82,5 +85,6 @@ export function presentUser(
     far,
     there: partOfDay(user.timezone),
     avatarSeed: user.avatarSeed || user.alias,
+    example: Boolean(user.email?.endsWith("@carrytogether.app")),
   };
 }

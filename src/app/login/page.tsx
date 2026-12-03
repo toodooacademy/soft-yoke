@@ -21,10 +21,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
-        <h1 className="font-heading text-4xl">Come in quietly</h1>
-        <p className="mt-2 text-muted-foreground">
-          Use an email and password, or step in as one of the demo people. Each of them is seen under a quiet name.
-        </p>
+        <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Sign in</h1>
+        <p className="mt-2 text-[15px] text-[#8E8E93]">Demo password demo1234.</p>
       </div>
       {ordered.length > 0 ? (
         <section>

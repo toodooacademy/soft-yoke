@@ -40,7 +40,7 @@ export function ReactionBar({
   }
 
   return (
-    <div className={`flex flex-wrap gap-1.5 ${pending ? "opacity-80" : ""}`}>
+    <div className={`flex items-center gap-1 ${pending ? "opacity-70" : ""}`}>
       {reactions.map((emoji) => {
         const selected = localMine === emoji;
         const count = localCounts[emoji] ?? 0;
@@ -49,14 +49,12 @@ export function ReactionBar({
             key={emoji}
             type="button"
             onClick={() => choose(emoji)}
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition ${
-              selected ? "border-primary bg-primary/10" : "border-transparent bg-secondary hover:border-border"
-            } ${compact ? "text-xs" : ""}`}
+            className={`inline-flex items-center gap-0.5 rounded-full px-1 py-0.5 ${selected ? "bg-[#007AFF]/10" : ""} ${compact ? "text-[14px]" : "text-[16px]"}`}
             aria-pressed={selected}
             aria-label={`React with ${emoji}`}
           >
             <span>{emoji}</span>
-            {count > 0 ? <span className="text-muted-foreground">{count}</span> : null}
+            {count > 0 ? <span className="text-[10px] text-[#8E8E93]">{count}</span> : null}
           </button>
         );
       })}

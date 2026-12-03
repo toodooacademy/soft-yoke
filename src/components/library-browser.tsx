@@ -23,24 +23,24 @@ export function LibraryBrowser({
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a word or a reference" className="h-11 bg-card sm:max-w-sm" />
-        <p className="text-sm text-muted-foreground">{shown.length} passages</p>
+        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-[12px] border-0 bg-white" />
+        <p className="text-[13px] text-[#8E8E93]">{shown.length}</p>
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-        <button type="button" onClick={() => setTag(null)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${tag === null ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+        <button type="button" onClick={() => setTag(null)} className={`shrink-0 rounded-full px-3 py-1 text-[13px] ${tag === null ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E]"}`}>
           All
         </button>
         {tags.map((item) => (
-          <button key={item.slug} type="button" onClick={() => setTag(item.slug)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${tag === item.slug ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+          <button key={item.slug} type="button" onClick={() => setTag(item.slug)} className={`shrink-0 rounded-full px-3 py-1 text-[13px] ${tag === item.slug ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E]"}`}>
             {item.label}
           </button>
         ))}
       </div>
       <div className="mt-5 grid gap-3">
         {shown.map((passage) => (
-          <article key={passage.id} className="paper rounded-3xl p-4">
-            <p className="text-xs tracking-wide text-primary uppercase">{passage.reference}</p>
-            <p className="mt-2 leading-relaxed">{passage.text}</p>
+          <article key={passage.id} className="ios-card p-4">
+            <p className="text-[12px] font-semibold text-[#007AFF]">{passage.reference}</p>
+            <p className="mt-1 text-[15px] leading-[1.35]">{passage.text}</p>
             <p className="mt-2 text-xs text-muted-foreground">
               {passage.tags.map((slug) => tags.find((item) => item.slug === slug)?.label ?? slug).join(" · ")}
             </p>

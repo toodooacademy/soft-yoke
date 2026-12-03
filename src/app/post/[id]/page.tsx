@@ -3,17 +3,16 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { identitySelect, presentUser } from "@/lib/identity";
-import { reactions, replyKinds, quickReplies } from "@/config/tags";
+import { reactions } from "@/config/tags";
 import { ago } from "@/lib/format";
 import { needsCare } from "@/lib/crisis";
 import { suggestPassages } from "@/lib/passages";
 import { appreciateReply } from "@/actions/replies";
-import { GentleAvatar, PlaceLine } from "@/components/identity";
+import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
 import { ReplyDesk } from "@/components/reply-desk";
 import { CrisisNote } from "@/components/crisis-note";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const kindLabel: Record<string, string> = {
@@ -72,22 +71,25 @@ export default async function PostPage({
 
   return (
     <article>
-      {query.reported ? <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 text-sm">A caretaker will see this. Thank you for saying so.</p> : null}
-      {post.hidden ? <p className="mb-4 rounded-2xl bg-accent px-4 py-3 text-sm">Caretakers have set this note aside. It is hidden from the feed.</p> : null}
-      <div className="paper rounded-3xl p-5">
-        <div className="flex gap-3">
-          <GentleAvatar seed={identity.avatarSeed} size={48} />
+      {query.reported ? <p className="mb-3 text-[13px] text-[#8E8E93]">Sent to caretakers.</p> : null}
+      {post.hidden ? <p className="mb-3 text-[13px] text-[#8E8E93]">Hidden from the feed.</p> : null}
+      <div className="ios-card p-4">
+        <div className="flex items-center gap-2.5">
+          <GentleAvatar seed={identity.avatarSeed} name={identity.name} size={36} />
           <div>
-            <h1 className="font-heading text-3xl leading-tight">{identity.name}</h1>
-            <PlaceLine identity={identity} />
-            <p className="text-xs text-muted-foreground">{ago(post.createdAt)}{identity.aliasMode ? " · sharing under a quiet name" : ""}</p>
+            <h1 className="flex items-center gap-1.5 text-[15px] font-semibold">
+              {identity.name}
+              {identity.example ? <ExampleBadge /> : null}
+            </h1>
+            <PlaceLine identity={identity} compact />
+            <p className="text-[12px] text-[#8E8E93]">{ago(post.createdAt)}</p>
           </div>
         </div>
-        <p className="mt-5 text-lg leading-relaxed">{post.summary}</p>
-        {post.details ? <p className="mt-4 leading-relaxed whitespace-pre-wrap text-foreground/90">{post.details}</p> : null}
-        <div className="mt-4 flex flex-wrap gap-2">
+        <p className="mt-3 text-[15px] leading-[1.35]">{post.summary}</p>
+        {post.details ? <p className="mt-3 text-[15px] leading-[1.35] whitespace-pre-wrap text-[#1C1C1E]">{post.details}</p> : null}
+        <div className="mt-3 flex flex-wrap gap-1">
           {post.tags.map((tag) => (
-            <Badge key={tag.tagSlug} variant="secondary">{tag.tag.label}</Badge>
+            <span key={tag.tagSlug} className="rounded-[8px] bg-[#F2F2F7] px-1.5 py-0.5 text-[11px] text-[#6C6C70]">{tag.tag.label}</span>
           ))}
         </div>
         {care ? <div className="mt-4"><CrisisNote /></div> : null}
@@ -95,40 +97,40 @@ export default async function PostPage({
           {viewer ? (
             <ReactionBar targetType="post" targetId={post.id} counts={counts} mine={postReactions.find((reaction) => reaction.userId === viewer.id)?.emoji ?? null} />
           ) : (
-            <Link href="/login" className="text-sm text-primary">Enter to react</Link>
+            <Link href="/login" className="text-[13px] text-[#007AFF]">Sign in</Link>
           )}
           {viewer ? <ReportDialog targetType="post" targetId={post.id} /> : null}
         </div>
       </div>
-      <section className="mt-6 grid gap-3">
-        <h2 className="font-heading text-2xl">Replies</h2>
-        {post.replies.length === 0 ? <p className="text-muted-foreground">No replies yet. There is no hurry.</p> : null}
+      <section className="ios-card mt-3 overflow-hidden">
+        <h2 className="px-4 pt-3 text-[15px] font-semibold">Replies</h2>
+        {post.replies.length === 0 ? <p className="px-4 py-3 text-[13px] text-[#8E8E93]">No replies yet.</p> : null}
         {post.replies.map((reply) => {
           const who = presentUser(reply.author, { forceAlias: reply.anonymous, viewerRegion: viewer?.region });
           const replyReactions = reactionRows.filter((reaction) => reaction.targetType === "reply" && reaction.targetId === reply.id);
           const replyCounts = Object.fromEntries(reactions.map((emoji) => [emoji, replyReactions.filter((reaction) => reaction.emoji === emoji).length]));
           const thanked = reply.appreciations.some((item) => item.fromUserId === post.authorId);
           return (
-            <div key={reply.id} id={`reply-${reply.id}`} className="paper rounded-3xl p-4">
+            <div key={reply.id} id={`reply-${reply.id}`} className="border-t border-[rgba(60,60,67,0.12)] px-4 py-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex gap-3">
-                  <GentleAvatar seed={who.avatarSeed} size={36} />
+                <div className="flex gap-2.5">
+                  <GentleAvatar seed={who.avatarSeed} name={who.name} size={28} />
                   <div>
-                    <p className="font-medium">{who.name}</p>
-                    <PlaceLine identity={who} />
+                    <p className="flex items-center gap-1.5 text-[15px] font-semibold">{who.name}{who.example ? <ExampleBadge /> : null}</p>
+                    <PlaceLine identity={who} compact />
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{kindLabel[reply.kind] ?? "Reply"} · {ago(reply.createdAt)}</p>
+                <p className="text-[11px] text-[#8E8E93]">{kindLabel[reply.kind] ?? "Reply"}</p>
               </div>
-              <p className="mt-3 leading-relaxed whitespace-pre-wrap">{reply.body}</p>
-              {reply.passage ? <p className="mt-2 text-sm text-primary">{reply.passage.reference}</p> : null}
+              <p className="mt-2 text-[15px] leading-[1.35] whitespace-pre-wrap">{reply.body}</p>
+              {reply.passage ? <p className="mt-1 text-[13px] text-[#007AFF]">{reply.passage.reference}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {viewer ? (
                   <ReactionBar targetType="reply" targetId={reply.id} counts={replyCounts} mine={replyReactions.find((reaction) => reaction.userId === viewer.id)?.emoji ?? null} compact />
                 ) : null}
                 {viewer?.id === post.authorId && viewer.id !== reply.authorId ? (
                   thanked ? (
-                    <span className="text-sm text-primary">You said this helped</span>
+                    <span className="text-[13px] text-[#34C759]">This helped</span>
                   ) : (
                     <form action={appreciateReply}>
                       <input type="hidden" name="replyId" value={reply.id} />
@@ -145,13 +147,10 @@ export default async function PostPage({
       {viewer ? (
         <ReplyDesk postId={post.id} alias={viewer.alias} passages={passages} />
       ) : (
-        <p className="mt-6 text-muted-foreground">
-          <Link href="/login" className="text-primary">Enter</Link> to reply. Suggested passages are waiting on the other side: {passages.map((passage) => passage.reference).join(", ")}.
+        <p className="mt-4 text-[13px] text-[#8E8E93]">
+          <Link href="/login" className="text-[#007AFF]">Sign in</Link> to reply.
         </p>
       )}
-      <p className="mt-6 text-xs text-muted-foreground">
-        Reply kinds: {replyKinds.map((item) => item.label).join(", ")}. Quiet words include {quickReplies.slice(0, 3).join(", ")}.
-      </p>
     </article>
   );
 }

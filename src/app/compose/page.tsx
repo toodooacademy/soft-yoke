@@ -8,10 +8,8 @@ export default async function ComposePage({ searchParams }: { searchParams: Prom
   const query = await searchParams;
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-heading text-4xl">What are you carrying?</h1>
-      <p className="mt-2 text-muted-foreground">
-        A short note is enough. A longer part is optional. You can share it under {viewer.alias}.
-      </p>
+      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">New note</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">As {viewer.alias}</p>
       {query.error ? <p className="mt-3 text-sm text-destructive">Please keep the short note within a few sentences.</p> : null}
       <div className="mt-5">
         <ComposeForm alias={viewer.alias} />

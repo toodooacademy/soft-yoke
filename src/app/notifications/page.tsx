@@ -18,8 +18,7 @@ export default async function NotificationsPage() {
     <div>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-4xl">Notes for you</h1>
-          <p className="mt-2 text-muted-foreground">Matches, replies, circle reminders, and invitations. Nothing here is urgent.</p>
+          <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">Notes</h1>
         </div>
         {notes.some((note) => !note.read) ? (
           <form action={markNotificationsRead}>

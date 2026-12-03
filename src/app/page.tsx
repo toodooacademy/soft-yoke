@@ -1,15 +1,19 @@
 import Link from "next/link";
+import { CloudRain, HeartPulse, Moon, Users, Wind } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { identitySelect, greeting, presentUser } from "@/lib/identity";
-import { tags } from "@/config/tags";
-import { reactions } from "@/config/tags";
-import { ago } from "@/lib/format";
-import { levelFor } from "@/lib/ranking";
-import { PlaceLine } from "@/components/identity";
-import { GentleAvatar } from "@/components/identity";
+import { tags, reactions } from "@/config/tags";
+import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
-import { Badge } from "@/components/ui/badge";
+
+const iconTags = [
+  { slug: "grief", label: "Grief", icon: CloudRain },
+  { slug: "anxiety", label: "Anxiety", icon: Wind },
+  { slug: "family", label: "Family", icon: Users },
+  { slug: "health", label: "Health", icon: HeartPulse },
+  { slug: "loneliness", label: "Lonely", icon: Moon },
+];
 
 export default async function FeedPage({
   searchParams,
@@ -38,88 +42,83 @@ export default async function FeedPage({
         where: { targetType: "post", targetId: { in: posts.map((item) => item.id) } },
       })
     : [];
-  const hello = viewer ? `${greeting(viewer.timezone)}, ${presentUser(viewer).name}.` : "A quiet room is open.";
+  const who = viewer ? presentUser(viewer).name : "friend";
+  const hello = viewer ? greeting(viewer.timezone) : "Hello";
+  const moreTags = tags.filter((item) => !iconTags.some((icon) => icon.slug === item.slug));
 
   return (
     <div>
-      <section className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-4xl">{hello}</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">
-            Help can come from anywhere in the world. Names here are quiet names. Regions are shown. Cities are not.
-          </p>
-        </div>
-        <Link href={viewer ? "/compose" : "/login"} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm text-primary-foreground">
-          Share what you are carrying
-        </Link>
-      </section>
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        <Link href={needs ? "/?sort=needs" : "/"} className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${!tag ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
-          All
-        </Link>
-        {tags.map((item) => (
-          <Link key={item.slug} href={`/?tag=${item.slug}${needs ? "&sort=needs" : ""}`} className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${tag === item.slug ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+      <h1 className="font-display text-[34px] leading-[1.02] font-bold tracking-[-0.045em] whitespace-pre-line">
+        {`${hello},\n${who}.`}
+      </h1>
+      <div className="mt-4 grid grid-cols-5 gap-2">
+        {iconTags.map((item) => {
+          const Icon = item.icon;
+          const on = tag === item.slug;
+          return (
+            <Link
+              key={item.slug}
+              href={on ? (needs ? "/?sort=needs" : "/") : `/?tag=${item.slug}${needs ? "&sort=needs" : ""}`}
+              className="flex h-[74px] flex-col items-center justify-center gap-1 rounded-[16px] bg-white shadow-[0_1px_0_rgba(0,0,0,.04)]"
+            >
+              <Icon size={22} strokeWidth={1.75} color={on ? "#007AFF" : "#1C1C1E"} />
+              <span className="text-[10px] text-[#6C6C70]">{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex flex-nowrap gap-3 overflow-x-auto text-[13px] whitespace-nowrap">
+        <Link href={tag ? `/?tag=${tag}` : "/"} className={needs ? "text-[#8E8E93]" : "text-[#007AFF]"}>Newest</Link>
+        <Link href={`/?sort=needs${tag ? `&tag=${tag}` : ""}`} className={needs ? "text-[#007AFF]" : "text-[#8E8E93]"}>Needs support</Link>
+        {moreTags.map((item) => (
+          <Link key={item.slug} href={`/?tag=${item.slug}${needs ? "&sort=needs" : ""}`} className={`shrink-0 ${tag === item.slug ? "text-[#007AFF]" : "text-[#8E8E93]"}`}>
             {item.label}
           </Link>
         ))}
       </div>
-      <div className="mt-3 flex gap-2 text-sm">
-        <Link href={tag ? `/?tag=${tag}` : "/"} className={!needs ? "text-foreground" : "text-muted-foreground"}>
-          Newest
-        </Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href={`/?sort=needs${tag ? `&tag=${tag}` : ""}`} className={needs ? "text-foreground" : "text-muted-foreground"}>
-          Needs support
-        </Link>
-      </div>
-      {needs ? <p className="mt-1 text-sm text-muted-foreground">Notes with few replies. A kind word would matter, whenever you have one.</p> : null}
-      <div className="mt-5 grid gap-4">
-        {posts.map((post) => {
+      <section className="ios-card mt-4 overflow-hidden">
+        {posts.length === 0 ? <p className="px-4 py-6 text-[15px] text-[#8E8E93]">No notes here.</p> : null}
+        {posts.map((post, index) => {
           const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
           const mineReactions = reactionRows.filter((reaction) => reaction.targetId === post.id);
           const counts = Object.fromEntries(reactions.map((emoji) => [emoji, mineReactions.filter((reaction) => reaction.emoji === emoji).length]));
           const mine = mineReactions.find((reaction) => reaction.userId === viewer?.id)?.emoji ?? null;
           return (
-            <article key={post.id} className="paper rounded-3xl p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex gap-3">
-                  <GentleAvatar seed={identity.avatarSeed} />
-                  <div>
+            <article key={post.id} className={`px-4 py-3.5 ${index > 0 ? "border-t border-[rgba(60,60,67,0.12)]" : ""}`}>
+              <div className="flex items-center gap-2.5">
+                <GentleAvatar seed={identity.avatarSeed} name={identity.name} size={36} />
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5">
                     {post.anonymous ? (
-                      <p className="font-medium">{identity.name}</p>
+                      <span className="text-[15px] font-semibold">{identity.name}</span>
                     ) : (
-                      <Link href={`/profile/${post.authorId}`} className="font-medium hover:text-primary">{identity.name}</Link>
+                      <Link href={`/profile/${post.authorId}`} className="text-[15px] font-semibold">{identity.name}</Link>
                     )}
-                    <PlaceLine identity={identity} />
-                    <p className="text-xs text-muted-foreground">{ago(post.createdAt)} · {levelFor(post.author.supportPoints).name}</p>
-                  </div>
+                    {identity.example ? <ExampleBadge /> : null}
+                  </p>
+                  <PlaceLine identity={identity} compact />
                 </div>
-                {identity.aliasMode ? <span className="text-xs text-muted-foreground">Quiet name</span> : null}
               </div>
-              <Link href={`/post/${post.id}`} className="mt-3 block text-lg leading-relaxed hover:text-primary">
+              <Link href={`/post/${post.id}`} className="mt-2 block text-[15px] leading-[1.35]">
                 {post.summary}
               </Link>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {post.tags.map((item) => (
-                  <Badge key={item.tagSlug} variant="secondary">{item.tag.label}</Badge>
-                ))}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                {viewer ? <ReactionBar targetType="post" targetId={post.id} counts={counts} mine={mine} compact /> : <p className="text-sm text-muted-foreground">Enter to leave a quiet reaction.</p>}
-                <Link href={`/post/${post.id}`} className="text-sm text-muted-foreground">
-                  {post._count.replies === 0 ? "No replies yet" : `${post._count.replies} ${post._count.replies === 1 ? "reply" : "replies"}`}
-                </Link>
+              <div className="mt-2.5 flex items-end justify-between gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {post.tags.map((item) => (
+                    <span key={item.tagSlug} className="rounded-[8px] bg-[#F2F2F7] px-1.5 py-0.5 text-[11px] text-[#6C6C70]">
+                      {item.tag.label}
+                    </span>
+                  ))}
+                  <Link href={`/post/${post.id}`} className="self-center text-[11px] text-[#8E8E93]">
+                    {post._count.replies === 0 ? "No replies" : `${post._count.replies}`}
+                  </Link>
+                </div>
+                {viewer ? <ReactionBar targetType="post" targetId={post.id} counts={counts} mine={mine} compact /> : null}
               </div>
             </article>
           );
         })}
-        {posts.length === 0 ? (
-          <div className="paper rounded-3xl p-6">
-            <h2 className="font-heading text-2xl">Nothing in this corner yet</h2>
-            <p className="mt-2 text-muted-foreground">You can choose another situation, or set down the first note.</p>
-          </div>
-        ) : null}
-      </div>
+      </section>
     </div>
   );
 }

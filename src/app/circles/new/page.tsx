@@ -13,8 +13,8 @@ export default async function NewCirclePage({ searchParams }: { searchParams: Pr
   const query = await searchParams;
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="font-heading text-4xl">Begin a circle</h1>
-      <p className="mt-2 text-muted-foreground">It can start with you. Others may join until there are about a dozen. Everyone appears under a quiet name.</p>
+      <h1 className="font-display text-[32px] leading-none font-bold tracking-[-0.04em]">New circle</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">5–12 people. Quiet names.</p>
       <form action={createCircle} className="paper mt-5 grid gap-4 rounded-3xl p-5">
         <div>
           <Label htmlFor="name">Name</Label>

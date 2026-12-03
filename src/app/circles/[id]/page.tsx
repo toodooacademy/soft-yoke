@@ -69,71 +69,70 @@ export default async function CirclePage({
   const nudge = waiting.find((item) => item.userId !== viewer?.id) ?? null;
   const nudgeIdentity = nudge ? presentUser(nudge.user, { forceAlias: true, viewerRegion: viewer?.region }) : null;
 
+  const openGoal = group.goals.find((goal) => {
+    if (!viewer || goal.userId !== viewer.id) return false;
+    const cadence = (goal.cadence === "weekly" ? "weekly" : "daily") as Cadence;
+    return !goal.checkIns.some((check) => check.periodKey === currentPeriod(cadence));
+  });
+
   return (
-    <div className="grid gap-5">
-      {query.welcome ? <p className="rounded-2xl bg-secondary px-4 py-3 text-sm">Welcome back. Today counts. The days in between are not a verdict.</p> : null}
-      {query.noted ? <p className="rounded-2xl bg-secondary px-4 py-3 text-sm">You already set a note down for this stretch. That is enough.</p> : null}
-      {query.error === "full" ? <p className="rounded-2xl bg-accent px-4 py-3 text-sm">This circle is full enough to stay small. You could begin another.</p> : null}
-
-      <section className="paper rounded-3xl p-5">
-        <p className="text-sm text-primary">{group.tag.label} · {group.cadence} · anonymous circle</p>
-        <h1 className="mt-1 font-heading text-4xl">{group.name}</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{group.intention}</p>
-        <p className="mt-2 text-sm text-muted-foreground">{group.members.length} people, from more than one part of the world. No one here sees a real name or a city.</p>
-        <ul className="mt-4 flex flex-wrap gap-3">
-          {group.members.map((item) => {
-            const person = presentUser(item.user, { forceAlias: true, viewerRegion: viewer?.region });
-            return (
-              <li key={item.userId}>
-                <Link href={`/profile/${item.userId}`} className="flex items-center gap-2 rounded-full bg-secondary py-1 pr-3 pl-1 text-sm">
-                  <GentleAvatar seed={person.avatarSeed} size={28} />
-                  {person.flag} {person.name}{person.far ? " · far" : ""}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {live ? (
-            <Link href={`/sessions/${live.id}`} className="inline-flex h-11 items-center rounded-full bg-primary px-4 text-sm text-primary-foreground">
-              The circle is listening
+    <div className="pb-16">
+      <div className="frost sticky top-0 z-30 -mx-4 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-4">
+        <Link href="/circles" className="text-[17px] text-[#007AFF]">‹ Circles</Link>
+        <span className="text-[15px] text-[#8E8E93]">Anonymous</span>
+      </div>
+      {query.welcome ? <p className="encourage mb-3 text-[15px] font-medium">Welcome back. Today counts.</p> : null}
+      {query.noted ? <p className="mb-3 text-[13px] text-[#8E8E93]">Already checked in.</p> : null}
+      {query.error === "full" ? <p className="mb-3 text-[13px] text-[#8E8E93]">This circle is full.</p> : null}
+      <p className="text-[11px] font-semibold tracking-[0.08em] text-[#8E8E93]">ACCOUNTABILITY · {group.cadence.toUpperCase()}</p>
+      <h1 className="font-display mt-1 text-[32px] leading-none font-bold tracking-[-0.04em]">{group.name}</h1>
+      <p className="mt-2 text-[15px] text-[#8E8E93]">A quiet circle. Missing a day is not a verdict.</p>
+      <div className="mt-4 flex">
+        {group.members.map((item, index) => {
+          const person = presentUser(item.user, { forceAlias: true, viewerRegion: viewer?.region });
+          return (
+            <Link key={item.userId} href={`/profile/${item.userId}`} className="relative" style={{ marginLeft: index ? -10 : 0, zIndex: group.members.length - index }}>
+              <GentleAvatar seed={person.avatarSeed} name={person.name} size={36} ring />
             </Link>
-          ) : member ? (
-            <form action={startCircleReading}>
-              <input type="hidden" name="groupId" value={group.id} />
-              <Button type="submit" className="h-11 rounded-full">Listen together</Button>
-            </form>
-          ) : null}
-          {!member && viewer && group.members.length < 12 ? (
-            <form action={joinCircle}>
-              <input type="hidden" name="groupId" value={group.id} />
-              <Button type="submit" variant="secondary" className="h-11 rounded-full">Join under your quiet name</Button>
-            </form>
-          ) : null}
-        </div>
-      </section>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex gap-2">
+        {live ? (
+          <Link href={`/sessions/${live.id}`} className="inline-flex h-9 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">Listening</Link>
+        ) : member ? (
+          <form action={startCircleReading}>
+            <input type="hidden" name="groupId" value={group.id} />
+            <Button type="submit" className="h-9 rounded-full bg-[#007AFF]">Listen together</Button>
+          </form>
+        ) : null}
+        {!member && viewer && group.members.length < 12 ? (
+          <form action={joinCircle}>
+            <input type="hidden" name="groupId" value={group.id} />
+            <Button type="submit" className="h-9 rounded-full bg-[#007AFF]">Join</Button>
+          </form>
+        ) : null}
+      </div>
 
-      {member && partnerIdentity ? (
-        <section className="paper rounded-3xl p-5">
-          <h2 className="font-heading text-2xl">Your accountability partner</h2>
-          <div className="mt-3 flex items-center gap-3">
-            <GentleAvatar seed={partnerIdentity.avatarSeed} size={48} />
-            <div>
-              <p className="font-medium">{partnerIdentity.name}</p>
-              <PlaceLine identity={partnerIdentity} />
+      {member ? (
+        <section className="ios-card mt-4 p-4">
+          <h2 className="text-[15px] font-semibold">Accountability partner</h2>
+          {partnerIdentity ? (
+            <div className="mt-3 flex items-center gap-3">
+              <GentleAvatar seed={partnerIdentity.avatarSeed} name={partnerIdentity.name} size={36} />
+              <div>
+                <p className="text-[15px] font-semibold">{partnerIdentity.name}</p>
+                <PlaceLine identity={partnerIdentity} compact />
+              </div>
             </div>
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">You can encourage each other. Missing a day is not a falling away.</p>
-        </section>
-      ) : member ? (
-        <section className="paper rounded-3xl p-5">
-          <h2 className="font-heading text-2xl">A partner, when there is one</h2>
-          <p className="mt-2 text-sm text-muted-foreground">A partner appears when someone else in the circle is also unpaired. There is no need to ask.</p>
+          ) : (
+            <p className="mt-2 text-[13px] text-[#8E8E93]">A partner appears when someone else is unpaired.</p>
+          )}
         </section>
       ) : null}
 
-      <section className="grid gap-3">
-        <h2 className="font-heading text-2xl">Goals and check-ins</h2>
+      <section className="ios-card mt-3 overflow-hidden">
+        <h2 className="px-4 pt-4 text-[15px] font-semibold">Goals and check-ins</h2>
         {group.goals.map((goal) => {
           const cadence = (goal.cadence === "weekly" ? "weekly" : "daily") as Cadence;
           const period = currentPeriod(cadence);
@@ -143,61 +142,44 @@ export default async function CirclePage({
           const latest = [...goal.checkIns].sort((a, b) => b.periodKey.localeCompare(a.periodKey))[0];
           const mine = viewer?.id === goal.userId;
           return (
-            <article key={goal.id} className="paper rounded-3xl p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm text-muted-foreground">{who.flag} {who.name}{who.far ? " · from far away" : ""}</p>
-                  <h3 className="font-heading text-2xl">{goal.title}</h3>
-                  <p className={`mt-1 text-sm ${streak.tone === "welcome" ? "text-primary" : "text-muted-foreground"}`}>{streak.label}</p>
-                </div>
-                <p className="text-xs text-muted-foreground">{cadence}</p>
-              </div>
+            <article key={goal.id} className="border-t border-[rgba(60,60,67,0.12)] px-4 py-3">
+              <p className="text-[12px] text-[#8E8E93]">{who.name}{who.far ? " · far away" : ""}</p>
+              <h3 className="text-[17px] font-semibold" style={{ fontWeight: 650 }}>{goal.title}</h3>
+              <p className={`text-[13px] ${streak.tone === "welcome" || streak.tone === "steady" ? "encourage" : "text-[#8E8E93]"}`}>{streak.label}</p>
               {latest ? (
-                <p className="mt-3 text-sm leading-relaxed">
-                  <span className="text-muted-foreground">{latest.mood} · {doings.find((item) => item.id === latest.doing)?.label ?? latest.doing}. </span>
-                  {latest.note}
-                  {latest.welcomed ? " Welcome back." : ""}
-                </p>
+                <p className="mt-1 text-[13px] text-[#8E8E93]">{latest.note}</p>
               ) : (
-                <p className="mt-3 text-sm text-muted-foreground">No note yet. Whenever they are ready.</p>
+                <p className="mt-1 text-[13px] text-[#8E8E93]">No note yet.</p>
               )}
               {mine && !today ? (
-                <form action={checkIn} className="mt-4 grid gap-3 rounded-2xl bg-secondary/50 p-3">
+                <form id={goal.id === openGoal?.id ? "circle-checkin" : undefined} action={checkIn} className="mt-3 grid gap-2">
                   <input type="hidden" name="goalId" value={goal.id} />
-                  <p className="text-sm">How are you doing in this stretch?</p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {moods.map((mood) => (
-                      <label key={mood} className="rounded-full bg-card px-3 py-1.5 text-sm">
+                      <label key={mood} className="rounded-full bg-[#F2F2F7] px-2.5 py-1 text-[13px]">
                         <input type="radio" name="mood" value={mood} required className="mr-1" />
                         {mood}
                       </label>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {doings.map((doing) => (
-                      <label key={doing.id} className="rounded-full bg-card px-3 py-1.5 text-sm">
+                      <label key={doing.id} className="rounded-full bg-[#F2F2F7] px-2.5 py-1 text-[13px]">
                         <input type="radio" name="doing" value={doing.id} required className="mr-1" />
                         {doing.label}
                       </label>
                     ))}
                   </div>
-                  <textarea name="note" maxLength={400} placeholder="A short note, if you want one" className="min-h-20 rounded-2xl border border-input bg-card px-3 py-2 text-sm" />
-                  <Button type="submit" className="h-11 w-fit rounded-full">Set this down</Button>
+                  <textarea name="note" maxLength={400} placeholder="A short note" className="min-h-16 rounded-[12px] bg-[#F2F2F7] px-3 py-2 text-[15px]" />
                 </form>
               ) : null}
-              {mine && today ? <p className="mt-3 text-sm text-primary">You have already checked in. That is enough for now.</p> : null}
             </article>
           );
         })}
       </section>
 
       {member && nudgeIdentity ? (
-        <section className="rounded-3xl border border-primary/20 bg-secondary/40 p-4">
-          <h2 className="font-heading text-xl">A gentle opening</h2>
-          <p className="mt-1 text-sm">
-            {nudgeIdentity.name} has not set a note down yet. If you have a kind word or a passage, it can wait here for them. Nothing is required of them.
-          </p>
-        </section>
+        <p className="mt-3 text-[13px] text-[#6C6C70]">{nudgeIdentity.name} has no note yet. A kind word can wait for them.</p>
       ) : null}
 
       {member ? (
@@ -208,30 +190,29 @@ export default async function CirclePage({
             passages={passages}
             about={nudgeIdentity && nudge ? { userId: nudge.userId, name: nudgeIdentity.name } : null}
           />
-          <section className="paper rounded-3xl p-5">
-            <h2 className="font-heading text-2xl">Add a goal</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Something small enough to return to. Examples live in the circle already: a sober stretch, a daily prayer, a morning walk.</p>
-            <form action={createGoal} className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <input type="hidden" name="groupId" value={group.id} />
-              <Input name="title" required minLength={3} maxLength={80} placeholder="Pray daily" className="h-11" />
-              <select name="cadence" defaultValue={group.cadence} className="h-11 rounded-xl border border-input bg-card px-3 text-sm">
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-              </select>
-              <Button type="submit" className="h-11 rounded-full">Add</Button>
-            </form>
-            {query.error === "goals" ? <p className="mt-2 text-sm text-muted-foreground">Four active goals is already a lot. You can rest with the ones you have.</p> : null}
-          </section>
-          <form action={leaveCircle}>
+          <form action={createGoal} className="mt-3 flex gap-2">
             <input type="hidden" name="groupId" value={group.id} />
-            <button type="submit" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Step back from this circle</button>
+            <Input name="title" required minLength={3} maxLength={80} placeholder="New goal" className="h-11 bg-white" />
+            <select name="cadence" defaultValue={group.cadence} className="h-11 rounded-[12px] bg-white px-2 text-[15px]">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+            <Button type="submit" className="h-11 rounded-[12px] bg-[#007AFF]">Add</Button>
+          </form>
+          {query.error === "goals" ? <p className="mt-2 text-[13px] text-[#8E8E93]">Four goals is enough.</p> : null}
+          <form action={leaveCircle} className="mt-4">
+            <input type="hidden" name="groupId" value={group.id} />
+            <button type="submit" className="text-[13px] text-[#8E8E93]">Leave circle</button>
           </form>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Check-ins, the partner pairing, and the conversation are inside the circle. {tagBySlug(group.tagSlug)?.description}
-        </p>
+        <p className="mt-4 text-[13px] text-[#8E8E93]">Join to see check-ins. {tagBySlug(group.tagSlug)?.label}</p>
       )}
+      {member && openGoal ? (
+        <button form="circle-checkin" type="submit" className="mt-4 h-11 w-full rounded-[12px] bg-[#007AFF] text-[17px] font-semibold text-white">
+          Check in
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -1,7 +1,25 @@
 import type { ReactNode } from "react";
 import type { Identity } from "@/lib/identity";
 
-const palette = ["#5f7d6a", "#c47b5a", "#b08968", "#6e8b74", "#8d6a7a", "#4f6d7a", "#a98467", "#7d6b4f"];
+const named: Record<string, [string, string]> = {
+  "still water": ["#7BA3C9", "#4E6F8F"],
+  "quiet harbor": ["#E0B56A", "#C0843A"],
+  "soft lantern": ["#C9A0B4", "#8E5E74"],
+  "patient cedar": ["#8FBF9A", "#4F7A5C"],
+  "warm hearth": ["#D9B48A", "#A0724A"],
+  "clear morning": ["#8FB8C9", "#4A7384"],
+  "kept light": ["#A9B87A", "#6A7548"],
+};
+
+const fallback: Array<[string, string]> = [
+  ["#7BA3C9", "#4E6F8F"],
+  ["#E0B56A", "#C0843A"],
+  ["#C9A0B4", "#8E5E74"],
+  ["#8FBF9A", "#4F7A5C"],
+  ["#D9B48A", "#A0724A"],
+  ["#8FB8C9", "#4A7384"],
+  ["#A9B87A", "#6A7548"],
+];
 
 function hash(seed: string) {
   let value = 0;
@@ -9,28 +27,60 @@ function hash(seed: string) {
   return value;
 }
 
-export function GentleAvatar({ seed, size = 40 }: { seed: string; size?: number }) {
-  const value = hash(seed || "quiet");
-  const c1 = palette[value % palette.length];
-  const c2 = palette[(value >> 3) % palette.length];
-  const c3 = palette[(value >> 6) % palette.length];
+export function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export function GentleAvatar({
+  seed,
+  name,
+  size = 36,
+  ring = false,
+}: {
+  seed: string;
+  name?: string;
+  size?: number;
+  ring?: boolean;
+}) {
+  const label = name || seed;
+  const pair = named[label.toLowerCase()] ?? fallback[hash(label) % fallback.length];
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0 rounded-full">
-      <circle cx="32" cy="32" r="32" fill={c1} />
-      <circle cx="26" cy="28" r="12" fill={c2} opacity="0.92" />
-      <circle cx="40" cy="36" r="14" fill={c3} opacity="0.88" />
-      <circle cx="32" cy="18" r="4" fill="#fff8ee" opacity="0.85" />
-    </svg>
+    <span
+      aria-hidden
+      className="inline-grid shrink-0 place-items-center rounded-full font-semibold text-white"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(10, Math.round(size * 0.34)),
+        backgroundImage: `linear-gradient(160deg, ${pair[0]}, ${pair[1]})`,
+        boxShadow: ring ? "0 0 0 2px #F2F2F7" : undefined,
+      }}
+    >
+      {initials(label)}
+    </span>
   );
 }
 
-export function PlaceLine({ identity, className = "" }: { identity: Identity; className?: string }) {
+export function ExampleBadge() {
   return (
-    <p className={`text-sm text-muted-foreground ${className}`}>
+    <span className="rounded-[5px] bg-[#F2F2F7] px-1.5 py-[1px] text-[10px] font-semibold tracking-[0.04em] text-[#8E8E93]">
+      EXAMPLE
+    </span>
+  );
+}
+
+export function PlaceLine({ identity, compact = false }: { identity: Identity; compact?: boolean }) {
+  return (
+    <p className="text-[12px] leading-4 text-[#8E8E93]">
       {identity.flag ? <span className="mr-1">{identity.flag}</span> : null}
       {identity.region}
-      {identity.far ? " · from far away" : ""}
-      {identity.far && identity.there ? ` · ${identity.there} there` : ""}
+      {identity.far ? <span className="text-[#007AFF]"> from far away</span> : null}
+      {!compact && identity.far && identity.there ? <span> · {identity.there} there</span> : null}
     </p>
   );
 }
@@ -46,25 +96,19 @@ export function IdentityRow({
 }) {
   const body = (
     <span className="flex min-w-0 items-center gap-3">
-      <GentleAvatar seed={identity.avatarSeed} />
+      <GentleAvatar seed={identity.avatarSeed} name={identity.name} />
       <span className="min-w-0">
-        <span className="block truncate font-medium">{identity.name}</span>
-        <PlaceLine identity={identity} className="truncate" />
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-[15px] font-semibold">{identity.name}</span>
+          {identity.example ? <ExampleBadge /> : null}
+        </span>
+        <PlaceLine identity={identity} compact />
       </span>
     </span>
   );
   return (
     <div className="flex items-center justify-between gap-3">
-      {href ? (
-        <a href={href} className="min-w-0 hover:text-primary">
-          {body}
-        </a>
-      ) : (
-        body
-      )}
-      {identity.aliasMode ? (
-        <span className="hidden text-xs text-muted-foreground sm:inline">Quiet name</span>
-      ) : null}
+      {href ? <a href={href} className="min-w-0">{body}</a> : body}
       {trailing}
     </div>
   );
