@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { getCurrentUser, requireUser } from "@/lib/auth";
 import { presentUser } from "@/lib/identity";
 import { createNotification } from "@/lib/community";
 import { appConfig } from "@/config/app";
@@ -17,7 +17,7 @@ export async function prayForPost(formData: FormData) {
   const user = await requireUser();
   const postId = String(formData.get("postId") ?? "");
   const post = await prisma.post.findUnique({ where: { id: postId }, include: { author: true } });
-  if (!post || post.hidden || !post.prayerRequest) redirect("/");
+  if (!post || post.hidden) redirect("/");
   const existing = await prisma.prayer.findUnique({ where: { postId_userId: { postId, userId: user.id } } });
   if (existing) {
     await prisma.prayer.delete({ where: { id: existing.id } });
@@ -37,6 +37,34 @@ export async function prayForPost(formData: FormData) {
   }
   revalidatePath("/");
   revalidatePath(`/post/${post.id}`);
+}
+
+export async function togglePrayer(postId: string) {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false as const };
+  const post = await prisma.post.findUnique({ where: { id: postId }, include: { author: true } });
+  if (!post || post.hidden) return { ok: false as const };
+  const existing = await prisma.prayer.findUnique({ where: { postId_userId: { postId, userId: user.id } } });
+  if (existing) {
+    await prisma.prayer.delete({ where: { id: existing.id } });
+  } else {
+    await prisma.prayer.create({ data: { postId, userId: user.id } });
+    if (user.id !== post.authorId) {
+      const who = presentUser(user, { forceAlias: true, viewerRegion: post.author.region });
+      await createNotification({
+        userId: post.authorId,
+        kind: "prayer",
+        title: `${who.name} prayed for you`,
+        body: who.far ? "The prayer came from far away. Nothing else is asked of you." : "A quiet prayer was left on your note.",
+        href: `/post/${post.id}`,
+        dedupeKey: `prayer:${post.id}:${user.id}`,
+      });
+    }
+  }
+  const count = await prisma.prayer.count({ where: { postId } });
+  revalidatePath("/");
+  revalidatePath(`/post/${post.id}`);
+  return { ok: true as const, count, mine: !existing };
 }
 
 export async function markAnswered(formData: FormData) {
@@ -127,6 +155,8 @@ export async function shareJournalLine(formData: FormData) {
       authorId: user.id,
       summary: line,
       anonymous: true,
+      intent: entry.kind === "prayer" ? "prayer" : "journal",
+      prayerRequest: entry.kind === "prayer",
       tags: { create: [{ tagSlug: entry.kind === "prayer" ? "faith-doubts" : "loneliness" }] },
     },
   });
