@@ -346,6 +346,7 @@ async function main() {
     { key: "ruth-despair", post: "despair", author: "ruth", kind: "support", hours: 28, body: "Thank you for saying you are still here. I am glad you have a friend to call. I am not a crisis service. I can sit with you while you make that call." },
     { key: "kevin-despair", post: "despair", author: "kevin", kind: "support", hours: 27, body: "A caretaker is reading, and so are ordinary people. If the thoughts get louder, findahelpline.com can point you to local help. You do not owe us a performance of being fine." },
     { key: "samuel-despair", post: "despair", author: "samuel", kind: "scripture", hours: 26, passage: "Psalm 42:11", body: "Psalm 42:11 does not shame the downcast soul. It sits next to it and asks why, kindly. I am praying, and I am also glad you named a friend." },
+    { key: "ruth-outside", post: "outside", author: "ruth", kind: "support", hours: 0.2, body: "Ten minutes outside counts. I am glad you came back in and told us." },
     { key: "elena-soup", post: "soup", author: "elena", kind: "support", hours: 6, body: "A neighbor who does not demand cheerfulness is a gift. I am glad you let the tears happen in the kitchen." },
     { key: "ruth-soup", post: "soup", author: "ruth", kind: "quick", hours: 5, body: "Thank you for trusting us with this" },
     { key: "amara-welcome", post: "welcome", author: "amara", kind: "quick", hours: 20, body: "I'm here with you" },
@@ -396,6 +397,23 @@ async function main() {
   };
 
   const reactionInput: Array<[string, "post" | "reply", string, string]> = [
+    // The same person can leave several different emoji. Each kind is still once.
+    ["amara", "post", "outside", "🙏"],
+    ["amara", "post", "outside", "❤️"],
+    ["amara", "post", "outside", "🤗"],
+    ["ruth", "post", "outside", "🙏"],
+    ["elena", "post", "outside", "❤️"],
+    ["samuel", "post", "outside", "🤗"],
+    ["hannah", "post", "outside", "🙏"],
+    ["mei", "post", "outside", "❤️"],
+    ["amara", "reply", "ruth-outside", "🙏"],
+    ["amara", "reply", "ruth-outside", "❤️"],
+    ["elena", "reply", "ruth-outside", "🙏"],
+    ["samuel", "reply", "ruth-outside", "❤️"],
+    ["mei", "reply", "ruth-outside", "🤗"],
+    ["amara", "reply", "ruth-cup", "🙏"],
+    ["amara", "reply", "ruth-cup", "🤗"],
+    ["ruth", "post", "cup", "❤️"],
     ["ruth", "post", "cup", "🙏"],
     ["elena", "post", "cup", "❤️"],
     ["hannah", "post", "cup", "🤗"],

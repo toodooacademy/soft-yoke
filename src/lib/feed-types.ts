@@ -15,7 +15,7 @@ export type FeedPost = {
   passages: { id: string; reference: string }[];
   identity: Identity;
   counts: Record<string, number>;
-  mine: string | null;
+  mine: string[];
 };
 
 export type FeedPage = {

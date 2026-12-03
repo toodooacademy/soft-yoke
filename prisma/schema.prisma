@@ -141,7 +141,7 @@ model Reaction {
   targetId   String
   createdAt  DateTime @default(now())
 
-  @@unique([userId, targetType, targetId])
+  @@unique([userId, targetType, targetId, emoji])
 }
 
 model Passage {
