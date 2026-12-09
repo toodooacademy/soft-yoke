@@ -122,7 +122,7 @@ export default async function PostPage({
             {viewer && !prayed ? (
               <form action={prayForPost} className="mt-2">
                 <input type="hidden" name="postId" value={post.id} />
-                <button type="submit" className="text-[15px] text-[#007AFF]">I prayed for you</button>
+                <button type="submit" className="text-[15px] text-[#2C4A7A]">I prayed for you</button>
               </form>
             ) : null}
             {prayed ? <p className="mt-2 text-[15px] text-[#6E6E73]">You prayed.</p> : null}
@@ -130,7 +130,7 @@ export default async function PostPage({
               <form action={markAnswered} className="mt-3 grid gap-2">
                 <input name="note" required maxLength={280} placeholder="A short update" className="h-11 rounded-[12px] bg-white px-3" />
                 <input type="hidden" name="postId" value={post.id} />
-                <button type="submit" className="h-10 w-fit rounded-full bg-[#007AFF] px-4 text-white">Mark answered</button>
+                <button type="submit" className="h-10 w-fit rounded-full bg-[#2C4A7A] px-4 text-white">Mark answered</button>
               </form>
             ) : null}
           </div>
@@ -150,14 +150,14 @@ export default async function PostPage({
               mine={reactions.filter((emoji) => postReactions.some((reaction) => reaction.userId === viewer.id && reaction.emoji === emoji))}
             />
           ) : (
-            <Link href="/login" className="text-[13px] text-[#007AFF]">Sign in</Link>
+            <Link href="/login" className="text-[13px] text-[#2C4A7A]">Sign in</Link>
           )}
           {viewer ? <ReportDialog targetType="post" targetId={post.id} /> : null}
         </div>
       </div>
       <section className="ios-card mt-3 overflow-hidden">
         <h2 className="px-4 pt-3 text-[15px] font-semibold">Replies</h2>
-        {post.replies.length === 0 ? <p className="px-4 py-3 text-[13px] text-[#8E8E93]">No replies yet.</p> : null}
+        {post.replies.length === 0 ? <p className="px-4 py-3 text-[13px] text-[#8E8E93]">Be the first to sit with this.</p> : null}
         {post.replies.map((reply) => {
           const who = presentUser(reply.author, { forceAlias: reply.anonymous, viewerRegion: viewer?.region });
           const replyReactions = reactionRows.filter((reaction) => reaction.targetType === "reply" && reaction.targetId === reply.id);
@@ -180,7 +180,7 @@ export default async function PostPage({
                 <PlainWords plain={reply.passage.plainText} note={reply.passage.plainNote} reference={reply.passage.reference} tone="ios" />
               ) : null}
               <TranslateText text={reply.body} preferred={viewer?.preferredLanguage ?? "en"} />
-              {reply.passage ? <p className="mt-1 text-[13px] text-[#007AFF]">{reply.passage.reference}</p> : null}
+              {reply.passage ? <p className="mt-1 text-[13px] text-[#2C4A7A]">{reply.passage.reference}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {viewer ? (
                   <ReactionBar
@@ -212,7 +212,7 @@ export default async function PostPage({
         <ReplyDesk postId={post.id} alias={viewer.alias} passages={passages} />
       ) : (
         <p className="mt-4 text-[13px] text-[#8E8E93]">
-          <Link href="/login" className="text-[#007AFF]">Sign in</Link> to reply.
+          <Link href="/login" className="text-[#2C4A7A]">Sign in</Link> to reply.
         </p>
       )}
     </article>

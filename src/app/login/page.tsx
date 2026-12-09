@@ -57,6 +57,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {query.error ? <p className="text-sm text-destructive">That email and password did not match. Try again when you are ready.</p> : null}
         <Button type="submit" className="h-11 rounded-full">Enter</Button>
         <p className="text-sm text-muted-foreground">
+          <Link href="/forgot" className="text-primary">Forgot password</Link>
+        </p>
+        <p className="text-sm text-muted-foreground">
           New here? <Link href="/signup" className="text-primary">Create a quiet name</Link>
         </p>
       </form>

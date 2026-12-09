@@ -134,7 +134,7 @@ export function LocationSettings({
         {hasArea ? (
           <form action={setLocationEnabled}>
             <input type="hidden" name="enabled" value={enabled ? "0" : "1"} />
-            <button type="submit" className="text-[15px] text-[#007AFF]">
+            <button type="submit" className="text-[15px] text-[#2C4A7A]">
               {enabled ? "Turn location off" : "Turn location on"}
             </button>
           </form>
@@ -147,7 +147,7 @@ export function LocationSettings({
                 <option key={miles} value={miles}>{miles} miles</option>
               ))}
             </select>
-            <button type="submit" className="text-[15px] text-[#007AFF]">Save</button>
+            <button type="submit" className="text-[15px] text-[#2C4A7A]">Save</button>
           </form>
         ) : null}
         {hasArea ? <p className="text-[13px] leading-snug text-[#8E8E93]">The radius is only used to choose coarse cells. Distances are never shown.</p> : null}

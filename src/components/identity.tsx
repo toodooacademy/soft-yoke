@@ -81,7 +81,7 @@ export function PlaceLine({ identity, compact = false }: { identity: Identity; c
     <p className="text-[12px] leading-4 text-[#8E8E93]">
       {identity.flag ? <span className="mr-1">{identity.flag}</span> : null}
       {identity.region}
-      {identity.far ? <span className="text-[#007AFF]"> from far away</span> : null}
+      {identity.far ? <span className="text-[#2C4A7A]"> from far away</span> : null}
       {!compact && identity.far && identity.there ? <span> · {identity.there} there</span> : null}
     </p>
   );

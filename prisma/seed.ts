@@ -7,6 +7,8 @@ import { placeByCountry } from "../src/config/places";
 import { deriveGraph, notifySupporters } from "../src/lib/community";
 import { currentPeriod, dayKey, previousPeriod } from "../src/lib/periods";
 import { gratitudePassages } from "./gratitude-passages";
+import { growthPassages } from "./growth-passages";
+import { readingPlans } from "../src/config/plans";
 import { CELL_PRECISION, encodeGeohash } from "../src/lib/geohash";
 
 type PassageFile = {
@@ -20,7 +22,7 @@ type PassageFile = {
     text: string;
     plain: string;
     plainNote?: string;
-    verses: { verse: number; text: string }[];
+    verses: { verse: number; text: string; plain?: string }[];
     translation: string;
     tags: string[];
   }>;
@@ -31,9 +33,6 @@ function wordCount(value: string) {
 }
 
 function assertPlainWords(passages: PassageFile["passages"]) {
-  if (passages.length !== 166) {
-    throw new Error(`Expected 166 passages, found ${passages.length}`);
-  }
   const seen = new Set<string>();
   const missing: string[] = [];
   const uneven: string[] = [];
@@ -49,6 +48,24 @@ function assertPlainWords(passages: PassageFile["passages"]) {
     const min = source <= 8 ? Math.max(1, source - 4) : Math.round(source * 0.6);
     const max = source <= 8 ? source + 14 : Math.round(source * 1.55);
     if (plain < min || plain > max) uneven.push(`${passage.key} (${source} -> ${plain})`);
+  }
+  if (passages.length < 166) {
+    throw new Error(`Expected at least 166 passages, found ${passages.length}`);
+  }
+  const shelf = ["fear", "anger", "shame", "waiting", "temptation", "caregiving", "marriage", "parenting", "sleepless", "peace", "joy", "purpose"];
+  for (const slug of shelf) {
+    const count = passages.filter((passage) => passage.tags.includes(slug)).length;
+    if (count < 10 || count > 15) {
+      throw new Error(`${slug} has ${count} passages; expected 10 to 15`);
+    }
+  }
+  for (const key of ["chapter:psalm-23", "chapter:psalm-46", "chapter:psalm-91", "chapter:psalm-139", "chapter:isaiah-40", "chapter:romans-8", "chapter:john-14"]) {
+    if (!seen.has(key)) throw new Error(`Missing whole chapter ${key}`);
+  }
+  for (const plan of readingPlans) {
+    for (const day of plan.days) {
+      if (!seen.has(day.passageKey)) throw new Error(`Plan ${plan.slug} is missing ${day.passageKey}`);
+    }
   }
   if (missing.length) throw new Error(`Passages missing plain words: ${missing.join(", ")}`);
   if (uneven.length) {
@@ -89,6 +106,7 @@ async function clearAll() {
   await prisma.groupPlan.deleteMany();
   await prisma.journalEntry.deleteMany();
   await prisma.savedPassage.deleteMany();
+  await prisma.resetCode.deleteMany();
   await prisma.sessionMessage.deleteMany();
   await prisma.sessionParticipant.deleteMany();
   await prisma.sessionInvite.deleteMany();
@@ -124,6 +142,20 @@ async function main() {
       verses: [...passage.verses],
       tags: [...passage.tags],
       plainNote: "plainNote" in passage ? passage.plainNote : undefined,
+    })),
+    ...growthPassages.map((passage) => ({
+      key: passage.key,
+      reference: passage.reference,
+      book: passage.book,
+      chapter: passage.chapter,
+      verseStart: passage.verseStart,
+      verseEnd: passage.verseEnd,
+      text: passage.text,
+      plain: passage.plain,
+      plainNote: passage.plainNote,
+      verses: passage.verses.map((verse) => ({ verse: verse.verse, text: verse.text, plain: verse.plain })),
+      translation: passage.translation,
+      tags: [...passage.tags],
     })),
   ];
   assertPlainWords(passages);
@@ -217,12 +249,22 @@ async function main() {
     leila: areaCells.johannesburg,
     kevin: areaCells.accra,
   };
+  const recoveryHash = await bcrypt.hash("harbor", 10);
   for (const [key, areaCell] of Object.entries(personArea)) {
     await prisma.user.update({
       where: { id: uid(key) },
-      data: { areaCell, locationEnabled: true, nearbyRadiusMiles: 10 },
+      data: {
+        areaCell,
+        locationEnabled: true,
+        nearbyRadiusMiles: 10,
+        securityQuestion: "rest",
+        securityAnswerHash: recoveryHash,
+      },
     });
   }
+  await prisma.user.updateMany({
+    data: { securityQuestion: "rest", securityAnswerHash: recoveryHash },
+  });
 
   type SeedPost = {
     key: string;
@@ -235,6 +277,7 @@ async function main() {
   };
 
   const postInput: SeedPost[] = [
+    { key: "first-sit", author: "samuel", hours: 0.15, tags: ["anxiety"], cell: "hawthorne", summary: "I am not asking for a fix. I wanted the quiet of knowing someone might sit with this.", details: "The day was loud in a small way. I am setting it down here. If you have nothing to say, that is all right too." },
     { key: "strand", author: "jonah", hours: 1, tags: ["anxiety"], cell: "redondo", summary: "I walked until my hands loosened. Ten minutes, then I came back inside.", details: "Nothing was solved. The air was enough for a little while. If a short walk is the whole of your courage today, I am counting that with you." },
     { key: "wide-sky", author: "amara", hours: 1.4, tags: ["loneliness"], cell: "torrance", summary: "I wanted a note that could sit near other people without saying where I am.", details: "The sky is wide and the day was ordinary. If you are carrying something quietly, you can set it down here. I do not need the name of your street. I am glad you are here." },
     { key: "warm-evening", author: "priya", hours: 2, tags: ["loneliness", "family"], cell: "gardena", summary: "The evening is warm and I still miss the people who know my voice. Both can be true.", details: "I am not asking anyone to name the place. I wanted company that does not need the map. If you are far from your family tonight, I am sitting with that too." },
@@ -608,7 +651,7 @@ async function main() {
 
   await goal(morning.id, "luca", "Sober 30 days", "daily", [-8, -7, -6, -5, 0], "The evening was quiet and I stayed.", 0);
   await goal(morning.id, "mei", "Pray daily", "daily", [-6, -5, -4, -3, -2, -1, 0], "A short prayer before the inbox.");
-  await goal(morning.id, "jonah", "Walk each morning", "daily", [-5, -4, -3, -2, -1], "Ten minutes around the block.");
+  await goal(morning.id, "jonah", "Walk each morning", "daily", [-5, -4, -3, -2], "Ten minutes around the block.");
   await goal(morning.id, "amara", "Be honest about the craving", "daily", [-2, -1, 0], "I told the circle instead of pretending.");
   await goal(morning.id, "amara", "A short prayer before sleep", "daily", [-2, -1], "Just a few honest lines.");
   await goal(morning.id, "david", "Call someone before I isolate", "daily", [-10, -9, -8], "I reached out, then the days got full.");
@@ -654,6 +697,16 @@ async function main() {
   for (const [groupId, a, b] of pairs) {
     await prisma.accountabilityPair.create({ data: { groupId, userAId: uid(a), userBId: uid(b) } });
   }
+  await prisma.notification.create({
+    data: {
+      userId: uid("amara"),
+      kind: "thinking",
+      title: "Still Water is thinking of you",
+      body: "A quiet tap from your partner. Nothing is asked of you.",
+      href: `/circles/${morning.id}`,
+      dedupeKey: `thinking:${morning.id}:${uid("jonah")}:seed`,
+    },
+  });
 
   const circleNotes = [
     { groupId: morning.id, user: "mei", kind: "chat", body: "I lit a candle before the day started. That was the whole prayer.", hours: 20 },

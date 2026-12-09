@@ -11,7 +11,7 @@ export default async function PlansPage() {
     : [];
   return (
     <div>
-      <PageKicker info="Short plans. One passage a day if you want it. A missed day is just a missed day." />
+      <PageKicker info="Some plans are a few days. One walks through thirty psalms. A missed day is just a missed day." />
       <Hero src="/art/5-library-header.png" kicker="KING JAMES" title="Plans" />
       <ul className="mt-4 grid gap-3">
         {readingPlans.map((plan) => {

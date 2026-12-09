@@ -65,6 +65,22 @@ model User {
   readingProgress         ReadingProgress[]
   journalEntries          JournalEntry[]
   savedPassages           SavedPassage[]
+  resetCodes              ResetCode[]
+  securityQuestion        String?
+  securityAnswerHash      String?
+  resetFailures           Int       @default(0)
+  resetLockedUntil        DateTime?
+}
+
+model ResetCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Tag {

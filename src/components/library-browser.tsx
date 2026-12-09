@@ -14,6 +14,17 @@ import {
   Sparkles,
   Users,
   Wind,
+  Shield,
+  Flame,
+  Cloud,
+  Hourglass,
+  Feather,
+  HandHeart,
+  Gem,
+  Baby,
+  Bed,
+  Sun,
+  Compass,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -37,9 +48,39 @@ const topicIcons: Record<string, LucideIcon> = {
   work: Briefcase,
   despair: Lamp,
   gratitude: Heart,
+  fear: Shield,
+  anger: Flame,
+  shame: Cloud,
+  waiting: Hourglass,
+  temptation: Feather,
+  caregiving: HandHeart,
+  marriage: Gem,
+  parenting: Baby,
+  sleepless: Bed,
+  peace: Sun,
+  joy: Sun,
+  purpose: Compass,
 };
 
-type Passage = { id: string; reference: string; text: string; plain: string; plainNote: string; tags: string[] };
+const whenYouFeel = [
+  { label: "Anxious", tag: "anxiety" },
+  { label: "Lonely", tag: "loneliness" },
+  { label: "Grieving", tag: "grief" },
+  { label: "Tired", tag: "sleepless" },
+  { label: "Afraid", tag: "fear" },
+  { label: "Grateful", tag: "gratitude" },
+];
+
+type Passage = {
+  id: string;
+  reference: string;
+  text: string;
+  plain: string;
+  plainNote: string;
+  tags: string[];
+  whole?: boolean;
+  slug?: string | null;
+};
 
 function dayIndex(length: number) {
   const now = new Date();
@@ -53,13 +94,16 @@ function tagLabel(slug: string) {
   return tags.find((item) => item.slug === slug)?.label ?? slug;
 }
 
-export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[]; savedIds?: string[] }) {
+export function LibraryBrowser({ passages, savedIds = [], dayId }: { passages: Passage[]; savedIds?: string[]; dayId?: string }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
-  const featured = passages.length ? passages[dayIndex(passages.length)] : null;
+  const shelf = passages.filter((passage) => !passage.whole);
+  const chapters = passages.filter((passage) => passage.whole);
+  const featured = passages.find((passage) => passage.id === dayId) ?? (shelf.length ? shelf[dayIndex(shelf.length)] : null);
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return passages.filter((passage) => {
+      if (passage.whole && !needle) return false;
       if (tag && !passage.tags.includes(tag)) return false;
       if (!needle) return true;
       return passage.reference.toLowerCase().includes(needle) || passage.text.toLowerCase().includes(needle) || passage.plain.toLowerCase().includes(needle);
@@ -71,15 +115,16 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
   const planArt = ["/art/5-library-header.png", "/art/3-listening-morning.png", "/art/2-listening-evening.png", "/art/1-feed-header.png", "/art/4-circles-header.png"];
   return (
     <div className="grid gap-6">
-      <div className="flex justify-end"><InfoButton text={`${appConfig.translationNote} Search, topics, and saving stay here. Plans are five short days. In plain words is a simple reading beside the King James text. It is not scripture.`} /></div>
+      <div className="flex justify-end"><InfoButton text={`${appConfig.translationNote} Search, topics, feelings, whole chapters, and plans stay here. In plain words is a simple reading beside the King James text. It is not scripture.`} /></div>
       {browsing && featured ? (
-        <Hero src="/art/5-library-header.png" kicker="KING JAMES" verse={featured.text.split(/(?<=\.)\s/)[0]} href={`/library/passage/${featured.id}`} />
+        <Hero src="/art/5-library-header.png" kicker="PASSAGE OF THE DAY" verse={featured.text.split(/(?<=\.)\s/)[0]} href={featured.whole && featured.slug ? `/library/chapter/${featured.slug}` : `/library/passage/${featured.id}`} />
       ) : (
         <Hero src="/art/5-library-header.png" kicker="KING JAMES" title="Library" />
       )}
       {browsing && featured ? (
         <article className="rounded-[18px] border border-[#EADCC4] bg-[#FFFBF5] p-4 shadow-[0_1px_0_rgba(90,60,20,0.05)]">
-          <p className="text-[13px] font-semibold text-[#7A4E12]">{featured.reference}</p>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#7A4E12]">PASSAGE OF THE DAY</p>
+          <p className="mt-1 text-[13px] font-semibold text-[#7A4E12]">{featured.reference}</p>
           <p className="library-quote mt-2 text-[18px] leading-[1.5] text-[#1C1C1E]">{featured.text}</p>
           <PlainWords plain={featured.plain} note={featured.plainNote} reference={featured.reference} />
           <div className="mt-2">
@@ -88,10 +133,39 @@ export function LibraryBrowser({ passages, savedIds = [] }: { passages: Passage[
         </article>
       ) : null}
       <section className="grid gap-3">
+        <SectionTitle>When you feel…</SectionTitle>
+        <div className="flex flex-wrap gap-2">
+          {whenYouFeel.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => { setQuery(""); setTag(item.tag); }}
+              className={`h-9 rounded-full px-3 text-[14px] ${tag === item.tag ? "bg-[#2C4A7A] text-white" : "bg-[#FFFBF5] text-[#1C1C1E]"}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="grid gap-3">
+        <SectionTitle>Read a chapter</SectionTitle>
+        <HScroll>
+          {chapters.filter((chapter) => !tag || chapter.tags.includes(tag)).map((chapter, index) => (
+            <PictureCard
+              key={chapter.id}
+              href={chapter.slug ? `/library/chapter/${chapter.slug}` : `/library/passage/${chapter.id}`}
+              src={planArt[index % planArt.length]}
+              title={chapter.reference}
+              line="Whole chapter"
+            />
+          ))}
+        </HScroll>
+      </section>
+      <section className="grid gap-3">
         <SectionTitle>Plans</SectionTitle>
         <HScroll>
           {readingPlans.map((plan, index) => (
-            <PictureCard key={plan.slug} href={`/library/plans/${plan.slug}`} src={planArt[index % planArt.length]} title={plan.title} line="5 days" />
+            <PictureCard key={plan.slug} href={`/library/plans/${plan.slug}`} src={planArt[index % planArt.length]} title={plan.title} line={`${plan.days.length} days`} />
           ))}
           <PictureCard href="/library/saved" src="/art/8-signin-hero-no-text.png" title="Saved" line="Yours" />
         </HScroll>

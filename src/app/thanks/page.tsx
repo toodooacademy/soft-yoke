@@ -28,7 +28,7 @@ export default async function ThanksPage() {
               <p className="mt-1 text-[13px] text-[#8E8E93]">{ago(note.createdAt)}</p>
               <p className="mt-2 text-[15px]">{note.note || "They said your reply helped."}</p>
               <p className="mt-2 text-[13px] text-[#6C6C70]">About: {note.reply.body.slice(0, 140)}</p>
-              <Link href={`/post/${note.reply.postId}#reply-${note.replyId}`} className="mt-2 inline-block text-[13px] text-[#007AFF]">Open the note</Link>
+              <Link href={`/post/${note.reply.postId}#reply-${note.replyId}`} className="mt-2 inline-block text-[13px] text-[#2C4A7A]">Open the note</Link>
             </li>
           );
         })}

@@ -13,6 +13,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     alias: "Please keep a quiet name.",
     taken: "That email is already here. You can enter instead.",
     "alias-taken": "That quiet name was just taken. Try another.",
+    recovery: "Please choose a recovery question and an answer that is not your password.",
   };
   return (
     <div className="grid gap-6">

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 export function quietToast(message: string) {
   toast(message, {
-    icon: <Check size={16} strokeWidth={2.6} color="#007AFF" />,
+    icon: <Check size={16} strokeWidth={2.6} color="#2C4A7A" />,
     duration: 2600,
   });
 }

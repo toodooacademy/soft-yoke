@@ -183,3 +183,35 @@ export async function sendCircleMessage(input: {
   revalidatePath(`/circles/${input.groupId}`);
   return { ok: true as const };
 }
+
+export async function thinkOfPartner(formData: FormData) {
+  const user = await requireUser();
+  const groupId = String(formData.get("groupId") ?? "");
+  await requireMember(groupId, user.id);
+  const pair = await prisma.accountabilityPair.findFirst({
+    where: { groupId, OR: [{ userAId: user.id }, { userBId: user.id }] },
+  });
+  if (!pair) redirect(`/circles/${groupId}`);
+  const partnerId = pair.userAId === user.id ? pair.userBId : pair.userAId;
+  const identity = presentUser(user, { forceAlias: true });
+  const day = currentPeriod("daily");
+  await createNotification({
+    userId: partnerId,
+    kind: "thinking",
+    title: `${identity.name} is thinking of you`,
+    body: "A quiet tap from your partner. Nothing is asked of you.",
+    href: `/circles/${groupId}`,
+    dedupeKey: `thinking:${groupId}:${user.id}:${day}`,
+  });
+  await prisma.groupMessage.create({
+    data: {
+      groupId,
+      userId: user.id,
+      kind: "thinking",
+      body: "Thinking of you",
+      aboutUserId: partnerId,
+    },
+  });
+  revalidatePath(`/circles/${groupId}`);
+  redirect(`/circles/${groupId}?thought=1`);
+}

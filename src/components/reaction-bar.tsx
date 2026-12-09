@@ -59,12 +59,12 @@ export function ReactionBar({
             key={emoji}
             type="button"
             onClick={() => choose(emoji)}
-            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 ${selected ? "bg-[#D6EBFF] ring-1 ring-[#007AFF]" : ""} ${compact ? "text-[14px]" : "text-[16px]"}`}
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 ${selected ? "bg-[#F8E8C8] ring-1 ring-[#2C4A7A]" : ""} ${compact ? "text-[14px]" : "text-[16px]"}`}
             aria-pressed={selected}
             aria-label={selected ? `Remove ${emoji}` : `React with ${emoji}`}
           >
             <span>{emoji}</span>
-            {count > 0 ? <span className={`text-[10px] ${selected ? "font-semibold text-[#007AFF]" : "text-[#8E8E93]"}`}>{count}</span> : null}
+            {count > 0 ? <span className={`text-[10px] ${selected ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}`}>{count}</span> : null}
           </button>
         );
       })}

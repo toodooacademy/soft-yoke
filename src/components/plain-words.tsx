@@ -57,13 +57,13 @@ const tones = {
     trackOn: "bg-[#7A4E12]",
   },
   ios: {
-    button: "bg-[#F2F2F7] text-[#007AFF] focus-visible:ring-[#007AFF]",
+    button: "bg-[#F2F2F7] text-[#2C4A7A] focus-visible:ring-[#2C4A7A]",
     label: "text-[#8E8E93]",
     body: "text-[#1C1C1E]",
     note: "text-[#3C3C43]",
     card: "bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]",
     trackOff: "bg-[#E5E5EA]",
-    trackOn: "bg-[#007AFF]",
+    trackOn: "bg-[#2C4A7A]",
   },
   ink: {
     button: "border border-white/30 bg-white/15 text-white focus-visible:ring-white",
@@ -133,6 +133,33 @@ export function PlainWords({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+export function PlainReading({
+  plain,
+  note,
+  tone = "ios",
+}: {
+  plain: string;
+  note?: string | null;
+  reference?: string;
+  tone?: keyof typeof tones;
+}) {
+  if (!plain.trim()) return null;
+  const look = tones[tone];
+  const gentle = note?.trim() ?? "";
+  return (
+    <div className="mt-3">
+      <p className={`text-[11px] leading-snug ${look.label}`}>In plain words, a simple explanation, not scripture.</p>
+      <p className={`mt-2 max-h-40 overflow-y-auto text-[16px] leading-[1.55] ${look.body}`}>{plain}</p>
+      {gentle ? (
+        <p className={`mt-2 text-[14px] leading-snug ${look.note}`}>
+          <span className="font-semibold">What it means for you. </span>
+          {gentle}
+        </p>
+      ) : null}
     </div>
   );
 }

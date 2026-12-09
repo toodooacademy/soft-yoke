@@ -140,7 +140,7 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
       passages,
       post.tags.map((tag) => tag.tagSlug),
       post.summary,
-      2,
+      4,
     );
     return {
       id: post.id,
@@ -154,7 +154,13 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
       prayed: prayedIds.has(post.id),
       intent: post.intent,
       nearby,
-      passages: suggested.map((passage) => ({ id: passage.id, reference: passage.reference })),
+      passages: suggested.map((passage) => ({
+        id: passage.id,
+        reference: passage.reference,
+        text: passage.text,
+        plain: passage.plain,
+        plainNote: passage.plainNote,
+      })),
       identity,
       counts,
       mine: reactions.filter((emoji) =>

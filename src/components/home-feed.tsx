@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import type { FeedPost } from "@/lib/feed-types";
 import { intentLabel } from "@/config/intents";
-import { quickReplies } from "@/config/tags";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { LocationOptIn } from "@/components/location-controls";
 import { ReactionBar } from "@/components/reaction-bar";
 import { setFeedScope } from "@/actions/feed";
 import { togglePrayer } from "@/actions/features";
-import { createReply } from "@/actions/replies";
+import { ReplyComposer } from "@/components/reply-desk";
+import { PlainReading } from "@/components/plain-words";
 
 function ScopeToggles({ nearOn, worldOn }: { nearOn: boolean; worldOn: boolean }) {
   const pill = (on: boolean) => `h-10 rounded-full px-4 text-[15px] disabled:opacity-100 ${on ? "bg-[#1C1C1E] text-white" : "bg-white text-[#6E6E73]"}`;
@@ -34,44 +34,19 @@ function ScopeToggles({ nearOn, worldOn }: { nearOn: boolean; worldOn: boolean }
   );
 }
 
-function ReplyBox({ postId }: { postId: string }) {
+function PassageForThis({ passage }: { passage: FeedPost["passages"][number] }) {
   const [open, setOpen] = useState(false);
-  const [body, setBody] = useState("");
-  const [note, setNote] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-
-  function send(text: string) {
-    setNote(null);
-    start(async () => {
-      const result = await createReply({ postId, kind: "quick", body: text, anonymous: true });
-      if (!result.ok) {
-        setNote(result.error);
-        return;
-      }
-      setBody("");
-      setNote("Sent.");
-    });
-  }
-
   return (
     <div>
-      <button type="button" onClick={() => setOpen((value) => !value)} className="h-9 rounded-full bg-[#F4EFE4] px-3 text-[13px] text-[#1C1C1E]" aria-expanded={open}>
-        Reply
+      <button type="button" onClick={() => setOpen((value) => !value)} className="text-left text-[12px] font-semibold text-[#2C4A7A]" aria-expanded={open}>
+        A passage for this
       </button>
+      <p className="text-[12px] text-[#6B4E2E]">{passage.reference} · KJV</p>
       {open ? (
-        <div className="mt-2 grid gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {quickReplies.map((phrase) => (
-              <button key={phrase} type="button" disabled={pending} onClick={() => send(phrase)} className="rounded-full bg-[#F2F2F7] px-3 py-1.5 text-left text-[13px]">
-                {phrase}
-              </button>
-            ))}
-          </div>
-          <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={500} placeholder="A few words" className="min-h-16 rounded-[12px] bg-[#F2F2F7] px-3 py-2 text-[15px]" />
-          <button type="button" disabled={pending || body.trim().length < 2} onClick={() => send(body)} className="h-9 w-fit rounded-full bg-[#1C1C1E] px-3 text-[13px] text-white disabled:opacity-40">
-            Send
-          </button>
-          {note ? <p className="text-[13px] text-[#6E6E73]">{note}</p> : null}
+        <div className="mt-1">
+          <p className="text-[14px] leading-snug">{passage.text}</p>
+          <PlainReading plain={passage.plain} note={passage.plainNote} reference={passage.reference} tone="ios" />
+          <Link href={`/library/passage/${passage.id}`} className="mt-1 inline-block text-[12px] text-[#2C4A7A]">Open the passage</Link>
         </div>
       ) : null}
     </div>
@@ -104,16 +79,12 @@ function PrayWith({ post }: { post: FeedPost }) {
         {mine ? "Praying with you" : "Pray with"}
         {count > 0 ? ` · ${count}` : ""}
       </button>
-      {post.passages[0] ? (
-        <Link href={`/library/passage/${post.passages[0].id}`} className="text-[12px] text-[#6B4E2E]">
-          {post.passages[0].reference}
-        </Link>
-      ) : null}
+      {post.passages[0] ? <PassageForThis passage={post.passages[0]} /> : null}
     </div>
   );
 }
 
-function PostCard({ post, signedIn, showBadge }: { post: FeedPost; signedIn: boolean; showBadge: boolean }) {
+function PostCard({ post, signedIn, showBadge, alias }: { post: FeedPost; signedIn: boolean; showBadge: boolean; alias?: string }) {
   return (
     <article className="rounded-[22px] bg-white p-4">
       <div className="flex items-start gap-2.5">
@@ -136,15 +107,15 @@ function PostCard({ post, signedIn, showBadge }: { post: FeedPost; signedIn: boo
       {post.answered ? <p className="mt-2 text-[15px] text-[#6E6E73]">Answered.</p> : null}
       <div className="mt-3 grid gap-2 border-t border-[rgba(60,60,67,0.12)] pt-3">
         {signedIn ? <ReactionBar targetType="post" targetId={post.id} counts={post.counts} mine={post.mine} compact /> : (
-          <Link href="/login" className="text-[13px] text-[#007AFF]">Sign in to sit with this</Link>
+          <Link href="/login" className="text-[13px] text-[#2C4A7A]">Sign in to sit with this</Link>
         )}
         {signedIn ? (
           <div className="flex flex-wrap items-start gap-2">
-            <ReplyBox postId={post.id} />
+            <ReplyComposer postId={post.id} alias={alias ?? ""} passages={post.passages.map((passage) => ({ ...passage, tags: [] }))} embedded />
             <PrayWith post={post} />
           </div>
         ) : null}
-        <Link href={`/post/${post.id}`} className="text-[13px] text-[#8E8E93]">{post.replyCount === 0 ? "No replies yet" : `${post.replyCount} replies`}</Link>
+        <Link href={`/post/${post.id}`} className="text-[13px] text-[#8E8E93]">{post.replyCount === 0 ? "Be the first to sit with this" : `${post.replyCount} replies`}</Link>
       </div>
     </article>
   );
@@ -158,6 +129,7 @@ export function HomeFeed({
   nearQuiet,
   showPrompt,
   signedIn,
+  alias,
   sort,
   tag,
   intent,
@@ -252,7 +224,7 @@ export function HomeFeed({
         </section>
       ) : null}
       {items.map((post) => (
-        <PostCard key={post.id} post={post} signedIn={signedIn} showBadge={showBadge} />
+        <PostCard key={post.id} post={post} signedIn={signedIn} showBadge={showBadge} alias={alias} />
       ))}
       {!nearQuiet && items.length === 0 ? (
         <div className="rounded-[22px] bg-white px-4 py-8 text-center">

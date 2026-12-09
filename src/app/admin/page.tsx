@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { reviewReport } from "@/actions/admin";
+import { issueResetCode } from "@/actions/auth";
+import { cookies } from "next/headers";
 import { ago } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Hero, PageKicker } from "@/components/magazine";
@@ -10,6 +12,17 @@ export default async function AdminPage() {
   const viewer = await getCurrentUser();
   if (!viewer) redirect("/login");
   if (!viewer.isAdmin && !viewer.isModerator) redirect("/");
+  const jar = await cookies();
+  const revealRaw = jar.get("ct_reset_reveal")?.value;
+  if (revealRaw) jar.delete("ct_reset_reveal");
+  let reveal: { alias?: string; code?: string } | null = null;
+  if (revealRaw && viewer.isAdmin) {
+    try {
+      reveal = JSON.parse(revealRaw) as { alias?: string; code?: string };
+    } catch {
+      reveal = null;
+    }
+  }
   const reports = await prisma.report.findMany({
     orderBy: { createdAt: "desc" },
     include: { reporter: true },
@@ -27,7 +40,22 @@ export default async function AdminPage() {
   return (
     <div>
       <PageKicker info={viewer.isAdmin ? "Caretaker queue. Private names stay on this page." : "Volunteer queue. You see quiet names, not private ones."} />
-      <Hero src="/art/4-circles-header.png" kicker="CARE" title="Reports" />
+      <Hero src="/art/4-circles-header.png" kicker="CARE" title="Reports" compact />
+      {viewer.isAdmin ? (
+        <section className="paper mt-4 rounded-3xl p-4">
+          <h2 className="text-[17px] font-semibold">Password help</h2>
+          <p className="mt-1 text-[14px] leading-snug text-[#3F362C]">
+            Make a one-time code for someone who cannot use their recovery question. Give it to them in person. It works once, for 30 minutes, and is not stored in a way you can read later.
+          </p>
+          <form action={issueResetCode} className="mt-3 flex flex-wrap gap-2">
+            <input name="email" type="email" required placeholder="Their email" className="h-11 min-w-0 flex-1 rounded-[12px] bg-[#F2F2F7] px-3 text-[15px]" />
+            <Button type="submit" className="h-11 rounded-full">Make a code</Button>
+          </form>
+          {reveal?.code ? (
+            <p className="mt-3 text-[15px]">For {reveal.alias}: <span className="font-semibold tracking-wide">{reveal.code}</span></p>
+          ) : null}
+        </section>
+      ) : null}
       <ul className="mt-5 grid gap-3">
         {rows.length === 0 ? <li className="text-muted-foreground">No reports. The room is calm.</li> : null}
         {rows.map(({ report, title, author, hidden }) => (
