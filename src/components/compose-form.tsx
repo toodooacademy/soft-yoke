@@ -73,7 +73,7 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
         </div>
       </div>
       {care ? <CrisisNote /> : null}
-      <a href="/help" className="text-[15px] text-[#007AFF]">Need help now</a>
+      <a href="/help" className="text-[15px] text-[#2C4A7A]">Need help now</a>
       {canShareNearby ? (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={shareNearby} onChange={(event) => setShareNearby(event.target.checked)} className="mt-1" />

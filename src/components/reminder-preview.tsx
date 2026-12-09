@@ -22,7 +22,7 @@ export function ReminderPreview({
           <img src="/brand/icon-1024-rounded.svg" alt="" width={22} height={22} className="size-[22px]" />
           <p className="text-[13px] font-semibold">{appConfig.name}</p>
         </div>
-        <p className="mt-3 text-[12px] font-semibold text-[#007AFF]">{reference}</p>
+        <p className="mt-3 text-[12px] font-semibold text-[#2C4A7A]">{reference}</p>
         <p className="mt-1 text-[15px] leading-[1.35]">{text}</p>
         {plain ? <PlainWords plain={plain} note={plainNote} reference={reference} tone="ios" /> : null}
         <p className="mt-3 text-[15px] text-[#6E6E73]">

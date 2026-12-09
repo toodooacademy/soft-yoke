@@ -56,7 +56,7 @@ export function describeStreak(
   if (keys.has(current)) {
     const count = consecutiveEndingAt(keys, cadence, current);
     if (welcomedLatest) {
-      return { label: "Welcome back. Today counts.", tone: "welcome" as const };
+      return { label: "Welcome back. We are glad you are here.", tone: "welcome" as const };
     }
     if (count <= 1) return { label: `A ${unit} of showing up`, tone: "steady" as const };
     return { label: `${count} ${unit}s in a row`, tone: "steady" as const };
@@ -68,6 +68,6 @@ export function describeStreak(
       tone: "open" as const,
     };
   }
-  if (keys.size > 0) return { label: "Welcome is open", tone: "welcome" as const };
+  if (keys.size > 0) return { label: "Welcome back. A missed day is not a scolding.", tone: "welcome" as const };
   return { label: "Whenever you are ready", tone: "open" as const };
 }

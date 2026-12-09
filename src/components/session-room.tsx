@@ -7,7 +7,9 @@ import { ExampleBadge, GentleAvatar } from "@/components/identity";
 import type { Identity } from "@/lib/identity";
 import { beginReading } from "@/actions/sessions";
 import { Button } from "@/components/ui/button";
-import { PlainWords } from "@/components/plain-words";
+import { PlainReading } from "@/components/plain-words";
+import { CalmPicker, useCalmBed } from "@/components/calm-picker";
+import { loadVoiceRate, loadVoiceUri, saveVoiceRate, speakLine, stopSpeaking, voiceRates } from "@/lib/reading-voice";
 
 type ChatMessage = { id: string; body: string; createdAt: string; identity: Identity };
 type Person = { userId: string; lastSeen: string; identity: Identity };
@@ -48,11 +50,13 @@ export function SessionRoom({
   const [people, setPeople] = useState(initialPeople);
   const [draft, setDraft] = useState("");
   const [voiceOn, setVoiceOn] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
-  const [volume, setVolume] = useState(0.35);
   const [sleepMin, setSleepMin] = useState<number | null>(null);
   const [resting, setResting] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [rate, setRate] = useState(0.9);
+  const [voiceUri, setVoiceUri] = useState<string | null>(null);
+  const calm = useCalmBed();
+  const stopMusic = useRef(calm.stop);
+  stopMusic.current = calm.stop;
   const spoken = useRef("");
 
   useEffect(() => {
@@ -61,12 +65,16 @@ export function SessionRoom({
   }, []);
 
   useEffect(() => {
+    setRate(loadVoiceRate());
+    setVoiceUri(loadVoiceUri());
+  }, []);
+
+  useEffect(() => {
     if (!sleepMin) return;
     const id = window.setTimeout(() => {
-      window.speechSynthesis?.cancel();
-      audioRef.current?.pause();
+      stopSpeaking();
+      stopMusic.current();
       setVoiceOn(false);
-      setMusicOn(false);
       setResting(true);
       setSleepMin(null);
     }, sleepMin * 60 * 1000);
@@ -105,23 +113,15 @@ export function SessionRoom({
 
   useEffect(() => {
     if (!voiceOn || !reading?.current || typeof window === "undefined" || !window.speechSynthesis) return;
-    const key = `${reading.loop}:${reading.current.verse}`;
+    const key = `${reading.loop}:${reading.current.verse}:${rate}:${voiceUri ?? ""}`;
     if (spoken.current === key) return;
     spoken.current = key;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(reading.current.text);
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [voiceOn, reading]);
+    speakLine(reading.current.text, rate, voiceUri);
+  }, [voiceOn, reading, rate, voiceUri]);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = volume;
-    if (musicOn) void audio.play().catch(() => setMusicOn(false));
-    else audio.pause();
-  }, [musicOn, volume]);
+    if (!voiceOn) stopSpeaking();
+  }, [voiceOn]);
 
   const hereNow = now == null ? [] : people.filter((person) => now + skew - new Date(person.lastSeen).getTime() < 25000);
   const others = people.filter((person) => !hereNow.some((item) => item.userId === person.userId));
@@ -144,7 +144,7 @@ export function SessionRoom({
   return (
     <div>
       <div className="frost sticky top-0 z-30 -mx-5 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-5">
-        <Link href="/sessions" className="text-[17px] text-[#007AFF]">‹ Listen</Link>
+        <Link href="/sessions" className="text-[17px] text-[#2C4A7A]">‹ Listen</Link>
         <span className="text-[15px] text-[#8E8E93]">{started ? "Live" : "Soon"}</span>
       </div>
       <div className="relative min-h-[280px] overflow-hidden rounded-[28px]">
@@ -156,10 +156,10 @@ export function SessionRoom({
       {reading?.current ? (
         <>
           <p className="library-quote mt-4 text-[22px] leading-snug">{reading.current.text}</p>
-          <PlainWords plain={plain} note={plainNote} reference={reference} tone="ink" />
+          <PlainReading plain={plain} note={plainNote} reference={reference} tone="ink" />
           <p className="mt-2 text-[13px] text-white/80">{verseLabel}</p>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
-            <div className="h-full bg-[#007AFF]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
+            <div className="h-full bg-[#D9A441]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
           </div>
           <p className="mt-1.5 text-[12px] text-[#8E8E93]">Verse {verseIndex + 1} of {schedule.items.length}</p>
         </>
@@ -167,7 +167,7 @@ export function SessionRoom({
         <div className="mt-4">
           <p className="text-[15px] text-white/85">Waiting to begin.</p>
           {canBegin ? (
-            <Button className="mt-3 h-11 rounded-[12px] bg-[#007AFF]" onClick={() => beginReading(sessionId).then(() => setStarted(new Date().toISOString()))}>
+            <Button className="mt-3 h-11 rounded-[12px] bg-[#2C4A7A]" onClick={() => beginReading(sessionId).then(() => setStarted(new Date().toISOString()))}>
               Begin
             </Button>
           ) : null}
@@ -179,31 +179,34 @@ export function SessionRoom({
           onClick={() => {
             const next = !voiceOn;
             setVoiceOn(next);
-            if (!window.speechSynthesis) return;
-            window.speechSynthesis.cancel();
-            if (next && reading?.current) {
-              const utterance = new SpeechSynthesisUtterance(reading.current.text);
-              utterance.rate = 0.9;
-              window.speechSynthesis.speak(utterance);
-              spoken.current = `${reading.loop}:${reading.current.verse}`;
+            if (!next) stopSpeaking();
+            else if (reading?.current) {
+              spoken.current = "";
+              speakLine(reading.current.text, rate, voiceUri);
+              spoken.current = `${reading.loop}:${reading.current.verse}:${rate}:${voiceUri ?? ""}`;
             }
           }}
-          className={`h-9 rounded-full px-4 text-[15px] font-medium ${voiceOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
+          className={`h-9 rounded-full px-4 text-[15px] font-medium ${voiceOn ? "bg-[#2C4A7A] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
         >
           {voiceOn ? "Voice on" : "Voice off"}
         </button>
         <button
           type="button"
-          onClick={() => setMusicOn((value) => !value)}
-          className={`h-9 rounded-full px-4 text-[15px] font-medium ${musicOn ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
+          onClick={() => {
+            if (calm.musicOn) calm.stop();
+            else calm.play();
+          }}
+          className={`h-9 rounded-full px-4 text-[15px] font-medium ${calm.musicOn ? "bg-[#2C4A7A] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}
         >
-          {musicOn ? "Music on" : "Music off"}
+          {calm.musicOn ? "Music on" : "Music off"}
         </button>
-        {musicOn ? (
-          <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-24" />
-        ) : null}
+        {voiceRates.map((item) => (
+          <button key={item.id} type="button" onClick={() => { setRate(item.rate); saveVoiceRate(item.rate); spoken.current = ""; }} className={`h-9 rounded-full px-3 text-[15px] ${rate === item.rate ? "bg-[#2C4A7A] text-white" : "bg-white text-[#1C1C1E]"}`}>
+            {item.label}
+          </button>
+        ))}
         {[15, 30, 45, 60].map((minutes) => (
-          <button key={minutes} type="button" onClick={() => { setResting(false); setSleepMin(minutes); }} className={`h-9 rounded-full px-3 text-[15px] ${sleepMin === minutes ? "bg-[#007AFF] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
+          <button key={minutes} type="button" onClick={() => { setResting(false); setSleepMin(minutes); }} className={`h-9 rounded-full px-3 text-[15px] ${sleepMin === minutes ? "bg-[#2C4A7A] text-white" : "bg-white text-[#1C1C1E] shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
             Sleep {minutes}m
           </button>
         ))}
@@ -211,13 +214,19 @@ export function SessionRoom({
           Off
         </button>
       </div>
+      <CalmPicker
+        trackId={calm.trackId}
+        musicOn={calm.musicOn}
+        volume={calm.volume}
+        onPlay={(id) => calm.play(id)}
+        onVolume={calm.changeVolume}
+      />
       {resting ? <p className="mt-2 text-[15px] text-[#6E6E73]">The reading has rested.</p> : null}
       {sleepMin ? <p className="mt-2 text-[13px] text-[#8E8E93]">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}
         </div>
       </div>
-      <audio ref={audioRef} src="/audio/still.wav" loop preload="none" />
       {started && canBegin ? (
-        <button type="button" className="mt-3 text-[13px] text-[#007AFF]" onClick={() => beginReading(sessionId)}>
+        <button type="button" className="mt-3 text-[13px] text-[#2C4A7A]" onClick={() => beginReading(sessionId)}>
           Listen again
         </button>
       ) : null}
@@ -258,7 +267,7 @@ export function SessionRoom({
             }}
           >
             <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} placeholder="A short word" className="h-10 min-w-0 flex-1 rounded-[12px] bg-[#F2F2F7] px-3 text-[15px]" />
-            <Button type="submit" className="h-10 rounded-[12px] bg-[#007AFF]">Send</Button>
+            <Button type="submit" className="h-10 rounded-[12px] bg-[#2C4A7A]">Send</Button>
           </form>
         ) : (
           <p className="mt-2 text-[13px] text-[#8E8E93]">Sign in to chat.</p>

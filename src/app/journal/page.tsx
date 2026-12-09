@@ -32,7 +32,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           Words
           <textarea name="body" required maxLength={2000} className="mt-1 min-h-28 w-full rounded-[12px] bg-[#F2F2F7] p-3" placeholder="Only you will see this." />
         </label>
-        <button type="submit" className="h-11 w-fit rounded-full bg-[#007AFF] px-4 text-white">Keep it private</button>
+        <button type="submit" className="h-11 w-fit rounded-full bg-[#2C4A7A] px-4 text-white">Keep it private</button>
       </form>
       <ul className="mt-4 grid gap-3">
         {entries.length === 0 ? <li className="text-[15px] text-[#8E8E93]">Nothing written yet.</li> : null}
@@ -43,11 +43,11 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
               <p className="text-[12px] font-semibold tracking-[0.04em] text-[#8E8E93]">{entry.kind === "prayer" ? "PRAYER" : "NOTE"} · {ago(entry.createdAt)}</p>
               <p className="mt-2 whitespace-pre-wrap text-[15px] leading-[1.35]">{entry.body}</p>
               {entry.sharedPostId ? (
-                <Link href={`/post/${entry.sharedPostId}`} className="mt-2 inline-block text-[13px] text-[#007AFF]">One line is on the feed, under your quiet name.</Link>
+                <Link href={`/post/${entry.sharedPostId}`} className="mt-2 inline-block text-[13px] text-[#2C4A7A]">One line is on the feed, under your quiet name.</Link>
               ) : line ? (
                 <form action={shareJournalLine} className="mt-3">
                   <input type="hidden" name="entryId" value={entry.id} />
-                  <button type="submit" className="text-[15px] text-[#007AFF]">Share one line anonymously</button>
+                  <button type="submit" className="text-[15px] text-[#2C4A7A]">Share one line anonymously</button>
                   <p className="text-[12px] text-[#8E8E93]">Only the first line goes to the feed. The rest stays here.</p>
                 </form>
               ) : null}

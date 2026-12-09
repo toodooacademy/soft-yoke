@@ -21,10 +21,10 @@ export default async function HelpPage() {
       ) : (
         <p className="mt-4 text-[15px] text-[#6C6C70]">
           {viewer?.country ? `There isn’t a number on this short list for ${viewer.country}.` : "There isn’t a matched number for this profile."}{" "}
-          <a className="text-[#007AFF]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help. A few other countries are listed below.
+          <a className="text-[#2C4A7A]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help. A few other countries are listed below.
         </p>
       )}
-      <a href={appConfig.crisisUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">
+      <a href={appConfig.crisisUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">
         Find a helpline
       </a>
       <ul className="ios-card mt-4 overflow-hidden">
@@ -37,9 +37,9 @@ export default async function HelpPage() {
         ))}
       </ul>
       <p className="mt-4 text-[13px] text-[#8E8E93]">
-        If your country is not listed, <a className="text-[#007AFF]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help.
+        If your country is not listed, <a className="text-[#2C4A7A]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help.
       </p>
-      <Link href="/profile/me" className="mt-4 inline-block text-[15px] text-[#007AFF]">Back to You</Link>
+      <Link href="/profile/me" className="mt-4 inline-block text-[15px] text-[#2C4A7A]">Back to You</Link>
     </div>
   );
 }

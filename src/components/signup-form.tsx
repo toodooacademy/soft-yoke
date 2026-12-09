@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { places } from "@/config/places";
+import { recoveryQuestions } from "@/config/recovery";
 import { signup } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +42,19 @@ export function SignupForm({ aliases }: { aliases: string[] }) {
         <button type="button" className="mt-1 text-sm text-primary underline-offset-4 hover:underline" onClick={() => setIndex((value) => (value + 1) % aliases.length)}>
           Try another quiet name
         </button>
+      </div>
+      <div>
+        <Label htmlFor="securityQuestion">A recovery question</Label>
+        <select id="securityQuestion" name="securityQuestion" required className="mt-1 h-11 w-full rounded-xl border border-input bg-card px-3 text-sm" defaultValue="rest">
+          {recoveryQuestions.map((item) => (
+            <option key={item.id} value={item.id}>{item.prompt}</option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-muted-foreground">There is no email service here. This answer, kept as a hash, is how you can set a new password. A caretaker can also make a one-time code.</p>
+      </div>
+      <div>
+        <Label htmlFor="securityAnswer">Your answer</Label>
+        <Input id="securityAnswer" name="securityAnswer" required minLength={4} maxLength={80} className="mt-1 h-11" autoComplete="off" />
       </div>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="shareRealName" value="1" className="mt-1" />

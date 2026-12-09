@@ -24,7 +24,7 @@ export function InfoButton({ text, light = false }: { text: string; light?: bool
             onClick={(event) => event.stopPropagation()}
           >
             {text}
-            <button type="button" onClick={() => setOpen(false)} className="mt-3 block text-[15px] text-[#007AFF]">
+            <button type="button" onClick={() => setOpen(false)} className="mt-3 block text-[15px] text-[#2C4A7A]">
               Close
             </button>
           </div>
@@ -48,21 +48,23 @@ export function Hero({
   title,
   verse,
   href,
+  compact = false,
 }: {
   src: string;
   kicker?: string;
   title?: string;
   verse?: string;
   href?: string;
+  compact?: boolean;
 }) {
   const inner = (
-    <article className="relative h-[280px] overflow-hidden rounded-[28px]">
+    <article className={`relative overflow-hidden rounded-[28px] ${compact ? "h-[148px]" : "h-[280px]"}`}>
       <img src={src} alt="" className="h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
       <div className="absolute inset-x-5 bottom-5">
         {kicker ? <p className="text-[11px] font-semibold tracking-[0.12em] text-white/80">{kicker}</p> : null}
-        {title ? <h1 className="font-display mt-1 text-[36px] leading-none font-bold tracking-[-0.04em] text-white">{title}</h1> : null}
-        {verse ? <p className="library-quote mt-2 line-clamp-4 text-[22px] leading-snug text-white">{verse}</p> : null}
+        {title ? <h1 className={`font-display mt-1 leading-none font-bold tracking-[-0.04em] text-white ${compact ? "text-[28px]" : "text-[36px]"}`}>{title}</h1> : null}
+        {verse ? <p className={`library-quote mt-2 text-white ${compact ? "line-clamp-2 text-[16px] leading-snug" : "line-clamp-4 text-[22px] leading-snug"}`}>{verse}</p> : null}
       </div>
     </article>
   );

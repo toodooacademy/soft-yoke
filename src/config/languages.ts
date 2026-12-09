@@ -10,6 +10,7 @@ export const languages = [
   { code: "tl", label: "Tagalog" },
   { code: "ko", label: "한국어" },
   { code: "zh-CN", label: "中文" },
+  { code: "vi", label: "Tiếng Việt" },
 ] as const;
 
 export type LanguageCode = (typeof languages)[number]["code"];

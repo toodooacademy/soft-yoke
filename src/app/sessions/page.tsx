@@ -53,7 +53,7 @@ export default async function SessionsPage() {
             const who = presentUser(invite.fromUser, { forceAlias: true, viewerRegion: viewer?.region });
             return (
               <p key={invite.id} className="rounded-[18px] bg-white px-4 py-3 text-[15px]">
-                {who.name} invited you to {invite.session.title}. <Link href={`/sessions/${invite.sessionId}`} className="text-[#007AFF]">Sit in</Link>
+                {who.name} invited you to {invite.session.title}. <Link href={`/sessions/${invite.sessionId}`} className="text-[#2C4A7A]">Sit in</Link>
               </p>
             );
           })}

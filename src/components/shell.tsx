@@ -46,7 +46,7 @@ export function AppShell({
             <Link
               href={signedIn ? "/compose" : "/login"}
               aria-label="New note"
-              className="ml-auto grid size-8 place-items-center rounded-full bg-[#007AFF] text-white"
+              className="ml-auto grid size-8 place-items-center rounded-full bg-[#2C4A7A] text-white ring-2 ring-[#D9A441]"
             >
               <Plus size={18} strokeWidth={2.4} />
             </Link>
@@ -55,7 +55,7 @@ export function AppShell({
       )}
       <main className={`mx-auto w-full max-w-[480px] px-5 pb-28 ${ownBar ? "pt-0" : "pt-4"}`}>{children}</main>
       <nav className={`${library ? "library-frost" : "frost"} fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(60,60,67,0.12)]`}>
-        <div className="mx-auto grid h-[62px] w-full max-w-[480px] grid-cols-5 px-1 pb-1">
+        <div className="mx-auto grid h-[70px] w-full max-w-[480px] grid-cols-5 px-1 pb-1">
           {tabs.map((tab) => {
             const href = tab.label === "You" ? youHref : tab.href;
             const active = tab.match(path);
@@ -63,15 +63,16 @@ export function AppShell({
             return (
               <Link key={tab.label} href={href} className="relative flex flex-col items-center justify-center gap-0.5">
                 {Icon ? (
-                  <Icon size={22} strokeWidth={1.75} color={active ? "#007AFF" : "#8E8E93"} />
+                  <Icon size={22} strokeWidth={1.75} color={active ? "#2C4A7A" : "#8E8E93"} />
                 ) : (
-                  <PersonGlyph size={25} color={active ? "#007AFF" : "#8E8E93"} />
+                  <PersonGlyph size={25} color={active ? "#2C4A7A" : "#8E8E93"} />
                 )}
-                <span className="text-[10px] leading-none" style={{ color: active ? "#007AFF" : "#8E8E93" }}>
+                <span className="text-[10px] leading-none" style={{ color: active ? "#2C4A7A" : "#8E8E93" }}>
                   {tab.label}
                 </span>
+                {active ? <span className="mt-0.5 h-0.5 w-4 rounded-full bg-[#D9A441]" /> : <span className="mt-0.5 h-0.5 w-4" />}
                 {tab.label === "You" && unread > 0 ? (
-                  <span className="absolute top-1.5 right-[calc(50%-16px)] min-w-4 rounded-full bg-[#007AFF] px-1 text-center text-[9px] font-semibold text-white">
+                  <span className="absolute top-1.5 right-[calc(50%-16px)] min-w-4 rounded-full bg-[#2C4A7A] px-1 text-center text-[9px] font-semibold text-white">
                     {unread}
                   </span>
                 ) : null}

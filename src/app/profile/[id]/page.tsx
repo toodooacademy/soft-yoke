@@ -78,8 +78,24 @@ export default async function ProfilePage({
 
   return (
     <div className="grid gap-6">
-      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby. Settings for language, plain words, and privacy are below." />
-      <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} />
+      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby. Journal, thanks, and reminders are at the top." />
+      {self ? (
+        <nav className="grid gap-2" aria-label="Yours">
+          <Link href="/journal" className="rounded-[18px] bg-white px-4 py-3">
+            <span className="block text-[17px] font-semibold">Journal</span>
+            <span className="block text-[13px] text-[#6C6C70]">Private notes, only yours</span>
+          </Link>
+          <Link href="/thanks" className="rounded-[18px] bg-white px-4 py-3">
+            <span className="block text-[17px] font-semibold">Thanks</span>
+            <span className="block text-[13px] text-[#6C6C70]">Quiet thanks people sent you</span>
+          </Link>
+          <Link href="/reminders" className="rounded-[18px] bg-white px-4 py-3">
+            <span className="block text-[17px] font-semibold">Reminders</span>
+            <span className="block text-[13px] text-[#6C6C70]">A gentle word for the day</span>
+          </Link>
+        </nav>
+      ) : null}
+      <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} compact />
       {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
       {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
       {self ? (
@@ -112,12 +128,12 @@ export default async function ProfilePage({
         {self ? (
           <>
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[15px]">
-            <Link href="/journal" className="text-[#007AFF]">Journal</Link>
-            <Link href="/thanks" className="text-[#007AFF]">Thanks</Link>
-            <Link href="/reminders" className="text-[#007AFF]">Reminders</Link>
-            <Link href="/help" className="text-[#007AFF]">Need help now</Link>
-            <Link href="/notifications" className="text-[#007AFF]">Notes</Link>
-            {user.isAdmin || user.isModerator ? <Link href="/admin" className="text-[#007AFF]">Care</Link> : null}
+            <Link href="/journal" className="text-[#2C4A7A]">Journal</Link>
+            <Link href="/thanks" className="text-[#2C4A7A]">Thanks</Link>
+            <Link href="/reminders" className="text-[#2C4A7A]">Reminders</Link>
+            <Link href="/help" className="text-[#2C4A7A]">Need help now</Link>
+            <Link href="/notifications" className="text-[#2C4A7A]">Notes</Link>
+            {user.isAdmin || user.isModerator ? <Link href="/admin" className="text-[#2C4A7A]">Care</Link> : null}
             <form action={logout}><button type="submit" className="text-[#8E8E93]">Leave</button></form>
           </div>
           <form action={updateLanguage} className="mt-4 flex items-center gap-2">
@@ -127,7 +143,7 @@ export default async function ProfilePage({
                 <option key={language.code} value={language.code}>{language.label}</option>
               ))}
             </select>
-            <button type="submit" className="text-[15px] text-[#007AFF]">Save</button>
+            <button type="submit" className="text-[15px] text-[#2C4A7A]">Save</button>
           </form>
           <div className="mt-4">
             <PlainWordsSetting tone="ios" />
@@ -137,7 +153,7 @@ export default async function ProfilePage({
         {!self && viewer ? (
           <form action={toggleFollow} className="mt-4">
             <input type="hidden" name="userId" value={user.id} />
-            <Button type="submit" className="h-10 rounded-[12px] bg-[#007AFF]" variant={walking ? "secondary" : "default"}>
+            <Button type="submit" className="h-10 rounded-[12px] bg-[#2C4A7A]" variant={walking ? "secondary" : "default"}>
               {walking ? "Walking together" : "Walk with"}
             </Button>
           </form>
@@ -179,7 +195,7 @@ export default async function ProfilePage({
                 <span className="text-[#8E8E93]">{skill.score}</span>
               </div>
               <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
-                <div className="h-full bg-[#007AFF]" style={{ width: `${Math.max(8, Math.round((skill.score / maxSkill) * 100))}%` }} />
+                <div className="h-full bg-[#2C4A7A]" style={{ width: `${Math.max(8, Math.round((skill.score / maxSkill) * 100))}%` }} />
               </div>
             </li>
           ))}
@@ -269,7 +285,7 @@ export default async function ProfilePage({
               <span>Show my private name</span>
             </label>
             {query.error === "alias" ? <p className="text-[13px] text-[#FF3B30]">Name taken.</p> : null}
-            <Button type="submit" className="h-11 w-fit rounded-[12px] bg-[#007AFF]">Save</Button>
+            <Button type="submit" className="h-11 w-fit rounded-[12px] bg-[#2C4A7A]">Save</Button>
           </form>
           <div className="mt-4 flex gap-2">
             <p className="text-[13px] text-[#8E8E93]">{standing.points} points</p>

@@ -11,6 +11,18 @@ export const tags = [
   { slug: "relationships", label: "Relationships", description: "Friendship, marriage, endings, and the people we love.", sensitive: false },
   { slug: "work", label: "Work", description: "Labor, rest, calling, and the weight of the week.", sensitive: false },
   { slug: "despair", label: "Despair", description: "When hope feels thin. Extra care is offered here.", sensitive: true },
+  { slug: "fear", label: "Fear", description: "When the night feels large, or courage feels small.", sensitive: false },
+  { slug: "anger", label: "Anger", description: "Heat, hurt, and the wish to set it down gently.", sensitive: false },
+  { slug: "shame", label: "Shame and guilt", description: "The wish to hide, and the mercy that still makes room.", sensitive: false },
+  { slug: "waiting", label: "Waiting", description: "Delayed hope, and the long quiet before a change.", sensitive: false },
+  { slug: "temptation", label: "Temptation", description: "Cravings, old patterns, and a way through that is not rushed.", sensitive: false },
+  { slug: "caregiving", label: "Caregiving", description: "Loving someone who is ill, tired, or in need of your hands.", sensitive: false },
+  { slug: "marriage", label: "Marriage", description: "The daily tenderness and the hard seasons of a shared life.", sensitive: false },
+  { slug: "parenting", label: "Parenting", description: "Children, homes, and the long work of staying gentle.", sensitive: false },
+  { slug: "sleepless", label: "Sleepless nights", description: "Wakeful hours, weary bodies, and rest that comes as a gift.", sensitive: false },
+  { slug: "peace", label: "Peace", description: "A quiet that is given, not a feeling you must force.", sensitive: false },
+  { slug: "joy", label: "Joy", description: "Gladness that can be small, and can sit beside sorrow.", sensitive: false },
+  { slug: "purpose", label: "Purpose", description: "Ordinary days that are still held, and work offered simply.", sensitive: false },
 ] as const;
 
 export type TagSlug = (typeof tags)[number]["slug"];

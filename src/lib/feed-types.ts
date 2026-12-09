@@ -12,7 +12,7 @@ export type FeedPost = {
   prayerCount: number;
   prayed: boolean;
   nearby: boolean;
-  passages: { id: string; reference: string }[];
+  passages: { id: string; reference: string; text: string; plain: string; plainNote: string }[];
   identity: Identity;
   counts: Record<string, number>;
   mine: string[];

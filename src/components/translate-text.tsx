@@ -35,7 +35,7 @@ export function TranslateText({
 
   return (
     <div className="mt-2">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="text-[13px] text-[#007AFF]">
+      <button type="button" onClick={() => setOpen((value) => !value)} className="text-[13px] text-[#2C4A7A]">
         Translate
       </button>
       {open ? (
@@ -52,7 +52,7 @@ export function TranslateText({
               ))}
             </select>
           </label>
-          <button type="button" onClick={() => void translate(language)} className="mt-2 text-[13px] text-[#007AFF]" disabled={busy}>
+          <button type="button" onClick={() => void translate(language)} className="mt-2 text-[13px] text-[#2C4A7A]" disabled={busy}>
             {busy ? "Translating…" : "Show translation"}
           </button>
           {result ? <p className="mt-2 text-[15px] leading-[1.35] whitespace-pre-wrap">{result}</p> : null}

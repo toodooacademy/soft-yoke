@@ -4,10 +4,10 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { identitySelect, presentUser } from "@/lib/identity";
 import { doings, moods, tagBySlug } from "@/config/tags";
-import { currentPeriod, describeStreak, type Cadence } from "@/lib/periods";
+import { currentPeriod, previousPeriod, describeStreak, type Cadence } from "@/lib/periods";
 import { suggestPassages } from "@/lib/passages";
 import { circleMessages } from "@/lib/live";
-import { checkIn, createGoal, joinCircle, leaveCircle } from "@/actions/circles";
+import { checkIn, createGoal, joinCircle, leaveCircle, thinkOfPartner } from "@/actions/circles";
 import { joinGroupPlan } from "@/actions/features";
 import { planBySlug, readingPlans } from "@/config/plans";
 import { startCircleReading } from "@/actions/sessions";
@@ -23,7 +23,7 @@ export default async function CirclePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ welcome?: string; error?: string; noted?: string }>;
+  searchParams: Promise<{ welcome?: string; error?: string; noted?: string; thought?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -76,6 +76,25 @@ export default async function CirclePage({
   const nudge = waiting.find((item) => item.userId !== viewer?.id) ?? null;
   const nudgeIdentity = nudge ? presentUser(nudge.user, { forceAlias: true, viewerRegion: viewer?.region }) : null;
 
+  function missedClosedDay(checkIns: { periodKey: string }[], cadence: Cadence) {
+    const previous = previousPeriod(cadence, currentPeriod(cadence));
+    const hasPrevious = checkIns.some((check) => check.periodKey === previous);
+    const hasOlder = checkIns.some((check) => check.periodKey < previous);
+    return !hasPrevious && hasOlder;
+  }
+  const partnerMissed = partnerId
+    ? group.goals.some((goal) => goal.userId === partnerId && missedClosedDay(goal.checkIns, goal.cadence === "weekly" ? "weekly" : "daily"))
+    : false;
+  const selfMissed = viewer
+    ? group.goals.some((goal) => goal.userId === viewer.id && missedClosedDay(goal.checkIns, goal.cadence === "weekly" ? "weekly" : "daily"))
+    : false;
+  const thought = viewer
+    ? await prisma.notification.findFirst({
+        where: { userId: viewer.id, kind: "thinking", href: `/circles/${group.id}` },
+        orderBy: { createdAt: "desc" },
+      })
+    : null;
+
   const openGoal = group.goals.find((goal) => {
     if (!viewer || goal.userId !== viewer.id) return false;
     const cadence = (goal.cadence === "weekly" ? "weekly" : "daily") as Cadence;
@@ -85,10 +104,10 @@ export default async function CirclePage({
   return (
     <div className="pb-16">
       <div className="frost sticky top-0 z-30 -mx-5 mb-4 flex h-12 items-center justify-between border-b border-[rgba(60,60,67,0.12)] px-5">
-        <Link href="/circles" className="text-[17px] text-[#007AFF]">‹ Circles</Link>
+        <Link href="/circles" className="text-[17px] text-[#2C4A7A]">‹ Circles</Link>
         <span className="text-[15px] text-[#8E8E93]">Anonymous</span>
       </div>
-      <QuietToast message={query.welcome ? "Welcome back. Today counts." : null} />
+      <QuietToast message={query.welcome ? "Welcome back. We are glad you are here." : query.thought ? "Your quiet tap is with them." : null} />
       {query.noted ? <p className="mb-3 text-[13px] text-[#8E8E93]">Already checked in.</p> : null}
       {query.error === "full" ? <p className="mb-3 text-[13px] text-[#8E8E93]">This circle is full.</p> : null}
       <PageKicker info={`${group.intention} Missing a day is not a verdict. Check-ins, goals, and a partner live in this circle.`} />
@@ -103,7 +122,7 @@ export default async function CirclePage({
           <p className="mt-1 text-[15px] text-[#6C6C70]">A circle can share a short reading plan. No one is behind.</p>
         )}
         {group.plan ? (
-          <Link href={`/library/plans/${group.plan.planSlug}`} className="mt-2 inline-block text-[15px] text-[#007AFF]">Open the plan</Link>
+          <Link href={`/library/plans/${group.plan.planSlug}`} className="mt-2 inline-block text-[15px] text-[#2C4A7A]">Open the plan</Link>
         ) : null}
         {member ? (
           <form action={joinGroupPlan} className="mt-3 flex flex-wrap items-center gap-2">
@@ -113,7 +132,7 @@ export default async function CirclePage({
                 <option key={plan.slug} value={plan.slug}>{plan.title}</option>
               ))}
             </select>
-            <button type="submit" className="text-[15px] text-[#007AFF]">{group.plan ? "Change plan" : "Read this together"}</button>
+            <button type="submit" className="text-[15px] text-[#2C4A7A]">{group.plan ? "Change plan" : "Read this together"}</button>
           </form>
         ) : null}
       </section>
@@ -129,17 +148,17 @@ export default async function CirclePage({
       </div>
       <div className="mt-4 flex gap-2">
         {live ? (
-          <Link href={`/sessions/${live.id}`} className="inline-flex h-9 items-center rounded-full bg-[#007AFF] px-4 text-[15px] text-white">Listening</Link>
+          <Link href={`/sessions/${live.id}`} className="inline-flex h-9 items-center rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">Listening</Link>
         ) : member ? (
           <form action={startCircleReading}>
             <input type="hidden" name="groupId" value={group.id} />
-            <Button type="submit" className="h-9 rounded-full bg-[#007AFF]">Listen together</Button>
+            <Button type="submit" className="h-9 rounded-full bg-[#2C4A7A]">Listen together</Button>
           </form>
         ) : null}
         {!member && viewer && group.members.length < 12 ? (
           <form action={joinCircle}>
             <input type="hidden" name="groupId" value={group.id} />
-            <Button type="submit" className="h-9 rounded-full bg-[#007AFF]">Join</Button>
+            <Button type="submit" className="h-9 rounded-full bg-[#2C4A7A]">Join</Button>
           </form>
         ) : null}
       </div>
@@ -158,6 +177,22 @@ export default async function CirclePage({
           ) : (
             <p className="mt-2 text-[13px] text-[#8E8E93]">A partner appears when someone else is unpaired.</p>
           )}
+          {partnerIdentity ? (
+            <form action={thinkOfPartner} className="mt-3">
+              <input type="hidden" name="groupId" value={group.id} />
+              <button type="submit" className="h-10 rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">Thinking of you</button>
+            </form>
+          ) : null}
+          {thought ? <p className="mt-3 text-[14px] leading-snug text-[#3F362C]">{thought.title}. Nothing is asked of you.</p> : null}
+          {partnerMissed && partnerIdentity ? (
+            <div className="mt-3 rounded-[12px] bg-[#F4EFE4] p-3 text-[14px] leading-snug">
+              <p>{partnerIdentity.name} missed a check-in day. If you wish, a quiet hello is enough.</p>
+              <p className="mt-2">For them, the door stays kind: welcome back. A missed day is not a scolding.</p>
+            </div>
+          ) : null}
+          {selfMissed ? (
+            <p className="mt-3 text-[14px] leading-snug text-[#3F362C]">Welcome back. Missing a day changes nothing. You can begin again whenever you like.</p>
+          ) : null}
         </section>
       ) : null}
 
@@ -227,7 +262,7 @@ export default async function CirclePage({
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
             </select>
-            <Button type="submit" className="h-11 rounded-[12px] bg-[#007AFF]">Add</Button>
+            <Button type="submit" className="h-11 rounded-[12px] bg-[#2C4A7A]">Add</Button>
           </form>
           {query.error === "goals" ? <p className="mt-2 text-[13px] text-[#8E8E93]">Four goals is enough.</p> : null}
           <form action={leaveCircle} className="mt-4">
@@ -239,7 +274,7 @@ export default async function CirclePage({
         <p className="mt-4 text-[13px] text-[#8E8E93]">Join to see check-ins. {tagBySlug(group.tagSlug)?.label}</p>
       )}
       {member && openGoal ? (
-        <button form="circle-checkin" type="submit" className="mt-4 h-11 w-full rounded-[12px] bg-[#007AFF] text-[17px] font-semibold text-white">
+        <button form="circle-checkin" type="submit" className="mt-4 h-11 w-full rounded-[12px] bg-[#2C4A7A] text-[17px] font-semibold text-white">
           Check in
         </button>
       ) : null}

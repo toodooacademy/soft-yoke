@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { dailyVerseKey } from "@/lib/daily";
 import { AudioReader } from "@/components/audio-reader";

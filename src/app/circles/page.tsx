@@ -27,7 +27,7 @@ export default async function CirclesPage() {
       <Hero src="/art/4-circles-header.png" kicker="TOGETHER" title="Circles" />
       <div className="flex items-center justify-between">
         <SectionTitle>{mine.length ? "Yours" : "Open"}</SectionTitle>
-        {viewer ? <Link href="/circles/new" className="text-[15px] text-[#007AFF]">New</Link> : <Link href="/login" className="text-[15px] text-[#007AFF]">Sign in</Link>}
+        {viewer ? <Link href="/circles/new" className="text-[15px] text-[#2C4A7A]">New</Link> : <Link href="/login" className="text-[15px] text-[#2C4A7A]">Sign in</Link>}
       </div>
       {groups.length === 0 ? (
         <div className="text-center">
@@ -53,7 +53,7 @@ export default async function CirclesPage() {
               <p className="mt-1 text-[15px] text-[#6E6E73]">{group.tag.label}</p>
               <form action={joinCircle} className="mt-3">
                 <input type="hidden" name="groupId" value={group.id} />
-                <Button type="submit" className="h-10 rounded-full bg-[#007AFF]">Join</Button>
+                <Button type="submit" className="h-10 rounded-full bg-[#2C4A7A]">Join</Button>
               </form>
             </article>
           ))}

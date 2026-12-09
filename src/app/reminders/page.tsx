@@ -42,9 +42,9 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
           Hour
           <input name="hour" type="number" min={6} max={21} defaultValue={viewer.remindHour} className="mt-1 h-11 w-24 rounded-[12px] bg-[#F2F2F7] px-3" />
         </label>
-        <button type="submit" className="h-11 w-fit rounded-full bg-[#007AFF] px-4 text-white">Save</button>
+        <button type="submit" className="h-11 w-fit rounded-full bg-[#2C4A7A] px-4 text-white">Save</button>
       </form>
-      <Link href="/profile/me" className="text-[15px] text-[#007AFF]">Back to You</Link>
+      <Link href="/profile/me" className="text-[15px] text-[#2C4A7A]">Back to You</Link>
     </div>
   );
 }
