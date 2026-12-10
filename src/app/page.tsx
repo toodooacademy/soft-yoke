@@ -72,6 +72,9 @@ export default async function FeedPage({
         <Hero src="/art/1-feed-header.png" kicker={hello.toUpperCase()} verse={verseLine} compact />
       )}
       {!wall ? <PeopleDrift compact /> : null}
+      {!wall && withYou.length === 0 ? (
+        <p className="text-[15px] leading-snug text-[#6E6E73]">Circles and listening rooms appear here once someone opens one. The library is ready whenever you want a passage.</p>
+      ) : null}
       <HomeToolbar
         signedIn={Boolean(viewer)}
         feelingId={feeling?.id}

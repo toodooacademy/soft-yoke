@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { verseAt, verseSchedule, type VerseLine } from "@/lib/reading";
+import { plainForVerse } from "@/lib/plain-span";
 import { ExampleBadge, GentleAvatar } from "@/components/identity";
 import type { Identity } from "@/lib/identity";
 import { beginReading } from "@/actions/sessions";
@@ -139,6 +140,7 @@ export function SessionRoom({
 
   const verseIndex = reading?.current ? schedule.items.findIndex((item) => item.verse === reading.current?.verse) : -1;
   const verseLabel = reading?.current ? `${reference.replace(/:\d.*$/, "")}:${reading.current.verse} · KJV` : `${reference} · KJV`;
+  const currentPlain = reading?.current ? plainForVerse(verses, plain, reading.current.verse) : "";
   const room = [...hereNow, ...others];
 
   return (
@@ -156,7 +158,7 @@ export function SessionRoom({
       {reading?.current ? (
         <>
           <p className="library-quote mt-4 text-[22px] leading-snug">{reading.current.text}</p>
-          <PlainReading plain={plain} note={plainNote} reference={reference} tone="ink" />
+          <PlainReading key={`${reading.loop}:${reading.current.verse}`} plain={currentPlain} note={plainNote} reference={verseLabel} tone="ink" />
           <p className="mt-2 text-[13px] text-white/80">{verseLabel}</p>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
             <div className="h-full bg-[#D9A441]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
@@ -245,12 +247,13 @@ export function SessionRoom({
               </span>
             </li>
           ))}
-          {room.length === 0 ? <li className="py-2 text-[13px] text-[#8E8E93]">No one yet.</li> : null}
+          {room.length === 0 ? <li className="py-2 text-[13px] text-[#8E8E93]">No one else yet. You can still listen.</li> : null}
         </ul>
       </section>
       <section className="ios-card mt-3 p-3">
         <h2 className="px-1 text-[15px] font-semibold">Chat</h2>
         <ul className="mt-2 grid max-h-64 gap-2 overflow-y-auto">
+          {messages.length === 0 ? <li className="text-[13px] text-[#8E8E93]">The room can stay quiet.</li> : null}
           {messages.map((message) => (
             <li key={message.id}>
               <p className="text-[13px] font-semibold">{message.identity.name}</p>

@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const query = await searchParams;
   const demos = process.env.DEMO_LOGIN === "true"
     ? await prisma.user.findMany({
-        where: { email: { endsWith: `@${appConfig.emailDomain}` } },
+        where: { isSeed: true, email: { endsWith: `@${appConfig.emailDomain}` } },
         orderBy: { displayName: "asc" },
       })
     : [];
@@ -24,7 +24,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   });
   return (
     <div className="grid gap-6">
-      <PageKicker info={`Example people use the password demo1234. One tap signs you in as that quiet name. ${appConfig.tagline} Matthew 11:30, KJV.`} />
+      <PageKicker info={ordered.length > 0
+        ? `Example people use the password demo1234. One tap signs you in as that quiet name. ${appConfig.tagline} Matthew 11:30, KJV.`
+        : `${appConfig.tagline} Matthew 11:30, KJV. Create a quiet name, or enter if you already have one.`} />
       <Hero src="/art/8-signin-hero-no-text.png" kicker="MATTHEW 11:30" title="Sign in" verse={appConfig.tagline} />
       <BrandWordmark height={64} />
       <PeopleDrift />

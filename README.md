@@ -4,7 +4,7 @@ A small, global, faith-based peer support community. People write short notes, r
 
 The name lives in one file: `src/config/app.ts`. Change `name` there to rename the product.
 
-This is a first version you can click through with demo people already in the room. It uses free, local tools only: Next.js, Prisma, SQLite, the public-domain King James Version, and a short original tone for background music.
+It uses free, local tools only: Next.js, Prisma, SQLite, the public-domain King James Version, and a short original tone for background music. A new room starts empty of people. The library, plain words, topics, reading plans, music, and crisis resources are still there.
 
 ## Run it
 
@@ -19,24 +19,23 @@ npm run dev
 
 Open [http://localhost:4721](http://localhost:4721).
 
-`npm run setup` creates the database and fills it with demo people, notes, replies, circles, and listening rooms. You can run it again if you want a fresh room.
+`npm run setup` creates the database and loads the King James library, plain words, and situation labels. It does not add example people. Sign up with a new account to use the app.
+
+## A first caretaker
+
+The Care desk (`/admin`) and one-time password-reset codes need an account with caretaker access. People can still reset a password with the recovery question they chose when they joined.
+
+1. Sign up in the app.
+2. Promote that account: `npx tsx scripts/make-caretaker.ts you@example.com`
+
+To create the caretaker during setup instead, set `CARETAKER_EMAIL`, `CARETAKER_PASSWORD` (8 or more characters), and `CARETAKER_NAME`, then run `npm run setup` again. An account made that way has no recovery question, so keep the password.
 
 ## Click through it
 
-On the sign-in page, every demo person uses the password `demo1234`. One tap is enough.
-
-- **Amara** (appears as Quiet Harbor) has notes, a profile with skills and people she walks with, and a place in the circle Morning light.
-- **Kevin** (appears as Kept Light) is the caretaker. His desk is at `/admin`.
-
-Try this path:
-
-1. Enter as Amara.
-2. Read the feed. Open the note about the cup, or the one that mentions self-harm (a care note and a link to [findahelpline.com](https://findahelpline.com) appear there).
-3. On a note, choose a reply type or a one-tap consolation. Suggested passages sit beside the reply box. Insert one.
-4. Open her profile for skills, badges, and the people she walks with.
-5. Open Circles, then Morning light. You will see goals, check-ins, a welcome-back, a partner, and a conversation.
-6. Open Listen, then Evening psalm. Turn on the reading voice and the soft music. The volume slider can mute it. Everyone in the room follows the same line.
-7. Enter as Kevin and open Care to see the moderation queue.
+1. Create a quiet name.
+2. The feed, circles, and listening rooms start empty. Share a note, or open a circle.
+3. Inside a circle, Listen together starts a shared reading. Read aloud is always available, with a sleep timer and soft music.
+4. Open Care only after the account has been promoted. Reports wait there. A caretaker can make a one-time reset code.
 
 ## What is anonymous
 
@@ -54,14 +53,17 @@ Passages are King James Version, which is in the public domain. There are at lea
 
 ```bash
 npm run dev        # the app, on port 4721
-npm run setup      # database and demo data
-npm run seed:clear # remove example people and their activity
+npm run setup      # database and the passage library
+npm run seed:clear # remove example people and their activity, if any remain
+npm run caretaker -- you@example.com
 npm run lint
 ```
 
-Every example person, note, reply, circle, and listening room is marked `isSeed`. `npm run seed:clear` deletes those records so a real launch does not keep the sample community. It leaves the King James library and the situation labels in place. Run it before you invite real people. `npm run setup` builds the example room again.
+`npm run seed:clear` deletes records marked `isSeed` (example people and what they did). It leaves the King James library and the situation labels in place. `npm run setup` does that cleanup as well, then refreshes the library. It does not add example people.
 
-Demo sign-in buttons are on only while `DEMO_LOGIN=true` in `.env`. Turn that off if you ever put this on a public server. Change `AUTH_SECRET` at the same time.
+`npm run seed:demo` rebuilds the old example room and wipes the database. Leave that off for a real community.
+
+Demo sign-in buttons appear only while `DEMO_LOGIN=true` and example people exist. Leave `DEMO_LOGIN` off on a public server. Change `AUTH_SECRET` at the same time.
 
 ## A public demo on Render
 
@@ -71,15 +73,18 @@ Demo sign-in buttons are on only while `DEMO_LOGIN=true` in `.env`. Turn that of
 
 Build command: `npm install --include=dev && npx prisma generate && npm run build`
 
-Start command: `npm run start:demo`
+Start command today: `npm run start:demo`
 
 Environment:
 
 - `DATABASE_URL` = `file:./dev.db`
-- `DEMO_LOGIN` = `true`
+- `DEMO_LOGIN` = `false`
 - `AUTH_SECRET` = a long random string
+- Optional: `CARETAKER_EMAIL`, `CARETAKER_PASSWORD`, `CARETAKER_NAME`
 
-The free disk is temporary. Each time the service starts, `start:demo` loads the example data again. That is right for a demo and wrong for a real community. Before a real launch, change the start command to `npm start`, run `npm run seed:clear` once, and turn `DEMO_LOGIN` off. Demo password for every example person: `demo1234`.
+The free disk is temporary. Each time the service starts, `start:demo` refreshes the passage library and removes leftover example people. It does not create sample accounts, and it does not delete real accounts that are still on the disk. Set `DEMO_LOGIN` to `false`. Do not set `SEED_DEMO`.
+
+`npm start` alone does not load the library, so a fresh disk would open with no passages. Keep a start command that runs `prisma/seed.ts` until the database lives on a disk that survives restarts. Then you can switch the start command to `npm start`.
 
 ## A later version
 

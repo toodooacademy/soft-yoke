@@ -21,7 +21,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <Hero src="/art/8-signin-hero-no-text.png" kicker="WELCOME" title="Join" />
       {query.error ? <p className="mt-3 text-sm text-destructive">{message[query.error] ?? "Something needs another look."}</p> : null}
       <div className="mt-5">
-        <SignupForm aliases={aliases.length ? aliases : ["Quiet Harbor"]} />
+        <SignupForm aliases={aliases.length ? aliases : ["Gentle Path"]} />
       </div>
       <p className="mt-4 text-sm text-muted-foreground">
         Already have a place here? <Link href="/login" className="text-primary">Enter</Link>

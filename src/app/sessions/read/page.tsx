@@ -13,7 +13,7 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
   if (!fallback) {
     return <p className="text-[15px] text-[#8E8E93]">The library is empty.</p>;
   }
-  const verses = JSON.parse(fallback.versesJson) as { verse: number; text: string }[];
+  const verses = JSON.parse(fallback.versesJson) as { verse: number; text: string; plain?: string }[];
   return (
     <div className="grid gap-6">
       <PageKicker info="A free browser voice, soft music, and a sleep timer. Nothing is recorded." />
