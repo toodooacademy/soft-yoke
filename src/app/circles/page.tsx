@@ -32,7 +32,12 @@ export default async function CirclesPage() {
       {groups.length === 0 ? (
         <div className="text-center">
           <img src="/art/7-empty-no-circle.png" alt="" className="mx-auto h-auto w-40" />
-          <p className="mt-2 text-[15px] text-[#6E6E73]">No circle yet.</p>
+          <p className="mt-2 text-[15px] leading-snug text-[#6E6E73]">No circles yet. Be the first to open one. A few people and one shared situation is enough.</p>
+          {viewer ? (
+            <Link href="/circles/new" className="mt-3 inline-flex h-10 items-center rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">Open a circle</Link>
+          ) : (
+            <Link href="/signup" className="mt-3 inline-flex h-10 items-center rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">Create a quiet name</Link>
+          )}
         </div>
       ) : (
         <HScroll>

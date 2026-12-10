@@ -229,7 +229,10 @@ export function HomeFeed({
       {!nearQuiet && items.length === 0 ? (
         <div className="rounded-[22px] bg-white px-4 py-8 text-center">
           <img src="/art/6-empty-no-posts.png" alt="" width={640} height={480} className="mx-auto h-auto w-36" />
-          <p className="mt-3 text-[15px] text-[#6E6E73]">No notes here.</p>
+          <p className="mt-3 text-[15px] leading-snug text-[#6E6E73]">No notes yet. Be the first to share a quiet word.</p>
+          <Link href={signedIn ? "/compose" : "/signup"} className="mt-3 inline-flex h-10 items-center rounded-full bg-[#2C4A7A] px-4 text-[15px] text-white">
+            {signedIn ? "Share a note" : "Create a quiet name"}
+          </Link>
         </div>
       ) : null}
       <div ref={sentinelRef} className="h-6">

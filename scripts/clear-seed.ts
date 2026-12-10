@@ -6,8 +6,14 @@ import { tags } from "../src/config/tags";
  * The situation labels and the King James library stay, so a real launch
  * still has passages and categories. Those rows remain marked isSeed.
  */
-async function main() {
+export async function clearExampleCommunity() {
   const seedUser = { isSeed: true };
+  const [seededPeople, seededNotes, seededCircles, seededRooms] = await Promise.all([
+    prisma.user.count({ where: { isSeed: true } }),
+    prisma.post.count({ where: { isSeed: true } }),
+    prisma.supportGroup.count({ where: { isSeed: true } }),
+    prisma.listeningSession.count({ where: { isSeed: true } }),
+  ]);
 
   await prisma.prayer.deleteMany({ where: { OR: [{ isSeed: true }, { user: seedUser }, { post: { isSeed: true } }] } });
   await prisma.moodCheck.deleteMany({ where: { OR: [{ isSeed: true }, { user: seedUser }] } });
@@ -97,22 +103,29 @@ async function main() {
     });
   }
 
-  const [users, posts, replies, groups, sessions] = await Promise.all([
-    prisma.user.count(),
-    prisma.post.count(),
-    prisma.reply.count(),
-    prisma.supportGroup.count(),
-    prisma.listeningSession.count(),
-  ]);
-  console.log("Removed seeded example people and their activity.");
-  console.log("Passage library and situation labels were left in place.");
-  console.log(`Remaining: ${users} people, ${posts} notes, ${replies} replies, ${groups} circles, ${sessions} listening rooms.`);
+  if (seededPeople + seededNotes + seededCircles + seededRooms > 0) {
+    console.log("Removed example people and their activity. The library stays.");
+  }
 }
 
-main()
-  .then(() => prisma.$disconnect())
-  .catch(async (error) => {
-    console.error(error);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+const entry = process.argv[1] ?? "";
+if (entry.endsWith("clear-seed.ts") || entry.endsWith("clear-seed.js")) {
+  clearExampleCommunity()
+    .then(async () => {
+      const [users, posts, replies, groups, sessions] = await Promise.all([
+        prisma.user.count(),
+        prisma.post.count(),
+        prisma.reply.count(),
+        prisma.supportGroup.count(),
+        prisma.listeningSession.count(),
+      ]);
+      console.log("Passage library and situation labels were left in place.");
+      console.log(`Remaining: ${users} people, ${posts} notes, ${replies} replies, ${groups} circles, ${sessions} listening rooms.`);
+      await prisma.$disconnect();
+    })
+    .catch(async (error) => {
+      console.error(error);
+      await prisma.$disconnect();
+      process.exit(1);
+    });
+}

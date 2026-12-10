@@ -10,6 +10,8 @@ import { gratitudePassages } from "./gratitude-passages";
 import { growthPassages } from "./growth-passages";
 import { readingPlans } from "../src/config/plans";
 import { CELL_PRECISION, encodeGeohash } from "../src/lib/geohash";
+import { clearExampleCommunity } from "../scripts/clear-seed";
+import { ensureCaretaker } from "../scripts/make-caretaker";
 
 type PassageFile = {
   passages: Array<{
@@ -133,6 +135,49 @@ async function clearAll() {
   await prisma.tag.deleteMany();
 }
 
+async function seedLibrary(passages: PassageFile["passages"]) {
+  for (const tag of tags) {
+    await prisma.tag.upsert({
+      where: { slug: tag.slug },
+      update: { label: tag.label, description: tag.description, sensitive: tag.sensitive },
+      create: { ...tag, isSeed: true },
+    });
+  }
+  for (const passage of passages) {
+    const data = {
+      reference: passage.reference,
+      book: passage.book,
+      chapter: passage.chapter,
+      verseStart: passage.verseStart,
+      verseEnd: passage.verseEnd,
+      text: passage.text,
+      plainText: passage.plain,
+      plainNote: passage.plainNote ?? "",
+      versesJson: JSON.stringify(passage.verses),
+      translation: passage.translation,
+    };
+    const existing = await prisma.passage.findUnique({ where: { key: passage.key }, select: { id: true } });
+    if (existing) {
+      await prisma.passage.update({ where: { id: existing.id }, data });
+      await prisma.passageTag.deleteMany({ where: { passageId: existing.id } });
+      if (passage.tags.length) {
+        await prisma.passageTag.createMany({
+          data: passage.tags.map((tagSlug) => ({ passageId: existing.id, tagSlug, isSeed: true })),
+        });
+      }
+    } else {
+      await prisma.passage.create({
+        data: {
+          key: passage.key,
+          ...data,
+          isSeed: true,
+          tags: { create: passage.tags.map((tagSlug) => ({ tagSlug, isSeed: true })) },
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   const file = JSON.parse(readFileSync(path.join(process.cwd(), "data/passages.json"), "utf8")) as PassageFile;
   const passages: PassageFile["passages"] = [
@@ -160,29 +205,24 @@ async function main() {
   ];
   assertPlainWords(passages);
 
-  await clearAll();
-  for (const tag of tags) {
-    await prisma.tag.create({ data: { ...tag } });
+  if (process.env.SEED_DEMO !== "true") {
+    await clearExampleCommunity();
+    await seedLibrary(passages);
+    await ensureCaretaker();
+    const [peopleCount, noteCount, circleCount, roomCount, passageCount] = await Promise.all([
+      prisma.user.count(),
+      prisma.post.count(),
+      prisma.supportGroup.count(),
+      prisma.listeningSession.count(),
+      prisma.passage.count(),
+    ]);
+    console.log(`Library ready: ${passageCount} passages with plain words. No example people were added.`);
+    console.log(`Room now: ${peopleCount} people, ${noteCount} notes, ${circleCount} circles, ${roomCount} listening rooms.`);
+    return;
   }
 
-  for (const passage of passages) {
-    await prisma.passage.create({
-      data: {
-        key: passage.key,
-        reference: passage.reference,
-        book: passage.book,
-        chapter: passage.chapter,
-        verseStart: passage.verseStart,
-        verseEnd: passage.verseEnd,
-        text: passage.text,
-        plainText: passage.plain,
-        plainNote: passage.plainNote ?? "",
-        versesJson: JSON.stringify(passage.verses),
-        translation: passage.translation,
-        tags: { create: passage.tags.map((tagSlug) => ({ tagSlug })) },
-      },
-    });
-  }
+  await clearAll();
+  await seedLibrary(passages);
   const passageRows = await prisma.passage.findMany();
   const passageId = new Map(passageRows.map((passage) => [passage.key, passage.id]));
   const pid = (key: string) => {

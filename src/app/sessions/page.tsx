@@ -32,9 +32,12 @@ export default async function SessionsPage() {
         src="/art/2-listening-evening.png"
         kicker="EVENING"
         title="Listen"
-        verse={hero ? hero.passage.reference : "A shared reading"}
+        verse={hero ? hero.passage.reference : "A shared reading, whenever you are ready"}
         href={hero ? `/sessions/${hero.id}` : "/sessions/read"}
       />
+      {sessions.length === 0 ? (
+        <p className="text-[15px] leading-snug text-[#6E6E73]">No shared room yet. Read aloud is here for a quiet voice and a timer. When a circle is ready, you can listen together.</p>
+      ) : null}
       <section className="grid gap-3">
         <SectionTitle>Rooms</SectionTitle>
         <HScroll>

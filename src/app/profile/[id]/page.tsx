@@ -15,7 +15,7 @@ import { LocationSettings } from "@/components/location-controls";
 import { clampRadius } from "@/lib/nearby";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Hero, HScroll, PageKicker, PictureCard, SectionTitle } from "@/components/magazine";
+import { Hero, PageKicker, SectionTitle } from "@/components/magazine";
 import { PlainWordsSetting } from "@/components/plain-words";
 
 export default async function ProfilePage({
@@ -78,36 +78,30 @@ export default async function ProfilePage({
 
   return (
     <div className="grid gap-6">
-      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby. Journal, thanks, and reminders are at the top." />
-      {self ? (
-        <nav className="grid gap-2" aria-label="Yours">
-          <Link href="/journal" className="rounded-[18px] bg-white px-4 py-3">
-            <span className="block text-[17px] font-semibold">Journal</span>
-            <span className="block text-[13px] text-[#6C6C70]">Private notes, only yours</span>
-          </Link>
-          <Link href="/thanks" className="rounded-[18px] bg-white px-4 py-3">
-            <span className="block text-[17px] font-semibold">Thanks</span>
-            <span className="block text-[13px] text-[#6C6C70]">Quiet thanks people sent you</span>
-          </Link>
-          <Link href="/reminders" className="rounded-[18px] bg-white px-4 py-3">
-            <span className="block text-[17px] font-semibold">Reminders</span>
-            <span className="block text-[13px] text-[#6C6C70]">A gentle word for the day</span>
-          </Link>
-        </nav>
-      ) : null}
+      <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby." />
       <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} compact />
       {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
       {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
       {self ? (
         <section className="grid gap-3">
           <SectionTitle>Yours</SectionTitle>
-          <HScroll>
-            <PictureCard href="/journal" src="/art/5-library-header.png" title="Journal" line="Private" />
-            <PictureCard href="/thanks" src="/art/1-feed-header.png" title="Thanks" line="Quiet" />
-            <PictureCard href="/reminders" src="/art/3-listening-morning.png" title="Reminders" line="Today" />
-            <PictureCard href="/help" src="/art/8-signin-hero-no-text.png" title="Help" line="Now" />
-            {user.isAdmin || user.isModerator ? <PictureCard href="/admin" src="/art/4-circles-header.png" title="Care" line="Reports" /> : null}
-          </HScroll>
+          <nav className="grid gap-2" aria-label="Yours">
+            {[
+              { href: "/journal", src: "/art/5-library-header.png", title: "Journal", line: "Private notes, only yours" },
+              { href: "/thanks", src: "/art/1-feed-header.png", title: "Thanks", line: "Quiet thanks people sent you" },
+              { href: "/reminders", src: "/art/3-listening-morning.png", title: "Reminders", line: "A gentle word for the day" },
+              { href: "/help", src: "/art/8-signin-hero-no-text.png", title: "Help", line: "If you need someone now" },
+              ...(user.isAdmin || user.isModerator ? [{ href: "/admin", src: "/art/4-circles-header.png", title: "Care", line: "Reports for caretakers" }] : []),
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-[18px] bg-white p-2 pr-4">
+                <img src={item.src} alt="" className="h-14 w-16 shrink-0 rounded-[14px] object-cover object-[center_62%]" />
+                <span>
+                  <span className="block text-[17px] font-semibold">{item.title}</span>
+                  <span className="block text-[13px] text-[#6C6C70]">{item.line}</span>
+                </span>
+              </Link>
+            ))}
+          </nav>
         </section>
       ) : null}
       <section className="rounded-[22px] bg-white p-4">
@@ -128,12 +122,7 @@ export default async function ProfilePage({
         {self ? (
           <>
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[15px]">
-            <Link href="/journal" className="text-[#2C4A7A]">Journal</Link>
-            <Link href="/thanks" className="text-[#2C4A7A]">Thanks</Link>
-            <Link href="/reminders" className="text-[#2C4A7A]">Reminders</Link>
-            <Link href="/help" className="text-[#2C4A7A]">Need help now</Link>
             <Link href="/notifications" className="text-[#2C4A7A]">Notes</Link>
-            {user.isAdmin || user.isModerator ? <Link href="/admin" className="text-[#2C4A7A]">Care</Link> : null}
             <form action={logout}><button type="submit" className="text-[#8E8E93]">Leave</button></form>
           </div>
           <form action={updateLanguage} className="mt-4 flex items-center gap-2">
@@ -169,7 +158,7 @@ export default async function ProfilePage({
         />
       ) : null}
 
-      {mutual && viewer ? (
+      {mutual && viewer && sessions.length > 0 ? (
         <section className="ios-card p-4">
           <h2 className="text-[17px] font-semibold">Listen together</h2>
           <form action={inviteToSession} className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -187,7 +176,7 @@ export default async function ProfilePage({
       <section className="ios-card p-4">
         <h2 className="text-[17px] font-semibold">Skills</h2>
         <ul className="mt-3 grid gap-3">
-          {skills.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet.</li> : null}
+          {skills.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet. They grow quietly as you sit with people.</li> : null}
           {skills.map((skill) => (
             <li key={skill.tagSlug}>
               <div className="flex justify-between text-[13px]">
@@ -205,7 +194,7 @@ export default async function ProfilePage({
       <section className="ios-card p-4">
         <h2 className="text-[17px] font-semibold">Badges</h2>
         <ul className="mt-3 grid gap-2">
-          {standing.badges.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet.</li> : null}
+          {standing.badges.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet. There is no hurry.</li> : null}
           {standing.badges.map((badge) => (
             <li key={badge.id} className="rounded-[12px] bg-[#F2F2F7] px-3 py-2">
               <p className="text-[15px] font-semibold">{badge.name}</p>
@@ -218,7 +207,7 @@ export default async function ProfilePage({
       <section className="ios-card p-4">
         <h2 className="text-[17px] font-semibold">Walking with</h2>
         <ul className="mt-4 grid gap-3">
-          {follows.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet.</li> : null}
+          {follows.length === 0 ? <li className="text-[13px] text-[#8E8E93]">None yet. When you walk with someone, they will be listed here.</li> : null}
           {follows.map((follow) => {
             const person = presentUser(follow.following, { forceAlias: true, viewerRegion: viewer?.region ?? user.region });
             const shared = interactions
@@ -246,7 +235,7 @@ export default async function ProfilePage({
           {circles.length === 0 ? (
             <li className="py-2 text-center">
               <img src="/art/7-empty-no-circle.png" alt="" width={640} height={480} className="mx-auto h-auto w-40" loading="lazy" />
-              <p className="mt-2 text-[13px] text-[#8E8E93]">None yet.</p>
+              <p className="mt-2 text-[13px] text-[#8E8E93]">No circle yet. One can wait until you want it.</p>
             </li>
           ) : null}
           {circles.map((membership) => (
@@ -264,6 +253,7 @@ export default async function ProfilePage({
 
       <section className="grid gap-2">
         <h2 className="text-[17px] font-semibold">Notes</h2>
+        {posts.length === 0 ? <p className="text-[13px] text-[#8E8E93]">No notes yet. A private journal is here whenever you want it.</p> : null}
         {posts.map((post) => (
           <Link key={post.id} href={`/post/${post.id}`} className="ios-card block p-4">
             <p>{post.summary}</p>

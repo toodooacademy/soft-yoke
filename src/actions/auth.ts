@@ -67,7 +67,7 @@ export async function loginDemo(formData: FormData) {
   const email = clean(formData.get("email"), 120).toLowerCase();
   if (!email.endsWith("@softyoke.app")) redirect("/login?error=demo");
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) redirect("/login?error=demo");
+  if (!user?.isSeed) redirect("/login?error=demo");
   await setSession(user.id);
   redirect("/");
 }

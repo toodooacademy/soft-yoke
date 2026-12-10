@@ -1,4 +1,4 @@
-export type VerseLine = { verse: number; text: string };
+export type VerseLine = { verse: number; text: string; plain?: string };
 
 export function verseSchedule(verses: VerseLine[]) {
   let cursor = 0;

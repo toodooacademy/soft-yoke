@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 
 export function SignupForm({ aliases }: { aliases: string[] }) {
   const [index, setIndex] = useState(0);
-  const alias = aliases[index] ?? aliases[0] ?? "Quiet Harbor";
+  const alias = aliases[index] ?? aliases[0] ?? "Gentle Path";
   return (
     <form action={signup} className="paper grid gap-4 rounded-3xl p-5">
       <div>

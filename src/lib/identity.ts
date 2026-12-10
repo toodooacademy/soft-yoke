@@ -16,6 +16,7 @@ export const identitySelect = {
   remindHour: true,
   supportPoints: true,
   email: true,
+  isSeed: true,
 } as const;
 
 export type IdentityUser = {
@@ -29,6 +30,7 @@ export type IdentityUser = {
   timezone: string | null;
   shareRealName: boolean;
   email?: string | null;
+  isSeed?: boolean;
 };
 
 export type Identity = {
@@ -90,6 +92,6 @@ export function presentUser(
     far,
     there: partOfDay(user.timezone),
     avatarSeed: user.avatarSeed || user.alias,
-    example: Boolean(user.email?.endsWith("@softyoke.app")),
+    example: Boolean(user.isSeed),
   };
 }

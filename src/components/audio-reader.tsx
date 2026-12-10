@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PlainReading } from "@/components/plain-words";
+import { plainForVerse } from "@/lib/plain-span";
 import { CalmPicker, useCalmBed } from "@/components/calm-picker";
 import { chosenVoice, loadVoiceRate, loadVoiceUri, rankedVoices, saveVoiceRate, saveVoiceUri, stopSpeaking, voiceRates } from "@/lib/reading-voice";
 
@@ -18,7 +19,7 @@ export function AudioReader({
   text: string;
   plain?: string;
   plainNote?: string | null;
-  verses: { verse: number; text: string }[];
+  verses: { verse: number; text: string; plain?: string }[];
 }) {
   const calm = useCalmBed();
   const stopMusic = useRef(calm.stop);
@@ -30,8 +31,13 @@ export function AudioReader({
   const [rate, setRate] = useState(0.9);
   const [voiceUri, setVoiceUri] = useState<string | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const lines = verses.length ? verses : [{ verse: 1, text }];
+  const lines = verses.length ? verses : [{ verse: 1, text, plain }];
   const line = lines[index]?.text ?? text;
+  const current = lines[index];
+  const currentPlain = plainForVerse(lines, plain ?? "", current?.verse ?? 1);
+  const verseCite = lines.length > 1 && current
+    ? `${reference.replace(/:\d.*$/, "")}:${current.verse} · KJV`
+    : `${reference} · KJV`;
 
   useEffect(() => {
     setRate(loadVoiceRate());
@@ -70,14 +76,24 @@ export function AudioReader({
 
   return (
     <div>
-      <p className="text-[13px] font-semibold text-[#2C4A7A]">{reference} · KJV</p>
+      <p className="text-[13px] font-semibold text-[#2C4A7A]">{verseCite}</p>
       <p className="mt-3 text-[20px] leading-[1.45]">{lines[index]?.text}</p>
-      {plain ? <PlainReading plain={plain} note={plainNote} reference={reference} tone="ios" /> : null}
+      {currentPlain ? <PlainReading key={current?.verse ?? index} plain={currentPlain} note={plainNote} reference={verseCite} tone="ios" /> : null}
       <p className="mt-2 text-[13px] text-[#8E8E93]">
         Line {index + 1} of {lines.length}.
         {voiceName ? ` Voice: ${voiceName}.` : " The reading uses this device’s voice."}
       </p>
       {resting ? <p className="mt-3 text-[15px] text-[#6E6E73]">The reading has rested. You can begin again whenever you like.</p> : null}
+      {lines.length > 1 ? (
+        <div className="mt-4 flex gap-2">
+          <button type="button" onClick={() => setIndex((currentIndex) => (currentIndex - 1 + lines.length) % lines.length)} className="h-9 rounded-full bg-white px-4 text-[15px] shadow-[0_1px_0_rgba(0,0,0,.04)]">
+            Earlier
+          </button>
+          <button type="button" onClick={() => setIndex((currentIndex) => (currentIndex + 1) % lines.length)} className="h-9 rounded-full bg-white px-4 text-[15px] shadow-[0_1px_0_rgba(0,0,0,.04)]">
+            Next line
+          </button>
+        </div>
+      ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => { setResting(false); setVoiceOn((value) => !value); if (voiceOn) stopSpeaking(); }} className={`h-9 rounded-full px-4 text-[15px] ${voiceOn ? "bg-[#2C4A7A] text-white" : "bg-white shadow-[0_1px_0_rgba(0,0,0,.04)]"}`}>
           {voiceOn ? "Voice on" : "Voice off"}
