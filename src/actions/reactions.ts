@@ -39,8 +39,8 @@ export async function setReaction(targetType: "post" | "reply", targetId: string
       await createNotification({
         userId: post.authorId,
         kind: "reaction",
-        title: `${identity.name} sat with your note`,
-        body: identity.far ? `A quiet reaction came from ${identity.region}.` : `They left ${emoji}.`,
+        title: `${identity.name} left an emoji on your note`,
+        body: identity.far ? `They left ${emoji} from ${identity.region}.` : `They left ${emoji} on your note.`,
         href: `/post/${post.id}`,
       });
     }
@@ -58,8 +58,8 @@ export async function setReaction(targetType: "post" | "reply", targetId: string
       await createNotification({
         userId: reply.authorId,
         kind: "reaction",
-        title: `${identity.name} received your words`,
-        body: identity.far ? `From ${identity.region}, they left ${emoji}.` : `They left ${emoji}.`,
+        title: `${identity.name} left an emoji on your reply`,
+        body: identity.far ? `From ${identity.region}, they left ${emoji} on your words.` : `They left ${emoji} on your reply.`,
         href: `/post/${reply.postId}#reply-${reply.id}`,
       });
     }

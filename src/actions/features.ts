@@ -147,13 +147,14 @@ export async function shareJournalLine(formData: FormData) {
   const entryId = String(formData.get("entryId") ?? "");
   const entry = await prisma.journalEntry.findUnique({ where: { id: entryId } });
   if (!entry || entry.userId !== user.id || entry.sharedPostId) redirect("/journal");
-  const line = entry.body.split("\n").map((part) => part.trim()).find(Boolean)?.slice(0, appConfig.summaryMaxChars);
-  if (!line || line.length < 2) redirect("/journal");
-  if (blockedLanguage(line)) redirect("/journal?error=blocked");
+  const line = entry.body.split("\n").map((part) => part.trim()).find(Boolean) ?? "";
+  const clipped = line.split(/\s+/).slice(0, appConfig.summaryMaxWords).join(" ");
+  if (!clipped || clipped.length < 2) redirect("/journal");
+  if (blockedLanguage(clipped)) redirect("/journal?error=blocked");
   const post = await prisma.post.create({
     data: {
       authorId: user.id,
-      summary: line,
+      summary: clipped,
       anonymous: true,
       intent: entry.kind === "prayer" ? "prayer" : "journal",
       prayerRequest: entry.kind === "prayer",

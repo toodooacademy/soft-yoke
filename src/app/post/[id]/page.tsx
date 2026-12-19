@@ -6,7 +6,7 @@ import { identitySelect, presentUser } from "@/lib/identity";
 import { reactions } from "@/config/tags";
 import { ago } from "@/lib/format";
 import { needsCare } from "@/lib/crisis";
-import { suggestPassages } from "@/lib/passages";
+import { suggestPassages, toPassageLite } from "@/lib/passages";
 import { markAnswered, prayForPost, sendThanks } from "@/actions/features";
 import { TranslateText } from "@/components/translate-text";
 import { PageKicker } from "@/components/magazine";
@@ -69,17 +69,13 @@ export default async function PostPage({
   const care = needsCare(tagSlugs, `${post.summary}\n${post.details ?? ""}`);
   const library = await prisma.passage.findMany({ include: { tags: true } });
   const passages = suggestPassages(
-    library.map((passage) => ({
-      id: passage.id,
-      reference: passage.reference,
-      text: passage.text,
-      plain: passage.plainText,
-      plainNote: passage.plainNote,
-      tags: passage.tags.map((tag) => tag.tagSlug),
-    })),
+    library.map((passage) => toPassageLite(passage)),
     tagSlugs,
     `${post.summary}\n${post.details ?? ""}`,
   );
+  const sentQuick = viewer
+    ? post.replies.filter((reply) => reply.authorId === viewer.id && reply.kind === "quick").map((reply) => reply.body)
+    : [];
   const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
   const nearby = await viewerSeesNearby(viewer ? { id: viewer.id, region: viewer.region } : null, post);
   const postReactions = reactionRows.filter((reaction) => reaction.targetType === "post");
@@ -209,7 +205,7 @@ export default async function PostPage({
         })}
       </section>
       {viewer ? (
-        <ReplyDesk postId={post.id} alias={viewer.alias} passages={passages} />
+        <ReplyDesk postId={post.id} alias={viewer.alias} passages={passages} sentQuick={sentQuick} />
       ) : (
         <p className="mt-4 text-[13px] text-[#8E8E93]">
           <Link href="/login" className="text-[#2C4A7A]">Sign in</Link> to reply.

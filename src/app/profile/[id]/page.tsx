@@ -244,7 +244,7 @@ export default async function ProfilePage({
                 {membership.group.name}
               </Link>
               <span className="ml-2 text-[13px] text-[#8E8E93]">
-                {membership.group.tag.label} · {membership.group._count.members} people · anonymous
+                {membership.group.tag.label} · {membership.group._count.members} {membership.group._count.members === 1 ? "person" : "people"} · anonymous
               </span>
             </li>
           ))}

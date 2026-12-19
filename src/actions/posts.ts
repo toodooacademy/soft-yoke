@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -10,6 +9,8 @@ import { notifySupporters } from "@/lib/community";
 import { blockedLanguage } from "@/lib/safety";
 import { coarsenGeohash } from "@/lib/geohash";
 import { intentById } from "@/config/intents";
+import { wordCount } from "@/lib/format";
+import { needsCare } from "@/lib/crisis";
 
 export async function createPost(formData: FormData) {
   const user = await requireUser();
@@ -19,13 +20,20 @@ export async function createPost(formData: FormData) {
   const chosen = formData.getAll("tags").map(String);
   const allowed = new Set(tagList.map((tag) => tag.slug));
   const tagSlugs = [...new Set(chosen.filter((slug) => allowed.has(slug as (typeof tagList)[number]["slug"])))];
-  if (summary.length < 2 || summary.length > appConfig.summaryMaxChars) {
-    redirect("/compose?error=summary");
+  if (wordCount(summary) < 1) {
+    return { ok: false as const, error: "A short note is enough. Write a few words when you are ready." };
   }
-  if (details.length > appConfig.detailsMaxChars) redirect("/compose?error=details");
-  if (blockedLanguage(`${summary}\n${details}`)) redirect("/compose?error=blocked");
+  if (wordCount(summary) > appConfig.summaryMaxWords || summary.length > appConfig.summaryMaxChars) {
+    return { ok: false as const, error: `Please keep the short note to ${appConfig.summaryMaxWords} words. The longer part can go below.` };
+  }
+  if (wordCount(details) > appConfig.detailsMaxWords || details.length > appConfig.detailsMaxChars) {
+    return { ok: false as const, error: `Please keep the longer part to ${appConfig.detailsMaxWords} words.` };
+  }
+  if (blockedLanguage(`${summary}\n${details}`)) {
+    return { ok: false as const, error: "That note wasn’t posted. Unkind words aren’t part of this room." };
+  }
   const intent = intentById(String(formData.get("intent") ?? ""));
-  if (!intent) redirect("/compose?error=intent");
+  if (!intent) return { ok: false as const, error: "Choose what this note is for." };
   const area = await prisma.user.findUnique({
     where: { id: user.id },
     select: { locationEnabled: true, areaCell: true },
@@ -47,5 +55,5 @@ export async function createPost(formData: FormData) {
   });
   await notifySupporters(post.id);
   revalidatePath("/");
-  redirect(`/post/${post.id}`);
+  return { ok: true as const, id: post.id, care: needsCare(tagSlugs, `${summary}\n${details}`) };
 }

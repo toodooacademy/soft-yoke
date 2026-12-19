@@ -141,22 +141,25 @@ export function PlainReading({
   plain,
   note,
   tone = "ios",
+  takeaway = "verse",
 }: {
   plain: string;
   note?: string | null;
   reference?: string;
   tone?: keyof typeof tones;
+  takeaway?: "verse" | "passage";
 }) {
   if (!plain.trim()) return null;
   const look = tones[tone];
   const gentle = note?.trim() ?? "";
+  const takeawayLabel = takeaway === "passage" ? "The passage’s overall takeaway. " : "What it means for you. ";
   return (
     <div className="mt-3">
       <p className={`text-[11px] leading-snug ${look.label}`}>In plain words, a simple explanation, not scripture.</p>
       <p className={`mt-2 max-h-40 overflow-y-auto text-[16px] leading-[1.55] ${look.body}`}>{plain}</p>
       {gentle ? (
         <p className={`mt-2 text-[14px] leading-snug ${look.note}`}>
-          <span className="font-semibold">What it means for you. </span>
+          <span className="font-semibold">{takeawayLabel}</span>
           {gentle}
         </p>
       ) : null}

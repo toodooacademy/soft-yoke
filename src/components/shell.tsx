@@ -53,7 +53,7 @@ export function AppShell({
           </div>
         </header>
       )}
-      <main className={`mx-auto w-full max-w-[480px] px-5 pb-28 ${ownBar ? "pt-0" : "pt-4"}`}>{children}</main>
+      <main className={`mx-auto w-full max-w-[480px] overflow-x-hidden px-5 pb-28 ${ownBar ? "pt-0" : "pt-4"}`}>{children}</main>
       <nav className={`${library ? "library-frost" : "frost"} fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(60,60,67,0.12)]`}>
         <div className="mx-auto grid h-[70px] w-full max-w-[480px] grid-cols-5 px-1 pb-1">
           {tabs.map((tab) => {

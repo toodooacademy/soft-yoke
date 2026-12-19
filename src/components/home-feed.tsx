@@ -11,6 +11,8 @@ import { setFeedScope } from "@/actions/feed";
 import { togglePrayer } from "@/actions/features";
 import { ReplyComposer } from "@/components/reply-desk";
 import { PlainReading } from "@/components/plain-words";
+import { CrisisNote } from "@/components/crisis-note";
+import { countLabel } from "@/lib/format";
 
 function ScopeToggles({ nearOn, worldOn }: { nearOn: boolean; worldOn: boolean }) {
   const pill = (on: boolean) => `h-10 rounded-full px-4 text-[15px] disabled:opacity-100 ${on ? "bg-[#1C1C1E] text-white" : "bg-white text-[#6E6E73]"}`;
@@ -104,6 +106,7 @@ function PostCard({ post, signedIn, showBadge, alias }: { post: FeedPost; signed
       </div>
       <p className="mt-2 text-[12px] tracking-wide text-[#6B4E2E]">{intentLabel(post.intent)}</p>
       <Link href={`/post/${post.id}`} className="mt-1 block text-[17px] leading-snug">{post.summary}</Link>
+      {post.care ? <div className="mt-3"><CrisisNote compact /></div> : null}
       {post.answered ? <p className="mt-2 text-[15px] text-[#6E6E73]">Answered.</p> : null}
       <div className="mt-3 grid gap-2 border-t border-[rgba(60,60,67,0.12)] pt-3">
         {signedIn ? <ReactionBar targetType="post" targetId={post.id} counts={post.counts} mine={post.mine} compact /> : (
@@ -115,7 +118,7 @@ function PostCard({ post, signedIn, showBadge, alias }: { post: FeedPost; signed
             <PrayWith post={post} />
           </div>
         ) : null}
-        <Link href={`/post/${post.id}`} className="text-[13px] text-[#8E8E93]">{post.replyCount === 0 ? "Be the first to sit with this" : `${post.replyCount} replies`}</Link>
+        <Link href={`/post/${post.id}`} className="text-[13px] text-[#8E8E93]">{post.replyCount === 0 ? "Be the first to sit with this" : countLabel(post.replyCount, "reply", "replies")}</Link>
       </div>
     </article>
   );

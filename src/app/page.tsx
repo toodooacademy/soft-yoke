@@ -62,7 +62,7 @@ export default async function FeedPage({
     })),
   ];
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 max-w-full gap-4">
       <div className="flex justify-end">
         <InfoButton text="A word for today only suggests passages. Notes stay under quiet names. Prayer wall counts are gentle, not a score. Mood, circles, topics, and sorts live under Filter." />
       </div>
@@ -90,7 +90,7 @@ export default async function FeedPage({
         withYou={wall ? [] : withYou}
         topics={tags.map((item, index) => ({ slug: item.slug, label: item.label, src: artStrip[index % artStrip.length] }))}
       />
-      <section className="grid gap-3">
+      <section className="grid min-w-0 max-w-full gap-3">
         <HomeFeed
           key={`${needs ? "needs" : "newest"}-${tag ?? "all"}-${intent ?? "any"}-${wall ? "wall" : "feed"}-${feed.nearOn ? "near" : ""}-${feed.worldOn ? "world" : ""}`}
           posts={feed.posts}

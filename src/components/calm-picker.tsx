@@ -68,30 +68,33 @@ export function CalmPicker({
   volume,
   onPlay,
   onVolume,
+  tone = "paper",
 }: {
   trackId: string;
   musicOn: boolean;
   volume: number;
   onPlay: (id: string) => void;
   onVolume: (value: number) => void;
+  tone?: "paper" | "ink";
 }) {
   const [open, setOpen] = useState(false);
   const current = calmTrackById(trackId);
+  const ink = tone === "ink";
   return (
     <div className="mt-3">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="text-[13px] font-semibold text-[#2C4A7A]"
+        className={`text-[13px] font-semibold ${ink ? "text-white" : "text-[#2C4A7A]"}`}
       >
         {open ? "Hide music" : "Choose music"}
       </button>
-      <p className="mt-1 text-[13px] text-[#6C6C70]">
+      <p className={`mt-1 text-[13px] ${ink ? "text-white/75" : "text-[#6C6C70]"}`}>
         {musicOn ? current.name : "Music is resting."} {current.blurb}
       </p>
       {musicOn ? (
-        <label className="mt-2 flex items-center gap-2 text-[13px] text-[#6C6C70]">
+        <label className={`mt-2 flex items-center gap-2 text-[13px] ${ink ? "text-white/75" : "text-[#6C6C70]"}`}>
           Volume
           <input aria-label="Music volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => onVolume(Number(event.target.value))} className="w-28" />
         </label>
@@ -100,7 +103,7 @@ export function CalmPicker({
         <div className="mt-3 grid gap-3">
           {calmGroups.map((group) => (
             <div key={group}>
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8A7358]">{group.toUpperCase()}</p>
+              <p className={`text-[11px] font-semibold tracking-[0.14em] ${ink ? "text-white/70" : "text-[#8A7358]"}`}>{group.toUpperCase()}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {calmTracks.filter((track) => track.group === group).map((track) => {
                   const on = track.id === trackId && musicOn;
@@ -119,7 +122,7 @@ export function CalmPicker({
               </div>
             </div>
           ))}
-          <p className="text-[12px] leading-snug text-[#8E8E93]">Original tones made for Easy Yoke. They stay soft so a reading voice can sit above them.</p>
+          <p className={`text-[12px] leading-snug ${ink ? "text-white/65" : "text-[#8E8E93]"}`}>Original tones made for Easy Yoke. They stay soft so a reading voice can sit above them.</p>
         </div>
       ) : null}
     </div>
