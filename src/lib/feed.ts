@@ -6,7 +6,8 @@ import { coarsenGeohash } from "@/lib/geohash";
 import type { FeedPost } from "@/lib/feed-types";
 import { candidateCells, clampRadius, nearbySectionVisible, withinRadius } from "@/lib/nearby";
 import { intentById } from "@/config/intents";
-import { suggestPassages } from "@/lib/passages";
+import { suggestPassages, toPassageLite } from "@/lib/passages";
+import { needsCare } from "@/lib/crisis";
 
 export const FEED_PAGE_SIZE = 8;
 
@@ -116,14 +117,7 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
   ]);
   const prayerCounts = new Map(prayerRows.map((row) => [row.postId, row._count]));
   const prayedIds = new Set(minePrayers.map((row) => row.postId));
-  const passages = library.map((passage) => ({
-    id: passage.id,
-    reference: passage.reference,
-    text: passage.text,
-    plain: passage.plainText,
-    plainNote: passage.plainNote,
-    tags: passage.tags.map((tag) => tag.tagSlug),
-  }));
+  const passages = library.map((passage) => toPassageLite(passage));
   return rows.map((post) => {
     const mineReactions = reactionRows.filter((reaction) => reaction.targetId === post.id);
     const counts = Object.fromEntries(
@@ -136,10 +130,12 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
       identity.flag = "";
       identity.region = "";
     }
+    const tagSlugs = post.tags.map((tag) => tag.tagSlug);
+    const care = needsCare(tagSlugs, `${post.summary}\n${post.details ?? ""}`);
     const suggested = suggestPassages(
       passages,
-      post.tags.map((tag) => tag.tagSlug),
-      post.summary,
+      tagSlugs,
+      `${post.summary}\n${post.details ?? ""}`,
       4,
     );
     return {
@@ -154,12 +150,17 @@ async function decorate(rows: PostRow[], viewer: ViewerRef, nearbyIds: Set<strin
       prayed: prayedIds.has(post.id),
       intent: post.intent,
       nearby,
+      care,
       passages: suggested.map((passage) => ({
         id: passage.id,
+        key: passage.key,
         reference: passage.reference,
         text: passage.text,
         plain: passage.plain,
         plainNote: passage.plainNote,
+        verseStart: passage.verseStart,
+        verseEnd: passage.verseEnd,
+        verses: passage.verses,
       })),
       identity,
       counts,

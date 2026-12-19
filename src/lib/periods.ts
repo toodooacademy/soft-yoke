@@ -59,7 +59,7 @@ export function describeStreak(
       return { label: "Welcome back. We are glad you are here.", tone: "welcome" as const };
     }
     if (count <= 1) return { label: `A ${unit} of showing up`, tone: "steady" as const };
-    return { label: `${count} ${unit}s in a row`, tone: "steady" as const };
+    return { label: `${count} ${unit}${count === 1 ? "" : "s"} in a row`, tone: "steady" as const };
   }
   if (keys.has(previous)) {
     const count = consecutiveEndingAt(keys, cadence, previous);

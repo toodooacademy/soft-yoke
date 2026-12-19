@@ -5,11 +5,26 @@ export type Helpline = {
   note: string;
 };
 
+export type CareLine = {
+  label: string;
+  detail: string;
+};
+
+/** Short list shown on a crisis note, with real numbers a person can use now. */
+export const careLines: CareLine[] = [
+  { label: "US & Canada", detail: "Call or text 988" },
+  { label: "Crisis Text Line", detail: "Text HOME to 741741" },
+  { label: "United Kingdom", detail: "NHS 111, or Samaritans 116 123" },
+  { label: "Australia", detail: "Lifeline 13 11 14" },
+];
+
 /** Public crisis lines. Every country also points at findahelpline.com. */
 export const helplines: Helpline[] = [
   { country: "United States", name: "988 Suicide & Crisis Lifeline", contact: "Call or text 988", note: "24 hours" },
   { country: "Canada", name: "988 Suicide Crisis Helpline", contact: "Call or text 988", note: "24 hours" },
+  { country: "United States, Canada, UK, Ireland", name: "Crisis Text Line", contact: "Text HOME to 741741", note: "24 hours" },
   { country: "United Kingdom", name: "Samaritans", contact: "116 123", note: "24 hours" },
+  { country: "United Kingdom", name: "NHS 111", contact: "111", note: "Urgent help" },
   { country: "Australia", name: "Lifeline", contact: "13 11 14", note: "24 hours" },
   { country: "New Zealand", name: "Need to Talk?", contact: "1737", note: "Call or text" },
   { country: "Ireland", name: "Samaritans", contact: "116 123", note: "24 hours" },

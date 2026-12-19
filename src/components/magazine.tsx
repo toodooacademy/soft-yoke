@@ -75,8 +75,12 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="font-display text-[28px] leading-none font-bold tracking-[-0.04em]">{children}</h2>;
 }
 
-export function HScroll({ children }: { children: ReactNode }) {
-  return <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1">{children}</div>;
+export function HScroll({ children, bleed = true }: { children: ReactNode; bleed?: boolean }) {
+  return (
+    <div className={`flex max-w-full min-w-0 gap-3 overflow-x-auto pb-1 ${bleed ? "-mx-5 px-5" : ""}`}>
+      {children}
+    </div>
+  );
 }
 
 export function PictureCard({

@@ -149,21 +149,28 @@ export function SessionRoom({
         <Link href="/sessions" className="text-[17px] text-[#2C4A7A]">‹ Listen</Link>
         <span className="text-[15px] text-[#8E8E93]">{started ? "Live" : "Soon"}</span>
       </div>
-      <div className="relative min-h-[280px] overflow-hidden rounded-[28px]">
-        {backdrop ? <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#1C2C44]" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-        <div className="relative px-5 py-5 text-white">
+      <div className="relative min-h-[280px] overflow-hidden rounded-[28px] bg-[#1C2C44]">
+        {backdrop ? (
+          <img
+            src={backdrop}
+            alt=""
+            className="pointer-events-none absolute right-4 top-4 z-0 h-[72px] w-[72px] rounded-full object-cover object-[70%_20%] ring-1 ring-white/20"
+          />
+        ) : null}
+        <div className="relative z-10 px-5 py-5 text-white">
+      <div className="min-h-[72px] pr-[88px]">
       <p className="text-[11px] font-semibold tracking-[0.12em] text-white/80">SHARED</p>
-      <h1 className="font-display mt-1 text-[36px] leading-none font-bold">{title}</h1>
+      <h1 className="font-display mt-1 text-[32px] leading-none font-bold">{title}</h1>
+      </div>
       {reading?.current ? (
         <>
           <p className="library-quote mt-4 text-[22px] leading-snug">{reading.current.text}</p>
-          <PlainReading key={`${reading.loop}:${reading.current.verse}`} plain={currentPlain} note={plainNote} reference={verseLabel} tone="ink" />
+          <PlainReading key={`${reading.loop}:${reading.current.verse}`} plain={currentPlain} note={plainNote} reference={verseLabel} tone="ink" takeaway={schedule.items.length > 1 ? "passage" : "verse"} />
           <p className="mt-2 text-[13px] text-white/80">{verseLabel}</p>
-          <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#E5E5EA]">
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/20">
             <div className="h-full bg-[#D9A441]" style={{ width: `${Math.round(reading.progress * 100)}%` }} />
           </div>
-          <p className="mt-1.5 text-[12px] text-[#8E8E93]">Verse {verseIndex + 1} of {schedule.items.length}</p>
+          <p className="mt-1.5 text-[12px] text-white/70">Verse {verseIndex + 1} of {schedule.items.length}</p>
         </>
       ) : (
         <div className="mt-4">
@@ -222,9 +229,10 @@ export function SessionRoom({
         volume={calm.volume}
         onPlay={(id) => calm.play(id)}
         onVolume={calm.changeVolume}
+        tone="ink"
       />
-      {resting ? <p className="mt-2 text-[15px] text-[#6E6E73]">The reading has rested.</p> : null}
-      {sleepMin ? <p className="mt-2 text-[13px] text-[#8E8E93]">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}
+      {resting ? <p className="mt-2 text-[15px] text-white/80">The reading has rested.</p> : null}
+      {sleepMin ? <p className="mt-2 text-[13px] text-white/70">Voice and music rest in {sleepMin} minutes. Nothing is lost if you leave sooner.</p> : null}
         </div>
       </div>
       {started && canBegin ? (

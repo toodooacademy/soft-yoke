@@ -20,7 +20,8 @@ export default async function ComposePage({ searchParams }: { searchParams: Prom
       <Hero src="/art/1-feed-header.png" kicker={viewer.alias.toUpperCase()} title="A note" />
       {query.error === "blocked" ? <p className="mt-3 text-[15px] text-[#6C6C70]">That note wasn’t posted. Unkind words aren’t part of this room.</p> : null}
       {query.error === "intent" ? <p className="mt-3 text-[15px] text-[#6C6C70]">Choose what this note is for.</p> : null}
-      {query.error && query.error !== "blocked" && query.error !== "intent" ? <p className="mt-3 text-sm text-destructive">Please keep the short note within a few sentences.</p> : null}
+      {query.error === "empty" ? <p className="mt-3 text-[15px] text-[#6C6C70]">A short note is enough. Write a few words when you are ready.</p> : null}
+      {query.error === "summary" || query.error === "details" ? <p className="mt-3 text-[15px] text-[#6C6C70]">Please keep the short note to a few sentences. The longer part can go below.</p> : null}
       <div className="mt-5">
         <ComposeForm alias={viewer.alias} canShareNearby={canShareNearby} />
       </div>

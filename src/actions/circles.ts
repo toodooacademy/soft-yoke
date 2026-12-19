@@ -9,6 +9,7 @@ import { tags as tagList, moods, doings, encouragements } from "@/config/tags";
 import { presentUser } from "@/lib/identity";
 import { createNotification } from "@/lib/community";
 import { currentPeriod, previousPeriod, type Cadence } from "@/lib/periods";
+import { excerptForReply, formatPassageQuote } from "@/lib/format";
 
 async function requireMember(groupId: string, userId: string) {
   const member = await prisma.groupMember.findUnique({
@@ -158,7 +159,20 @@ export async function sendCircleMessage(input: {
   if (body.length < 2) return { ok: false as const, error: "A few words are enough." };
   const passage = input.passageId ? await prisma.passage.findUnique({ where: { id: input.passageId } }) : null;
   if (kind === "passage" && passage && !body.includes(passage.reference)) {
-    body = `${body}\n\n${passage.reference} (KJV)\n${passage.text}`.slice(0, 800);
+    let verses: { verse: number; text: string }[] = [];
+    try {
+      verses = JSON.parse(passage.versesJson) as { verse: number; text: string }[];
+    } catch {
+      verses = [];
+    }
+    const excerpt = excerptForReply({
+      reference: passage.reference,
+      text: passage.text,
+      verses,
+      verseStart: passage.verseStart,
+      verseEnd: passage.verseEnd,
+    });
+    body = `${body}\n\n${formatPassageQuote(excerpt.reference, excerpt.text)}`.slice(0, 800);
   }
   await prisma.groupMessage.create({
     data: {
@@ -195,6 +209,10 @@ export async function thinkOfPartner(formData: FormData) {
   const partnerId = pair.userAId === user.id ? pair.userBId : pair.userAId;
   const identity = presentUser(user, { forceAlias: true });
   const day = currentPeriod("daily");
+  const already = await prisma.notification.findUnique({
+    where: { userId_dedupeKey: { userId: partnerId, dedupeKey: `thinking:${groupId}:${user.id}:${day}` } },
+  });
+  if (already) redirect(`/circles/${groupId}?thought=1`);
   await createNotification({
     userId: partnerId,
     kind: "thinking",

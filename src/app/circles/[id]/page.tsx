@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { identitySelect, presentUser } from "@/lib/identity";
 import { doings, moods, tagBySlug } from "@/config/tags";
 import { currentPeriod, previousPeriod, describeStreak, type Cadence } from "@/lib/periods";
-import { suggestPassages } from "@/lib/passages";
+import { suggestPassages, toPassageLite } from "@/lib/passages";
 import { circleMessages } from "@/lib/live";
 import { checkIn, createGoal, joinCircle, leaveCircle, thinkOfPartner } from "@/actions/circles";
 import { joinGroupPlan } from "@/actions/features";
@@ -43,14 +43,7 @@ export default async function CirclePage({
   const member = viewer ? group.members.some((item) => item.userId === viewer.id) : false;
   const passages = member
     ? suggestPassages(
-        (await prisma.passage.findMany({ include: { tags: true } })).map((passage) => ({
-          id: passage.id,
-          reference: passage.reference,
-          text: passage.text,
-          plain: passage.plainText,
-          plainNote: passage.plainNote,
-          tags: passage.tags.map((tag) => tag.tagSlug),
-        })),
+        (await prisma.passage.findMany({ include: { tags: true } })).map((passage) => toPassageLite(passage)),
         [group.tagSlug],
         group.intention,
         4,

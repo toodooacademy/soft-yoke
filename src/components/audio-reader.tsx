@@ -78,7 +78,7 @@ export function AudioReader({
     <div>
       <p className="text-[13px] font-semibold text-[#2C4A7A]">{verseCite}</p>
       <p className="mt-3 text-[20px] leading-[1.45]">{lines[index]?.text}</p>
-      {currentPlain ? <PlainReading key={current?.verse ?? index} plain={currentPlain} note={plainNote} reference={verseCite} tone="ios" /> : null}
+      {currentPlain ? <PlainReading key={current?.verse ?? index} plain={currentPlain} note={plainNote} reference={verseCite} tone="ios" takeaway={lines.length > 1 ? "passage" : "verse"} /> : null}
       <p className="mt-2 text-[13px] text-[#8E8E93]">
         Line {index + 1} of {lines.length}.
         {voiceName ? ` Voice: ${voiceName}.` : " The reading uses this device’s voice."}

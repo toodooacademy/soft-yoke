@@ -8,7 +8,7 @@ import { createReply } from "@/actions/replies";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { PassageLite } from "@/lib/passages";
-import { formatPassageQuote } from "@/lib/format";
+import { excerptForReply, formatPassageQuote } from "@/lib/format";
 import { quietToast } from "@/components/quiet-toast";
 import { PlainWords } from "@/components/plain-words";
 
@@ -17,11 +17,13 @@ export function ReplyComposer({
   alias,
   passages,
   embedded = false,
+  sentQuick = [],
 }: {
   postId: string;
   alias: string;
   passages: PassageLite[];
   embedded?: boolean;
+  sentQuick?: string[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(!embedded);
@@ -30,14 +32,16 @@ export function ReplyComposer({
   const [passageId, setPassageId] = useState<string | null>(null);
   const [anonymous, setAnonymous] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const [usedQuick, setUsedQuick] = useState<string[]>(sentQuick);
   const [pending, start] = useTransition();
 
   function insert(passage: PassageLite) {
     setKind("scripture");
     setPassageId(passage.id);
     setBody((current) => {
-      const quote = formatPassageQuote(passage.reference, passage.text);
-      if (current.includes(passage.reference)) return current;
+      const excerpt = excerptForReply(passage);
+      const quote = formatPassageQuote(excerpt.reference, excerpt.text);
+      if (current.includes(excerpt.reference) || current.includes(passage.reference)) return current;
       return current.trim() ? `${current.trim()}\n\n${quote}` : quote;
     });
   }
@@ -56,6 +60,7 @@ export function ReplyComposer({
         setMessage(result.error);
         return;
       }
+      if (nextKind === "quick") setUsedQuick((current) => [...current, nextBody]);
       setBody("");
       setPassageId(null);
       quietToast("Your words are with them.");
@@ -99,11 +104,20 @@ export function ReplyComposer({
           {message ? <p className="text-[15px] text-[#6E6E73]">{message}</p> : null}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {quickReplies.map((phrase) => (
-            <button key={phrase} type="button" disabled={pending} onClick={() => submit(phrase, "quick", null)} className="rounded-full bg-[#F2F2F7] px-3 py-1.5 text-[13px]">
-              {phrase}
-            </button>
-          ))}
+          {quickReplies.map((phrase) => {
+            const used = usedQuick.includes(phrase);
+            return (
+              <button
+                key={phrase}
+                type="button"
+                disabled={pending || used}
+                onClick={() => submit(phrase, "quick", null)}
+                className={`rounded-full px-3 py-1.5 text-[13px] ${used ? "bg-[#E5E5EA] text-[#8E8E93]" : "bg-[#F2F2F7]"}`}
+              >
+                {used ? `${phrase} · sent` : phrase}
+              </button>
+            );
+          })}
         </div>
       </section>
       <section className={embedded ? "rounded-[14px] bg-[#F7F4EE] p-3" : "ios-card p-4"}>
@@ -141,10 +155,12 @@ export function ReplyDesk({
   postId,
   alias,
   passages,
+  sentQuick = [],
 }: {
   postId: string;
   alias: string;
   passages: PassageLite[];
+  sentQuick?: string[];
 }) {
-  return <ReplyComposer postId={postId} alias={alias} passages={passages} />;
+  return <ReplyComposer postId={postId} alias={alias} passages={passages} sentQuick={sentQuick} />;
 }

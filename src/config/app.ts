@@ -7,8 +7,10 @@ export const appConfig = {
   tagline: "For my yoke is easy, and my burden is light.",
   description:
     "A global, faith-based peer support community. Passages, shared listening, and small anonymous circles.",
-  summaryMaxChars: 400,
+  summaryMaxChars: 800,
+  summaryMaxWords: 80,
   detailsMaxChars: 5000,
+  detailsMaxWords: 400,
   replyMaxChars: 2000,
   noteMaxChars: 400,
   goalMaxChars: 80,

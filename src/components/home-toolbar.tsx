@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { saveMood } from "@/actions/features";
 import { feelings } from "@/config/feelings";
 import { noteIntents } from "@/config/intents";
@@ -42,7 +43,9 @@ export function HomeToolbar({
   withYou: Card[];
   topics: Topic[];
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
   const feeling = feelings.find((item) => item.id === feelingId);
   const active = [
     feeling?.label,
@@ -52,8 +55,14 @@ export function HomeToolbar({
     wall ? "Prayer" : null,
   ].filter(Boolean);
 
+  function go(href: string) {
+    start(() => {
+      router.push(href, { scroll: false });
+    });
+  }
+
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 max-w-full gap-3">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle>{wall ? "Prayers" : "Notes"}</SectionTitle>
         <button
@@ -66,8 +75,8 @@ export function HomeToolbar({
         </button>
       </div>
       {open ? (
-        <div className="grid gap-4 rounded-[22px] bg-white p-4">
-          <div>
+        <div className="grid min-w-0 max-w-full gap-4 overflow-x-hidden rounded-[22px] bg-white p-4">
+          <div className="min-w-0">
             <p className="text-[13px] font-semibold text-[#2C4A7A]">How are you</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {feelings.map((item) => (
@@ -87,49 +96,51 @@ export function HomeToolbar({
             </div>
           </div>
           {withYou.length ? (
-            <div>
+            <div className="min-w-0">
               <p className="text-[13px] font-semibold">With you</p>
-              <HScroll>
+              <HScroll bleed={false}>
                 {withYou.map((card) => (
                   <PictureCard key={card.href} href={card.href} src={card.src} title={card.title} line={card.line} />
                 ))}
               </HScroll>
             </div>
           ) : null}
-          <div>
+          <div className="min-w-0">
             <p className="text-[13px] font-semibold">Topics</p>
-            <HScroll>
+            <HScroll bleed={false}>
               {topics.map((item) => {
                 const on = tag === item.slug;
+                const href = on ? feedQuery({ intent, wall, sort: needs ? "needs" : undefined }) : feedQuery({ tag: item.slug, intent, wall, sort: needs ? "needs" : undefined });
                 return (
-                  <Link key={item.slug} href={on ? feedQuery({ intent, wall, sort: needs ? "needs" : undefined }) : feedQuery({ tag: item.slug, intent, wall, sort: needs ? "needs" : undefined })} className="w-[112px] shrink-0">
+                  <button key={item.slug} type="button" onClick={() => go(href)} className="w-[112px] shrink-0 text-left">
                     <img src={item.src} alt="" className={`h-16 w-full rounded-[14px] object-cover object-[center_62%] ${on ? "ring-2 ring-[#D9A441]" : ""}`} />
                     <p className="mt-1 text-[13px] font-semibold">{item.label}</p>
-                  </Link>
+                  </button>
                 );
               })}
             </HScroll>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[13px] font-semibold">Note kind</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <Link href={feedQuery({ tag, sort: needs ? "needs" : undefined, wall })} className={`rounded-full px-3 py-1.5 text-[13px] ${!intent ? "bg-[#2C4A7A] text-white" : "bg-[#F4EFE4]"}`}>All</Link>
+              <button type="button" onClick={() => go(feedQuery({ tag, sort: needs ? "needs" : undefined, wall }))} className={`rounded-full px-3 py-1.5 text-[13px] ${!intent ? "bg-[#2C4A7A] text-white" : "bg-[#F4EFE4]"}`}>All</button>
               {noteIntents.map((item) => (
-                <Link key={item.id} href={feedQuery({ tag, intent: item.id, sort: needs ? "needs" : undefined, wall })} className={`rounded-full px-3 py-1.5 text-[13px] ${intent === item.id ? "bg-[#2C4A7A] text-white" : "bg-[#F4EFE4]"}`}>
+                <button key={item.id} type="button" onClick={() => go(feedQuery({ tag, intent: item.id, sort: needs ? "needs" : undefined, wall }))} className={`rounded-full px-3 py-1.5 text-[13px] ${intent === item.id ? "bg-[#2C4A7A] text-white" : "bg-[#F4EFE4]"}`}>
                   {item.label}
-                </Link>
+                </button>
               ))}
             </div>
           </div>
           <div className="flex flex-wrap gap-3 text-[13px]">
-            <Link href={feedQuery({ tag, intent })} className={!needs && !wall ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Newest</Link>
-            <Link href={feedQuery({ tag, intent, sort: "needs" })} className={needs ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Needs support</Link>
-            <Link href={feedQuery({ tag, intent, wall: true })} className={wall ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Prayer</Link>
+            <button type="button" onClick={() => go(feedQuery({ tag, intent }))} className={!needs && !wall ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Newest</button>
+            <button type="button" onClick={() => go(feedQuery({ tag, intent, sort: "needs" }))} className={needs ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Needs support</button>
+            <button type="button" onClick={() => go(feedQuery({ tag, intent, wall: true }))} className={wall ? "font-semibold text-[#2C4A7A]" : "text-[#8E8E93]"}>Prayer</button>
           </div>
+          {pending ? <p className="text-[13px] text-[#8E8E93]">Looking through the notes</p> : null}
         </div>
       ) : null}
       {feeling && suggestions.length > 0 ? (
-        <div>
+        <div className="min-w-0">
           <p className="mb-2 text-[13px] text-[#6C6C70]">Passages for {feeling.label.toLowerCase()}</p>
           <HScroll>
             {suggestions.map((passage) => (

@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { tags } from "@/config/tags";
 import { noteIntents, type NoteIntent } from "@/config/intents";
 import { appConfig } from "@/config/app";
 import { needsCare } from "@/lib/crisis";
+import { wordCount } from "@/lib/format";
 import { createPost } from "@/actions/posts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -12,20 +14,53 @@ import { Textarea } from "@/components/ui/textarea";
 import { CrisisNote } from "@/components/crisis-note";
 
 export function ComposeForm({ alias, canShareNearby }: { alias: string; canShareNearby: boolean }) {
+  const router = useRouter();
   const [summary, setSummary] = useState("");
   const [details, setDetails] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(true);
   const [shareNearby, setShareNearby] = useState(canShareNearby);
   const [intent, setIntent] = useState<NoteIntent>("share");
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const care = useMemo(() => needsCare(chosen, `${summary}\n${details}`), [chosen, summary, details]);
+  const summaryWords = wordCount(summary);
+  const detailsWords = wordCount(details);
 
   function toggle(slug: string) {
     setChosen((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
   }
 
+  async function onSubmit(formData: FormData) {
+    setMessage(null);
+    if (wordCount(summary) < 1) {
+      setMessage("A short note is enough. Write a few words when you are ready.");
+      return;
+    }
+    if (wordCount(summary) > appConfig.summaryMaxWords) {
+      setMessage(`Please keep the short note to ${appConfig.summaryMaxWords} words. The longer part can go below.`);
+      return;
+    }
+    if (wordCount(details) > appConfig.detailsMaxWords) {
+      setMessage(`Please keep the longer part to ${appConfig.detailsMaxWords} words.`);
+      return;
+    }
+    setPending(true);
+    try {
+      const result = await createPost(formData);
+      if (!result.ok) {
+        setMessage(result.error);
+        return;
+      }
+      router.push(`/post/${result.id}`);
+      router.refresh();
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <form action={createPost} className="paper grid gap-5 rounded-3xl p-5">
+    <form action={onSubmit} className="paper grid gap-5 rounded-3xl p-5">
       <input type="hidden" name="anonymous" value={anonymous ? "1" : "0"} />
       <input type="hidden" name="nearby" value={shareNearby ? "1" : "0"} />
       <input type="hidden" name="intent" value={intent} />
@@ -50,14 +85,36 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
       </fieldset>
       <div>
         <Label htmlFor="summary">A short note</Label>
-        <Textarea id="summary" name="summary" required maxLength={appConfig.summaryMaxChars} value={summary} onChange={(event) => setSummary(event.target.value)} className="mt-2 min-h-28 bg-card" placeholder="What are you carrying today?" />
+        <Textarea
+          id="summary"
+          name="summary"
+          value={summary}
+          onChange={(event) => {
+            setSummary(event.target.value);
+            if (message) setMessage(null);
+          }}
+          className="mt-2 min-h-28 bg-card"
+          placeholder="What are you carrying today?"
+        />
         <p className="mt-1 text-xs text-muted-foreground">
-          {appConfig.summaryMaxChars - summary.length} characters left. About a few sentences.
+          {summaryWords} of {appConfig.summaryMaxWords} words. A few sentences is enough.
         </p>
       </div>
       <div>
         <Label htmlFor="details">More, if you want</Label>
-        <Textarea id="details" name="details" maxLength={appConfig.detailsMaxChars} value={details} onChange={(event) => setDetails(event.target.value)} className="mt-2 min-h-32 bg-card" placeholder="The longer part can wait. Leave it empty if the short note is enough." />
+        <Textarea
+          id="details"
+          name="details"
+          value={details}
+          onChange={(event) => setDetails(event.target.value)}
+          className="mt-2 min-h-32 bg-card"
+          placeholder="The longer part can wait. Leave it empty if the short note is enough."
+        />
+        {detailsWords > 0 ? (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {detailsWords} of {appConfig.detailsMaxWords} words.
+          </p>
+        ) : null}
       </div>
       <div>
         <p className="text-sm font-medium">Situations, if any fit</p>
@@ -84,8 +141,9 @@ export function ComposeForm({ alias, canShareNearby }: { alias: string; canShare
         <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="mt-1" />
         <span>Share as {alias}.</span>
       </label>
-      <Button type="submit" className="h-11 w-fit rounded-full px-5">
-        Set it down
+      {message ? <p className="text-[15px] leading-snug text-[#6E6E73]">{message}</p> : null}
+      <Button type="submit" className="h-11 w-fit rounded-full px-5" disabled={pending}>
+        {pending ? "Setting it down" : "Set it down"}
       </Button>
     </form>
   );

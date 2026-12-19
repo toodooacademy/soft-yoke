@@ -29,7 +29,7 @@ export default async function HelpPage() {
       </a>
       <ul className="ios-card mt-4 overflow-hidden">
         {helplines.map((line, index) => (
-          <li key={line.country} className={`px-4 py-3 ${index ? "border-t border-[rgba(60,60,67,0.12)]" : ""}`}>
+          <li key={`${line.country}-${line.name}`} className={`px-4 py-3 ${index ? "border-t border-[rgba(60,60,67,0.12)]" : ""}`}>
             <p className="text-[15px] font-semibold">{line.country}</p>
             <p className="text-[15px]">{line.name}</p>
             <p className="text-[13px] text-[#6C6C70]">{line.contact} · {line.note}</p>
