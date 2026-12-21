@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -19,12 +19,16 @@ export async function verifyPassword(password: string, passwordHash: string) {
   return bcrypt.compare(password, passwordHash);
 }
 
-export async function setSession(userId: string) {
-  const token = await new SignJWT({ sub: userId })
+export async function signSessionToken(userId: string) {
+  return new SignJWT({ sub: userId })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30d")
     .sign(secret());
+}
+
+export async function setSession(userId: string) {
+  const token = await signSessionToken(userId);
   const jar = await cookies();
   jar.set(cookieName, token, {
     httpOnly: true,
@@ -39,9 +43,19 @@ export async function clearSession() {
   jar.delete(cookieName);
 }
 
-export async function getCurrentUser() {
+async function readSessionToken() {
+  const headerStore = await headers();
+  const header = headerStore.get("authorization") || "";
+  if (header.toLowerCase().startsWith("bearer ")) {
+    const bearer = header.slice(7).trim();
+    if (bearer) return bearer;
+  }
   const jar = await cookies();
-  const token = jar.get(cookieName)?.value;
+  return jar.get(cookieName)?.value ?? "";
+}
+
+export async function getCurrentUser() {
+  const token = await readSessionToken();
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());

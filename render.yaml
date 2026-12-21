@@ -10,9 +10,13 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Set in the Render dashboard to the Neon connection string. Do not commit it.
+      # Pooled (host contains -pooler) is fine. Optional DIRECT_URL is the non-pooler host.
       - key: DATABASE_URL
-        value: file:./dev.db
+        sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: DEMO_LOGIN
-        value: "true"
+        value: "false"
       - key: AUTH_SECRET
         generateValue: true

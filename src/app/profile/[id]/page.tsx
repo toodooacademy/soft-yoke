@@ -17,6 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Hero, PageKicker, SectionTitle } from "@/components/magazine";
 import { PlainWordsSetting } from "@/components/plain-words";
+import { LegalLinks } from "@/components/legal-links";
+import { DeleteAccount } from "@/components/delete-account";
+import { blockedAuthorIds } from "@/lib/blocks";
+import { unblockUser } from "@/actions/social";
 
 export default async function ProfilePage({
   params,
@@ -33,6 +37,7 @@ export default async function ProfilePage({
     redirect(`/profile/${viewer.id}`);
   }
   const viewer = await getCurrentUser();
+  const blockedIds = await blockedAuthorIds(viewer?.id);
   const user = await prisma.user.findUnique({
     where: { id },
     select: {
@@ -46,6 +51,7 @@ export default async function ProfilePage({
   });
   if (!user) notFound();
   const self = viewer?.id === user.id;
+  const viewerBlocked = !self && blockedIds.includes(user.id);
   const adminView = Boolean(viewer?.isAdmin);
   const identity = presentUser(user, { forceAlias: !self && !user.shareRealName, viewerRegion: viewer?.region });
   const standing = await standingFor(user.id);
@@ -55,12 +61,14 @@ export default async function ProfilePage({
       where: { followerId: user.id },
       include: { following: { select: identitySelect } },
     }),
-    prisma.post.findMany({
-      where: { authorId: user.id, hidden: false },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      include: { tags: { include: { tag: true } } },
-    }),
+    viewerBlocked
+      ? Promise.resolve([])
+      : prisma.post.findMany({
+          where: { authorId: user.id, hidden: false },
+          orderBy: { createdAt: "desc" },
+          take: 6,
+          include: { tags: { include: { tag: true } } },
+        }),
     prisma.groupMember.findMany({
       where: { userId: user.id },
       include: { group: { include: { tag: true, _count: { select: { members: true } } } } },
@@ -70,6 +78,13 @@ export default async function ProfilePage({
       : Promise.resolve([]),
     viewer && !self ? isMutualAppreciation(viewer.id, user.id) : Promise.resolve(false),
   ]);
+  const blockedPeople = self
+    ? await prisma.block.findMany({
+        where: { blockerId: user.id },
+        orderBy: { createdAt: "desc" },
+        include: { blocked: { select: identitySelect } },
+      })
+    : [];
   const walking = viewer
     ? await prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: user.id } } })
     : null;
@@ -81,6 +96,43 @@ export default async function ProfilePage({
       <PageKicker info="Your quiet name is what others see. Private name and email stay here. Location is optional: we keep a coarse cell, never an exact place, and other people only see the word Nearby." />
       <Hero src="/art/3-listening-morning.png" kicker="YOU" title={self ? user.alias : identity.name} verse={identity.region || undefined} compact />
       {query.welcome ? <p className="text-[15px] text-[#6E6E73]">You are {user.alias}.</p> : null}
+      {self ? (
+        <section className="ios-card p-4" id="account">
+          <h2 className="text-[17px] font-semibold">Your account</h2>
+          <div className="mt-3">
+            <h3 className="text-[15px] font-semibold">Blocked users</h3>
+            {blockedPeople.length === 0 ? (
+              <p className="mt-1 text-[13px] text-[#8E8E93]">You have not blocked anyone.</p>
+            ) : (
+              <ul className="mt-2 grid gap-2">
+                {blockedPeople.map((row) => {
+                  const person = presentUser(row.blocked, { forceAlias: true, viewerRegion: viewer?.region });
+                  return (
+                    <li key={row.blockedId} className="flex items-center justify-between gap-3">
+                      <span className="text-[15px]">{person.name}</span>
+                      <form action={unblockUser}>
+                        <input type="hidden" name="userId" value={row.blockedId} />
+                        <button type="submit" className="text-[15px] text-[#2C4A7A]">Unblock</button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          <div className="mt-4">
+            <h3 className="text-[15px] font-semibold">Legal and support</h3>
+            <div className="mt-2">
+              <LegalLinks />
+            </div>
+          </div>
+          <div className="mt-4 border-t border-[rgba(60,60,67,0.12)] pt-3">
+            {query.error === "delete" ? <p className="mb-2 text-[13px] text-[#8E3B3B]">The deletion was not confirmed.</p> : null}
+            <DeleteAccount />
+          </div>
+        </section>
+      ) : null}
+      {viewerBlocked ? <p className="text-[15px] text-[#6E6E73]">You blocked this quiet name. Their notes stay hidden.</p> : null}
       {query.invited ? <p className="text-[15px] text-[#6E6E73]">Invite sent.</p> : null}
       {self ? (
         <section className="grid gap-3">

@@ -8,11 +8,11 @@
     "start": "sh -c 'next start -H 0.0.0.0 -p ${PORT:-4721}'",
     "lint": "eslint",
     "check": "tsx scripts/check-launch.ts",
-    "setup": "prisma generate && prisma db push --accept-data-loss && tsx prisma/seed.ts",
+    "setup": "sh scripts/setup.sh",
     "seed:demo": "SEED_DEMO=true tsx prisma/seed.ts",
     "seed:clear": "tsx scripts/clear-seed.ts",
     "caretaker": "tsx scripts/make-caretaker.ts",
-    "start:demo": "sh -c 'prisma db push --accept-data-loss && tsx prisma/seed.ts && next start -H 0.0.0.0 -p ${PORT:-4721}'",
+    "start:demo": "sh scripts/boot.sh",
     "postinstall": "prisma generate"
   },
   "prisma": {

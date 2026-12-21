@@ -17,7 +17,7 @@ export const appConfig = {
   translation: "KJV",
   translationNote: "King James Version, public domain.",
   crisisUrl: "https://findahelpline.com",
-  supportEmail: "hello@softyoke.app",
+  supportEmail: "support@toodooacademy.com",
   emailDomain: "softyoke.app",
   groupMin: 5,
   groupMax: 12,

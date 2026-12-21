@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { places } from "@/config/places";
 import { recoveryQuestions } from "@/config/recovery";
 import { signup } from "@/actions/auth";
@@ -60,6 +61,12 @@ export function SignupForm({ aliases }: { aliases: string[] }) {
         <input type="checkbox" name="shareRealName" value="1" className="mt-1" />
         <span>Let people see my private name. Leave this off to stay under the quiet name. Either way, no exact location is shown.</span>
       </label>
+      <div className="flex items-start gap-2 text-sm">
+        <input id="agree" type="checkbox" name="agree" value="1" required className="mt-1" />
+        <label htmlFor="agree">
+          I agree to the <Link href="/terms" className="text-[#2C4A7A]">Community Guidelines & Terms</Link> and the <Link href="/privacy" className="text-[#2C4A7A]">Privacy Policy</Link>. Easy Yoke has zero tolerance for objectionable content or abusive users.
+        </label>
+      </div>
       <Button type="submit" className="h-11 rounded-full">
         Join quietly
       </Button>

@@ -4,7 +4,7 @@ A small, global, faith-based peer support community. People write short notes, r
 
 The name lives in one file: `src/config/app.ts`. Change `name` there to rename the product.
 
-It uses free, local tools only: Next.js, Prisma, SQLite, the public-domain King James Version, and a short original tone for background music. A new room starts empty of people. The library, plain words, topics, reading plans, music, and crisis resources are still there.
+It uses free tools: Next.js, Prisma, PostgreSQL (Neon on the public server), the public-domain King James Version, and thirty original calm tracks. A new room starts empty of people. The library, plain words, topics, reading plans, music, and crisis resources are still there.
 
 ## Run it
 
@@ -19,7 +19,7 @@ npm run dev
 
 Open [http://localhost:4721](http://localhost:4721).
 
-`npm run setup` creates the database and loads the King James library, plain words, and situation labels. It does not add example people. Sign up with a new account to use the app.
+`npm run setup` applies the PostgreSQL schema and loads the King James library, plain words, and situation labels. It does not add example people. Sign up with a new account to use the app. `DATABASE_URL` must be a Postgres connection string. A Neon string with `-pooler` in the host is fine: setup uses a direct connection for the migration.
 
 ## A first caretaker
 
@@ -65,27 +65,30 @@ npm run lint
 
 Demo sign-in buttons appear only while `DEMO_LOGIN=true` and example people exist. Leave `DEMO_LOGIN` off on a public server. Change `AUTH_SECRET` at the same time.
 
-## A public demo on Render
+## A public server on Render, with Neon
 
-`render.yaml` is a free web service. Render needs the code on GitHub, GitLab, or Bitbucket. This project’s day-to-day remote is not one of those, so connect a GitHub repo first, then open:
-
-`https://dashboard.render.com/blueprint/new?repo=https://github.com/YOUR_NAME/soft-yoke`
+`render.yaml` is a free web service. The database is PostgreSQL, meant for a free Neon database that keeps accounts when Render sleeps.
 
 Build command: `npm install --include=dev && npx prisma generate && npm run build`
 
-Start command today: `npm run start:demo`
+Start command: `npm run start:demo`
 
-Environment:
+That command applies committed migrations (`prisma migrate deploy`) and then runs `prisma/seed.ts`. The seed refreshes the King James library, plain words, and topics. Reading plans, the 30 music tracks, and crisis lines ship in the app. It does not create sample accounts or sample notes. It removes leftover example people marked `isSeed`. Real accounts stay. Do not set `SEED_DEMO`. Leave `DEMO_LOGIN` as `false`.
 
-- `DATABASE_URL` = `file:./dev.db`
+Set these on the Render service before the new code goes live:
+
+- `DATABASE_URL` = the Neon connection string. The pooled host (it contains `-pooler`) is the right one for the running app. Include `sslmode=require`. The start script strips `-pooler` for migrations.
+- `DIRECT_URL` = optional. The same string with `-pooler` removed from the host, if the script cannot derive it.
 - `DEMO_LOGIN` = `false`
 - `AUTH_SECRET` = a long random string
 - Optional: `CARETAKER_EMAIL`, `CARETAKER_PASSWORD`, `CARETAKER_NAME`
 
-The free disk is temporary. Each time the service starts, `start:demo` refreshes the passage library and removes leftover example people. It does not create sample accounts, and it does not delete real accounts that are still on the disk. Set `DEMO_LOGIN` to `false`. Do not set `SEED_DEMO`.
+`npm start` alone does not load the library. Keep the start command as `npm run start:demo`.
 
-`npm start` alone does not load the library, so a fresh disk would open with no passages. Keep a start command that runs `prisma/seed.ts` until the database lives on a disk that survives restarts. Then you can switch the start command to `npm start`.
+## The iPhone app
+
+`mobile/` is an Expo app for a free EAS cloud build and App Store submission. See `mobile/APP_STORE_METADATA.md`. It talks to `EXPO_PUBLIC_API_URL`, which defaults to `https://soft-yoke.onrender.com`.
 
 ## A later version
 
-Worth leaving for later: a native iPhone app, live voice in the listening rooms, more languages, email when you are away from the app, a larger caretaker team, and password reset by email. This version keeps care inside the app, on purpose.
+Worth leaving for later: live voice in the listening rooms, more languages, email when you are away from the app, a larger caretaker team, and password reset by email. This version keeps care inside the app, on purpose.

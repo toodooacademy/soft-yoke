@@ -11,16 +11,20 @@ export default async function HelpPage() {
     <div>
       <PageKicker info={`${appConfig.name} is a peer room, not a crisis service. If you might be in danger, please use a local line. You can come back here after.`} />
       <Hero src="/art/8-signin-hero-no-text.png" kicker="CARE" title="Help" />
-      {mine ? (
+      {!viewer ? (
+        <p className="mt-4 text-[15px] leading-snug text-[#6C6C70]">
+          Here are free, 24-hour crisis lines around the world, or use <a className="text-[#2C4A7A]" href={appConfig.crisisUrl}>findahelpline.com</a> for local help.
+        </p>
+      ) : mine ? (
         <section className="ios-card mt-4 p-4">
-          <p className="text-[13px] text-[#8E8E93]">Near {viewer?.country}</p>
+          <p className="text-[13px] text-[#8E8E93]">Near {viewer.country}</p>
           <p className="mt-1 text-[17px] font-semibold">{mine.name}</p>
           <p className="mt-1 text-[20px]">{mine.contact}</p>
           <p className="text-[13px] text-[#8E8E93]">{mine.note}</p>
         </section>
       ) : (
         <p className="mt-4 text-[15px] text-[#6C6C70]">
-          {viewer?.country ? `There isn’t a number on this short list for ${viewer.country}.` : "There isn’t a matched number for this profile."}{" "}
+          {viewer.country ? `There isn’t a number on this short list for ${viewer.country}.` : "Here are free, 24-hour crisis lines around the world, or use findahelpline.com for local help."}{" "}
           <a className="text-[#2C4A7A]" href={appConfig.crisisUrl}>findahelpline.com</a> can point you to local help. A few other countries are listed below.
         </p>
       )}

@@ -15,6 +15,7 @@ export async function clearExampleCommunity() {
     prisma.listeningSession.count({ where: { isSeed: true } }),
   ]);
 
+  await prisma.block.deleteMany({ where: { OR: [{ blocker: seedUser }, { blocked: seedUser }] } });
   await prisma.prayer.deleteMany({ where: { OR: [{ isSeed: true }, { user: seedUser }, { post: { isSeed: true } }] } });
   await prisma.moodCheck.deleteMany({ where: { OR: [{ isSeed: true }, { user: seedUser }] } });
   await prisma.readingProgress.deleteMany({ where: { OR: [{ isSeed: true }, { user: seedUser }] } });

@@ -8,6 +8,7 @@ import { candidateCells, clampRadius, nearbySectionVisible, withinRadius } from 
 import { intentById } from "@/config/intents";
 import { suggestPassages, toPassageLite } from "@/lib/passages";
 import { needsCare } from "@/lib/crisis";
+import { blockedAuthorIds } from "@/lib/blocks";
 
 export const FEED_PAGE_SIZE = 8;
 
@@ -62,6 +63,7 @@ async function pageIds(options: {
   intent?: string;
   excludeIds: string[];
   onlyIds?: string[];
+  blockedAuthorIds: string[];
   cursorId: string | null;
   take: number;
 }) {
@@ -75,22 +77,29 @@ async function pageIds(options: {
   const onlySql = options.onlyIds?.length
     ? Prisma.sql`AND p.id IN (${Prisma.join(options.onlyIds)})`
     : Prisma.empty;
+  const blockedSql = options.blockedAuthorIds.length
+    ? Prisma.sql`AND p."authorId" NOT IN (${Prisma.join(options.blockedAuthorIds)})`
+    : Prisma.empty;
+  const replyBlocked = options.blockedAuthorIds.length
+    ? Prisma.sql`AND r."authorId" NOT IN (${Prisma.join(options.blockedAuthorIds)})`
+    : Prisma.empty;
   const order = options.needs
-    ? Prisma.sql`(SELECT COUNT(*) FROM Reply r WHERE r.postId = p.id) ASC, p.createdAt DESC, p.id DESC`
-    : Prisma.sql`p.createdAt DESC, p.id DESC`;
+    ? Prisma.sql`(SELECT COUNT(*) FROM "Reply" r WHERE r."postId" = p.id ${replyBlocked}) ASC, p."createdAt" DESC, p.id DESC`
+    : Prisma.sql`p."createdAt" DESC, p.id DESC`;
   const rows = await prisma.$queryRaw<Array<{ id: string }>>`
     WITH ranked AS (
       SELECT p.id AS id,
              ROW_NUMBER() OVER (ORDER BY ${order}) AS rn
-      FROM Post p
-      WHERE p.hidden = 0
-        AND (${wall} = 0 OR p.prayerRequest = 1)
+      FROM "Post" p
+      WHERE p.hidden = false
+        AND (${wall} = 0 OR p."prayerRequest" = true)
         AND (${tag} = '' OR EXISTS (
-          SELECT 1 FROM PostTag pt WHERE pt.postId = p.id AND pt.tagSlug = ${tag}
+          SELECT 1 FROM "PostTag" pt WHERE pt."postId" = p.id AND pt."tagSlug" = ${tag}
         ))
         AND (${intent} = '' OR p.intent = ${intent})
         ${excludeSql}
         ${onlySql}
+        ${blockedSql}
     )
     SELECT id FROM ranked
     WHERE rn > COALESCE((SELECT rn FROM ranked AS older WHERE older.id = ${cursorId}), 0)
@@ -193,7 +202,7 @@ async function viewerArea(viewerId: string) {
   });
 }
 
-export async function nearbyPostsFor(query: FeedQuery) {
+export async function nearbyPostsFor(query: FeedQuery, blockedIds: string[] = []) {
   if (!query.viewer) return [];
   const area = await viewerArea(query.viewer.id);
   if (!area?.locationEnabled || !area.areaCell) return [];
@@ -208,6 +217,7 @@ export async function nearbyPostsFor(query: FeedQuery) {
       shareNearby: true,
       areaCell: { in: cells },
       author: { locationEnabled: true },
+      ...(blockedIds.length ? { authorId: { notIn: blockedIds } } : {}),
       ...(query.wall ? { prayerRequest: true } : {}),
       ...(query.intent ? { intent: query.intent } : {}),
       ...(query.tag ? { tags: { some: { tagSlug: query.tag } } } : {}),
@@ -242,7 +252,8 @@ async function feedToggles(viewerId: string | undefined) {
 
 export async function loadFeedPage(query: FeedQuery) {
   const { nearOn, worldOn } = await feedToggles(query.viewer?.id);
-  const nearby = await nearbyPostsFor(query);
+  const blocked = await blockedAuthorIds(query.viewer?.id);
+  const nearby = await nearbyPostsFor(query, blocked);
   const nearbyIds = nearby.map((post) => post.id);
   const nearQuiet = nearOn && !worldOn && nearbyIds.length === 0;
   if (nearQuiet) {
@@ -255,6 +266,7 @@ export async function loadFeedPage(query: FeedQuery) {
     intent: query.intent,
     excludeIds: worldOn && !nearOn ? nearbyIds : [],
     onlyIds: nearOn && !worldOn ? nearbyIds : undefined,
+    blockedAuthorIds: blocked,
     cursorId: decodeCursor(query.cursor),
     take: FEED_PAGE_SIZE + 1,
   });
