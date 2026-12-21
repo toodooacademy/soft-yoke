@@ -9,8 +9,9 @@ import { appConfig } from "@/config/app";
 import { Hero, HScroll, PageKicker, SectionTitle } from "@/components/magazine";
 import { PeopleDrift } from "@/components/people-drift";
 import { BrandWordmark } from "@/components/brand-wordmark";
+import { LegalLinks } from "@/components/legal-links";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
   const query = await searchParams;
   const demos = process.env.DEMO_LOGIN === "true"
     ? await prisma.user.findMany({
@@ -56,6 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Label htmlFor="password">Password</Label>
           <Input id="password" name="password" type="password" required className="mt-1 h-11" />
         </div>
+        {query.deleted ? <p className="text-sm text-[#6E6E73]">Your account has been deleted, and you are signed out.</p> : null}
         {query.error ? <p className="text-sm text-destructive">That email and password did not match. Try again when you are ready.</p> : null}
         <Button type="submit" className="h-11 rounded-full">Enter</Button>
         <p className="text-sm text-muted-foreground">
@@ -65,6 +67,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           New here? <Link href="/signup" className="text-primary">Create a quiet name</Link>
         </p>
       </form>
+      <LegalLinks />
     </div>
   );
 }

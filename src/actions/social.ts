@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { reportReasons } from "@/config/tags";
+import { blockQuietName, unblockQuietName } from "@/lib/blocks";
 
 export async function toggleFollow(formData: FormData) {
   const user = await requireUser();
@@ -29,6 +30,33 @@ export async function markNotificationsRead() {
   await prisma.notification.updateMany({ where: { userId: user.id, read: false }, data: { read: true } });
   revalidatePath("/notifications");
   redirect("/notifications");
+}
+
+function safeReturn(value: string) {
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  return value.slice(0, 200);
+}
+
+export async function blockUser(formData: FormData) {
+  const user = await requireUser();
+  const userId = String(formData.get("userId") ?? "");
+  const returnTo = safeReturn(String(formData.get("returnTo") ?? "/"));
+  const result = await blockQuietName(user.id, userId);
+  if (!result.ok) redirect(returnTo);
+  revalidatePath("/");
+  revalidatePath(`/post`);
+  revalidatePath(`/profile/${user.id}`);
+  const join = returnTo.includes("?") ? "&" : "?";
+  redirect(`${returnTo}${join}blocked=1`);
+}
+
+export async function unblockUser(formData: FormData) {
+  const user = await requireUser();
+  const userId = String(formData.get("userId") ?? "");
+  await unblockQuietName(user.id, userId);
+  revalidatePath("/");
+  revalidatePath(`/profile/${user.id}`);
+  redirect(`/profile/${user.id}`);
 }
 
 export async function reportContent(formData: FormData) {

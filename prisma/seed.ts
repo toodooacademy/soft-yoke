@@ -9,6 +9,8 @@ import { currentPeriod, dayKey, previousPeriod } from "../src/lib/periods";
 import { gratitudePassages } from "./gratitude-passages";
 import { growthPassages } from "./growth-passages";
 import { readingPlans } from "../src/config/plans";
+import { helplines } from "../src/config/helplines";
+import { calmTracks } from "../src/lib/calm-music";
 import { CELL_PRECISION, encodeGeohash } from "../src/lib/geohash";
 import { clearExampleCommunity } from "../scripts/clear-seed";
 import { ensureCaretaker } from "../scripts/make-caretaker";
@@ -102,6 +104,7 @@ function hoursAgo(hours: number) {
 }
 
 async function clearAll() {
+  await prisma.block.deleteMany();
   await prisma.prayer.deleteMany();
   await prisma.moodCheck.deleteMany();
   await prisma.readingProgress.deleteMany();
@@ -217,6 +220,7 @@ async function main() {
       prisma.passage.count(),
     ]);
     console.log(`Library ready: ${passageCount} passages with plain words. No example people were added.`);
+    console.log(`Also ready: ${tags.length} topics, ${readingPlans.length} reading plans, ${calmTracks.length} music tracks, ${helplines.length} crisis lines.`);
     console.log(`Room now: ${peopleCount} people, ${noteCount} notes, ${circleCount} circles, ${roomCount} listening rooms.`);
     return;
   }
@@ -970,7 +974,7 @@ async function main() {
     "Prayer", "MoodCheck", "ReadingProgress", "GroupPlan", "JournalEntry", "SavedPassage",
   ];
   for (const table of tables) {
-    await prisma.$executeRawUnsafe(`UPDATE "${table}" SET "isSeed" = 1`);
+    await prisma.$executeRawUnsafe(`UPDATE "${table}" SET "isSeed" = true`);
   }
 
   const counts = await prisma.passageTag.groupBy({ by: ["tagSlug"], _count: true });

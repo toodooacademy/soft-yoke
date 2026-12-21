@@ -13,6 +13,8 @@ import { PageKicker } from "@/components/magazine";
 import { ExampleBadge, GentleAvatar, PlaceLine } from "@/components/identity";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportDialog } from "@/components/report-dialog";
+import { BlockDialog } from "@/components/block-dialog";
+import { blockedAuthorIds } from "@/lib/blocks";
 import { ReplyDesk } from "@/components/reply-desk";
 import { PlainWords } from "@/components/plain-words";
 import { CrisisNote } from "@/components/crisis-note";
@@ -31,11 +33,12 @@ export default async function PostPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reported?: string }>;
+  searchParams: Promise<{ reported?: string; blocked?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
   const viewer = await getCurrentUser();
+  const blocked = new Set(await blockedAuthorIds(viewer?.id));
   const post = await prisma.post.findUnique({
     where: { id },
     include: {
@@ -53,6 +56,24 @@ export default async function PostPage({
     },
   });
   if (!post || (post.hidden && !viewer?.isAdmin && !viewer?.isModerator)) notFound();
+  const authorBlocked = blocked.has(post.authorId);
+  const visibleReplies = post.replies.filter((reply) => !blocked.has(reply.authorId));
+  if (authorBlocked) {
+    const hiddenName = presentUser(post.author, { forceAlias: true, viewerRegion: viewer?.region }).name;
+    return (
+      <article className="grid gap-4">
+        <PageKicker info="Blocking hides someone’s notes and replies for you. You can undo it on the You tab. They are not told." />
+        {query.blocked ? <p className="text-[15px] text-[#6E6E73]">Blocked. Their notes and replies are hidden for you.</p> : null}
+        <div className="ios-card p-4">
+          <h1 className="text-[22px] leading-snug">Hidden</h1>
+          <p className="mt-2 text-[15px] leading-snug text-[#6E6E73]">
+            You blocked {hiddenName}. Their notes and replies stay out of your view. You can undo this on the You tab.
+          </p>
+          <Link href="/profile/me" className="mt-4 inline-block text-[15px] text-[#2C4A7A]">Open You</Link>
+        </div>
+      </article>
+    );
+  }
   const prayerCount = post.prayerRequest ? await prisma.prayer.count({ where: { postId: post.id } }) : 0;
   const prayed = viewer && post.prayerRequest
     ? await prisma.prayer.findUnique({ where: { postId_userId: { postId: post.id, userId: viewer.id } } })
@@ -61,7 +82,9 @@ export default async function PostPage({
     where: {
       OR: [
         { targetType: "post", targetId: post.id },
-        { targetType: "reply", targetId: { in: post.replies.map((reply) => reply.id) } },
+        ...(visibleReplies.length
+          ? [{ targetType: "reply" as const, targetId: { in: visibleReplies.map((reply) => reply.id) } }]
+          : []),
       ],
     },
   });
@@ -74,7 +97,7 @@ export default async function PostPage({
     `${post.summary}\n${post.details ?? ""}`,
   );
   const sentQuick = viewer
-    ? post.replies.filter((reply) => reply.authorId === viewer.id && reply.kind === "quick").map((reply) => reply.body)
+    ? visibleReplies.filter((reply) => reply.authorId === viewer.id && reply.kind === "quick").map((reply) => reply.body)
     : [];
   const identity = presentUser(post.author, { forceAlias: post.anonymous, viewerRegion: viewer?.region });
   const nearby = await viewerSeesNearby(viewer ? { id: viewer.id, region: viewer.region } : null, post);
@@ -85,6 +108,7 @@ export default async function PostPage({
     <article className="grid gap-4">
       <PageKicker info="Replies can be a shared struggle, a few kind words, or a King James passage. Translate uses a free service when it is available. A quiet thanks is seen only by the person who wrote the reply." />
       {query.reported ? <p className="text-[15px] text-[#6E6E73]">Sent to caretakers.</p> : null}
+      {query.blocked ? <p className="text-[15px] text-[#6E6E73]">Blocked. Their notes and replies are hidden for you.</p> : null}
       {post.hidden ? <p className="mb-3 text-[13px] text-[#8E8E93]">Hidden from the feed.</p> : null}
       <div className="ios-card p-4">
         <div className="flex items-center gap-2.5">
@@ -148,13 +172,20 @@ export default async function PostPage({
           ) : (
             <Link href="/login" className="text-[13px] text-[#2C4A7A]">Sign in</Link>
           )}
-          {viewer ? <ReportDialog targetType="post" targetId={post.id} /> : null}
+          {viewer ? (
+            <span className="flex items-center gap-3">
+              {viewer.id !== post.authorId ? (
+                <BlockDialog userId={post.authorId} name={identity.name} returnTo={`/post/${post.id}`} />
+              ) : null}
+              <ReportDialog targetType="post" targetId={post.id} />
+            </span>
+          ) : null}
         </div>
       </div>
       <section className="ios-card mt-3 overflow-hidden">
         <h2 className="px-4 pt-3 text-[15px] font-semibold">Replies</h2>
-        {post.replies.length === 0 ? <p className="px-4 py-3 text-[13px] text-[#8E8E93]">Be the first to sit with this.</p> : null}
-        {post.replies.map((reply) => {
+        {visibleReplies.length === 0 ? <p className="px-4 py-3 text-[13px] text-[#8E8E93]">Be the first to sit with this.</p> : null}
+        {visibleReplies.map((reply) => {
           const who = presentUser(reply.author, { forceAlias: reply.anonymous, viewerRegion: viewer?.region });
           const replyReactions = reactionRows.filter((reaction) => reaction.targetType === "reply" && reaction.targetId === reply.id);
           const replyCounts = Object.fromEntries(reactions.map((emoji) => [emoji, replyReactions.filter((reaction) => reaction.emoji === emoji).length]));
@@ -198,7 +229,14 @@ export default async function PostPage({
                     </form>
                   )
                 ) : null}
-                {viewer ? <ReportDialog targetType="reply" targetId={reply.id} /> : null}
+                {viewer ? (
+                  <span className="flex items-center gap-3">
+                    {viewer.id !== reply.authorId ? (
+                      <BlockDialog userId={reply.authorId} name={who.name} returnTo={`/post/${post.id}`} />
+                    ) : null}
+                    <ReportDialog targetType="reply" targetId={reply.id} />
+                  </span>
+                ) : null}
               </div>
             </div>
           );

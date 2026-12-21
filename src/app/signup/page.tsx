@@ -2,6 +2,7 @@ import Link from "next/link";
 import { suggestAliases } from "@/lib/alias";
 import { SignupForm } from "@/components/signup-form";
 import { Hero, PageKicker } from "@/components/magazine";
+import { LegalLinks } from "@/components/legal-links";
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const query = await searchParams;
@@ -14,6 +15,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     taken: "That email is already here. You can enter instead.",
     "alias-taken": "That quiet name was just taken. Try another.",
     recovery: "Please choose a recovery question and an answer that is not your password.",
+    terms: "Please agree to the Community Guidelines and the Privacy Policy.",
   };
   return (
     <div className="grid gap-6">
@@ -26,6 +28,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <p className="mt-4 text-sm text-muted-foreground">
         Already have a place here? <Link href="/login" className="text-primary">Enter</Link>
       </p>
+      <LegalLinks />
     </div>
   );
 }

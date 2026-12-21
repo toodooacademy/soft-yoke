@@ -3,52 +3,40 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { clearSession, getCurrentUser, hashPassword, setSession, verifyPassword } from "@/lib/auth";
-import { placeByCountry } from "@/config/places";
 import { suggestAliases } from "@/lib/alias";
-import { normalizeAnswer, questionPrompt, validAnswer } from "@/config/recovery";
+import { normalizeAnswer } from "@/config/recovery";
 import { cookies } from "next/headers";
+import { deleteUserData } from "@/lib/account";
+import { registerAccount } from "@/lib/register";
 
 function clean(value: FormDataEntryValue | null, max = 80) {
   return String(value ?? "").trim().slice(0, max);
 }
 
 export async function signup(formData: FormData) {
-  const email = clean(formData.get("email"), 120).toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const displayName = clean(formData.get("displayName"), 40);
-  const alias = clean(formData.get("alias"), 40);
-  const country = clean(formData.get("country"), 60);
-  const shareRealName = formData.get("shareRealName") === "1";
-  const securityQuestion = clean(formData.get("securityQuestion"), 40);
-  const securityAnswer = normalizeAnswer(String(formData.get("securityAnswer") ?? ""));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/signup?error=email");
-  if (password.length < 8) redirect("/signup?error=password");
-  if (displayName.length < 2) redirect("/signup?error=name");
-  if (alias.length < 3) redirect("/signup?error=alias");
-  if (!questionPrompt(securityQuestion) || !validAnswer(securityAnswer)) redirect("/signup?error=recovery");
-  if (securityAnswer === password.toLowerCase() || securityAnswer === email) redirect("/signup?error=recovery");
-  const existing = await prisma.user.findFirst({ where: { OR: [{ email }, { alias }] } });
-  if (existing?.email === email) redirect("/signup?error=taken");
-  if (existing?.alias === alias) redirect("/signup?error=alias-taken");
-  const place = placeByCountry(country);
-  const user = await prisma.user.create({
-    data: {
-      email,
-      passwordHash: await hashPassword(password),
-      displayName,
-      alias,
-      avatarSeed: alias,
-      country: place?.country ?? (country || null),
-      countryCode: place?.countryCode ?? null,
-      region: place?.region ?? (country ? "Somewhere in the world" : null),
-      timezone: place?.timezone ?? null,
-      shareRealName,
-      securityQuestion,
-      securityAnswerHash: await hashPassword(securityAnswer),
-    },
+  const result = await registerAccount({
+    email: clean(formData.get("email"), 120),
+    password: String(formData.get("password") ?? ""),
+    displayName: clean(formData.get("displayName"), 40),
+    alias: clean(formData.get("alias"), 40),
+    country: clean(formData.get("country"), 60),
+    shareRealName: formData.get("shareRealName") === "1",
+    securityQuestion: clean(formData.get("securityQuestion"), 40),
+    securityAnswer: String(formData.get("securityAnswer") ?? ""),
+    agreed: formData.get("agree") === "1",
   });
-  await setSession(user.id);
+  if (!result.ok) redirect(`/signup?error=${result.error}`);
+  await setSession(result.user.id);
   redirect("/profile/me?welcome=1");
+}
+
+export async function deleteAccount(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (String(formData.get("confirm") ?? "") !== "delete") redirect(`/profile/${user.id}?error=delete`);
+  await deleteUserData(user.id);
+  await clearSession();
+  redirect("/login?deleted=1");
 }
 
 export async function login(formData: FormData) {
